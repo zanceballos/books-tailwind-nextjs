@@ -16,6 +16,7 @@ import { FiArrowRight, FiGithub, FiTool } from "react-icons/fi";
 import { EDITORIAL_TOKENS } from "../theme/editorialTheme";
 import { BookifyOwl } from "../components/mascots/BookifyOwl";
 import { JawaMascot } from "../components/mascots/JawaMascot";
+import { PersonalLibraryIllustration } from "../components/illustrations/PersonalLibraryIllustration";
 import {
   FadeInSection,
   FloatingIllustration,
@@ -49,7 +50,7 @@ const STORY_CHAPTERS = [
     body: "Track what you are currently reading, estimate finish dates from your daily pace, check off weekly reading sessions, and collect favorite passages in one place. Everything saves privately in your browser with portable JSON backup, plus optional cloud bookshelves when you sign in.",
     ctaLabel: "Open Reading Schedule",
     ctaHref: "/schedule",
-    mascot: "owl",
+    mascot: "sanctum",
     darkStage: false,
     reverse: false,
   },
@@ -147,6 +148,8 @@ export default function AboutPage() {
                   <FloatingIllustration amplitude={6} duration={5 + idx * 0.6}>
                     {chapter.mascot === "jawa" ? (
                       <JawaMascot mood="excited" size={186} />
+                    ) : chapter.mascot === "sanctum" ? (
+                      <PersonalLibraryIllustration size={256} />
                     ) : (
                       <BookifyOwl variant="reading" size={215} />
                     )}
