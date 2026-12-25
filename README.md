@@ -77,6 +77,11 @@ Two original animated SVG mascots guide the experience:
 
 ### System Architecture
 
+![Bookify System Architecture](./assets/system-architecture.svg)
+
+<details>
+<summary>View editable Mermaid diagram (System Architecture)</summary>
+
 ```mermaid
 flowchart TB
     Reader(["Reader Browser<br/>Desktop · Tablet · Mobile"])
@@ -139,7 +144,14 @@ flowchart TB
     AiRoutes -->|"Verify Suggested Editions"| GBooks
 ```
 
+</details>
+
 ### Use Case Diagram
+
+![Bookify Use Case Diagram](./assets/use-case-diagram.svg)
+
+<details>
+<summary>View editable Mermaid diagram (Use Case Diagram)</summary>
 
 ```mermaid
 flowchart LR
@@ -199,7 +211,14 @@ flowchart LR
     UC12 --> FirebaseExt
 ```
 
+</details>
+
 ### Jawa AI Curation and Fallback Sequence
+
+![Bookify Jawa AI Curation and Fallback Pipeline](./assets/jawa-ai-pipeline.svg)
+
+<details>
+<summary>View editable Mermaid diagram (Jawa AI Fallback Sequence)</summary>
 
 ```mermaid
 sequenceDiagram
@@ -256,6 +275,8 @@ sequenceDiagram
         UI-->>User: Render staggered Framer Motion book cards
     end
 ```
+
+</details>
 
 ---
 

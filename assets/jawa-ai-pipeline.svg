@@ -1,0 +1,214 @@
+<svg width="1440" height="780" viewBox="0 0 1440 780" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bookify Jawa AI Curation and 3-Tier Fallback Pipeline Diagram">
+  <defs>
+    <marker id="p-arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#8B949E" />
+    </marker>
+    <marker id="p-arrow-sage" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#7AC09A" />
+    </marker>
+    <marker id="p-arrow-plum" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D2A8FF" />
+    </marker>
+    <marker id="p-arrow-apricot" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E0A679" />
+    </marker>
+    <marker id="p-arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#79C0FF" />
+    </marker>
+    <marker id="p-arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#FF7B72" />
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1440" height="780" fill="#0D1017" />
+
+  <!-- Header -->
+  <text x="44" y="54" class="sans" font-size="27" font-weight="700" fill="#F0F6FC" letter-spacing="-0.4">Bookify - Jawa AI Curation &amp; Fallback Pipeline</text>
+  <text x="44" y="80" class="sans" font-size="13.5" fill="#8B949E">End-to-end mood search flow across rate limiting, LRU caching, 3-tier AI failover, and strict Google Books verification.</text>
+
+  <!-- ==================== STAGE 1: INGRESS & RATE LIMIT ==================== -->
+  <rect x="44" y="122" width="276" height="444" rx="14" fill="#0F1E1A" stroke="#245340" stroke-width="1.4" />
+  <rect x="62" y="138" width="24" height="24" rx="6" fill="#2E7D5B" />
+  <text x="74" y="155" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#FFFFFF">1</text>
+  <text x="96" y="155" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">Ingress &amp; Rate Limits</text>
+
+  <!-- Step 1A: Reader Mood Prompt -->
+  <rect x="62" y="182" width="240" height="96" rx="10" fill="#161B22" stroke="#2D4A3E" stroke-width="1.3" />
+  <text x="78" y="206" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">Reader Mood Request</text>
+  <text x="78" y="224" class="mono" font-size="10.8" fill="#7AC09A">POST /api/ai/vibe-search</text>
+  <text x="78" y="244" class="sans" font-size="11.2" fill="#8B949E">· JSON body &lt;= 16KB</text>
+  <text x="78" y="261" class="sans" font-size="11.2" fill="#8B949E">· Prompt cap &lt;= 240 chars</text>
+
+  <!-- Step 1B: Rate Limiter -->
+  <rect x="62" y="308" width="240" height="126" rx="10" fill="#161B22" stroke="#2D4A3E" stroke-width="1.3" />
+  <text x="78" y="332" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">Sliding-Window Limiter</text>
+  <text x="78" y="350" class="mono" font-size="10.5" fill="#E0A679">lib/rateLimit.ts</text>
+  <text x="78" y="372" class="sans" font-size="11.2" fill="#8B949E">· Burst: 3 req / min</text>
+  <text x="78" y="390" class="sans" font-size="11.2" fill="#8B949E">· Guest IP: 15 / day</text>
+  <text x="78" y="408" class="sans" font-size="11.2" fill="#8B949E">· Verified JWT: 25 / day</text>
+  <text x="78" y="424" class="sans" font-size="10.5" fill="#6E7681">Token lookup cached 10m</text>
+
+  <!-- Step 1C: Server Cache Check -->
+  <rect x="62" y="464" width="240" height="82" rx="10" fill="#161B22" stroke="#4D2F59" stroke-width="1.3" />
+  <text x="78" y="488" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">Server LRU Cache</text>
+  <text x="78" y="506" class="mono" font-size="10.5" fill="#D2A8FF">300 entries · 6h vibe TTL</text>
+  <text x="78" y="526" class="sans" font-size="11" fill="#8B949E">Normalized key skips LLM</text>
+
+  <!-- Internal Stage 1 Arrows -->
+  <path d="M182 278 V305" stroke="#7AC09A" stroke-width="1.6" marker-end="url(#p-arrow-sage)" />
+  <path d="M182 434 V461" stroke="#7AC09A" stroke-width="1.6" marker-end="url(#p-arrow-sage)" />
+
+  <!-- HTTP 429 Cooldown Rejection Box (Below Stage 1) -->
+  <rect x="44" y="614" width="276" height="94" rx="12" fill="#241316" stroke="#6E2D36" stroke-width="1.4" />
+  <text x="64" y="640" class="mono" font-size="12" font-weight="700" fill="#FF7B72">HTTP 429 · Quota Exceeded</text>
+  <text x="64" y="661" class="sans" font-size="11.5" fill="#E6EDF3">"Uttini! The Sandcrawler needs</text>
+  <text x="64" y="677" class="sans" font-size="11.5" fill="#E6EDF3">a breather. Try again in a minute."</text>
+  <text x="64" y="696" class="mono" font-size="10.2" fill="#8B949E">Returns Retry-After header</text>
+
+  <!-- Branch from Rate Limiter to 429 Box -->
+  <path d="M110 434 V452 H52 V610" stroke="#FF7B72" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#p-arrow-red)" />
+  <rect x="60" y="578" width="66" height="16" rx="4" fill="#0D1017" />
+  <text x="93" y="590" text-anchor="middle" class="mono" font-size="9.8" fill="#FF7B72">Blocked</text>
+
+  <!-- ==================== STAGE 2: 3-TIER AI CASCADE ==================== -->
+  <rect x="376" y="122" width="356" height="586" rx="14" fill="#181221" stroke="#4D2F59" stroke-width="1.4" />
+  <rect x="396" y="138" width="24" height="24" rx="6" fill="#8B5482" />
+  <text x="408" y="155" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#FFFFFF">2</text>
+  <text x="430" y="155" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">3-Tier AI Provider Cascade (lib/ai.ts)</text>
+
+  <!-- Tier 1: Groq -->
+  <rect x="396" y="182" width="316" height="126" rx="11" fill="#161B22" stroke="#6E3535" stroke-width="1.4" />
+  <rect x="412" y="198" width="36" height="36" rx="9" fill="#47201B" />
+  <text x="430" y="221" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#FF7B72">T1</text>
+  <text x="460" y="213" class="sans" font-size="14" font-weight="600" fill="#F0F6FC">Groq (Fastest Primary)</text>
+  <text x="460" y="230" class="sans" font-size="11" fill="#FF7B72">Sequential model chain · 12s timeout</text>
+  <text x="412" y="254" class="mono" font-size="11" fill="#C9D1D9">1. openai/gpt-oss-120b</text>
+  <text x="412" y="272" class="mono" font-size="11" fill="#C9D1D9">2. qwen/qwen3.8-27b</text>
+  <text x="412" y="290" class="mono" font-size="11" fill="#C9D1D9">3. openai/gpt-oss-20b</text>
+
+  <!-- Tier 2: OpenRouter -->
+  <rect x="396" y="346" width="316" height="106" rx="11" fill="#161B22" stroke="#593669" stroke-width="1.4" />
+  <rect x="412" y="362" width="36" height="36" rx="9" fill="#3B2147" />
+  <text x="430" y="385" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#D2A8FF">T2</text>
+  <text x="460" y="377" class="sans" font-size="14" font-weight="600" fill="#F0F6FC">OpenRouter (Fallback 1)</text>
+  <text x="460" y="394" class="sans" font-size="11" fill="#D2A8FF">Automatic free-tier router</text>
+  <text x="412" y="422" class="mono" font-size="11.2" fill="#C9D1D9">1. openrouter/free</text>
+  <text x="412" y="439" class="sans" font-size="10.8" fill="#8B949E">Attaches NEXT_PUBLIC_SITE_URL Referer</text>
+
+  <!-- Tier 3: Cloudflare Workers AI -->
+  <rect x="396" y="490" width="316" height="114" rx="11" fill="#161B22" stroke="#614326" stroke-width="1.4" />
+  <rect x="412" y="506" width="36" height="36" rx="9" fill="#422B18" />
+  <text x="430" y="529" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#E0A679">T3</text>
+  <text x="460" y="521" class="sans" font-size="14" font-weight="600" fill="#F0F6FC">Cloudflare Workers AI (Fallback 2)</text>
+  <text x="460" y="538" class="sans" font-size="11" fill="#E0A679">Edge REST inference backup</text>
+  <text x="412" y="564" class="mono" font-size="11" fill="#C9D1D9">1. @cf/openai/gpt-oss-120b</text>
+  <text x="412" y="582" class="mono" font-size="11" fill="#C9D1D9">2. @cf/openai/gpt-oss-20b</text>
+
+  <!-- Cooldown & JSON Validation Banner -->
+  <rect x="396" y="622" width="316" height="68" rx="10" fill="#13101B" stroke="#3E2A4A" stroke-width="1.2" />
+  <text x="412" y="644" class="sans" font-size="12" font-weight="600" fill="#E6EDF3">Resilience &amp; Schema Guards</text>
+  <text x="412" y="662" class="mono" font-size="10.2" fill="#8B949E">Cooldown: 60s (429) · 5m (401/402/403)</text>
+  <text x="412" y="678" class="mono" font-size="10.2" fill="#8B949E">Output: { curatorNote, queries[3-4], genre }</text>
+
+  <!-- Failover Arrows Inside Stage 2 -->
+  <path d="M554 308 V343" stroke="#D2A8FF" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#p-arrow-plum)" />
+  <rect x="564" y="317" width="142" height="17" rx="4" fill="#181221" />
+  <text x="568" y="329" class="mono" font-size="9.8" fill="#D2A8FF">429 / 5xx / timeout / bad JSON</text>
+
+  <path d="M554 452 V487" stroke="#E0A679" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#p-arrow-apricot)" />
+  <rect x="564" y="461" width="110" height="17" rx="4" fill="#181221" />
+  <text x="568" y="473" class="mono" font-size="9.8" fill="#E0A679">Provider exhausted</text>
+
+  <!-- ==================== STAGE 3: CATALOG VERIFICATION ==================== -->
+  <rect x="788" y="122" width="298" height="444" rx="14" fill="#111927" stroke="#294369" stroke-width="1.4" />
+  <rect x="808" y="138" width="24" height="24" rx="6" fill="#2A5894" />
+  <text x="820" y="155" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#FFFFFF">3</text>
+  <text x="842" y="155" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">Live Catalog Verification</text>
+
+  <!-- Step 3A: Query Sanitization -->
+  <rect x="808" y="182" width="258" height="96" rx="10" fill="#161B22" stroke="#2D4263" stroke-width="1.3" />
+  <text x="824" y="206" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">Query Sanitization</text>
+  <text x="824" y="224" class="sans" font-size="11.2" fill="#8B949E">Strips operators, filler words,</text>
+  <text x="824" y="240" class="sans" font-size="11.2" fill="#8B949E">and underscores into clean</text>
+  <text x="824" y="256" class="mono" font-size="10.8" fill="#79C0FF">3-4 crisp search phrases</text>
+
+  <!-- Step 3B: Parallel Google Books Fetch -->
+  <rect x="808" y="308" width="258" height="114" rx="10" fill="#161B22" stroke="#2D4263" stroke-width="1.3" />
+  <text x="824" y="332" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">Parallel Google Books v1</text>
+  <text x="824" y="350" class="mono" font-size="10.5" fill="#79C0FF">strictQuality: true</text>
+  <text x="824" y="370" class="sans" font-size="11.2" fill="#8B949E">· Requires real cover &amp; author</text>
+  <text x="824" y="388" class="sans" font-size="11.2" fill="#8B949E">· Deduplicates by ID &amp; title</text>
+  <text x="824" y="406" class="sans" font-size="11.2" fill="#8B949E">· Sanitizes HTML synopses</text>
+
+  <!-- Step 3C: Broad-Genre Guarantee -->
+  <rect x="808" y="452" width="258" height="94" rx="10" fill="#161B22" stroke="#2D4263" stroke-width="1.3" />
+  <text x="824" y="476" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">Shelf Guarantee Fallback</text>
+  <text x="824" y="494" class="mono" font-size="10.5" fill="#E0A679">if verifiedBooks.length &lt; 6</text>
+  <text x="824" y="514" class="sans" font-size="11.2" fill="#8B949E">Broadens via fallbackGenre</text>
+  <text x="824" y="530" class="sans" font-size="11.2" fill="#8B949E">Caps final shelf at 18 books</text>
+
+  <!-- Internal Stage 3 Arrows -->
+  <path d="M937 278 V305" stroke="#79C0FF" stroke-width="1.6" marker-end="url(#p-arrow-blue)" />
+  <path d="M937 422 V449" stroke="#79C0FF" stroke-width="1.6" marker-end="url(#p-arrow-blue)" />
+
+  <!-- ==================== STAGE 4: UI DELIVERY ==================== -->
+  <rect x="1140" y="122" width="256" height="444" rx="14" fill="#1C1611" stroke="#5C4026" stroke-width="1.4" />
+  <rect x="1160" y="138" width="24" height="24" rx="6" fill="#C98A54" />
+  <text x="1172" y="155" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#141016">4</text>
+  <text x="1194" y="155" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">Editorial Delivery</text>
+
+  <!-- Step 4A: JSON Response -->
+  <rect x="1160" y="182" width="216" height="106" rx="10" fill="#161B22" stroke="#4D3724" stroke-width="1.3" />
+  <text x="1176" y="206" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">Verified API Payload</text>
+  <text x="1176" y="224" class="mono" font-size="10.5" fill="#7AC09A">HTTP 200 OK</text>
+  <text x="1176" y="244" class="mono" font-size="10.5" fill="#8B949E">curatorNote, queries,</text>
+  <text x="1176" y="260" class="mono" font-size="10.5" fill="#8B949E">books[], provider, model</text>
+  <text x="1176" y="276" class="sans" font-size="10.5" fill="#6E7681">Stored in client memory</text>
+
+  <!-- Step 4B: Cover Resilience -->
+  <rect x="1160" y="318" width="216" height="102" rx="10" fill="#161B22" stroke="#4D3724" stroke-width="1.3" />
+  <text x="1176" y="342" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">BookCover Pipeline</text>
+  <text x="1176" y="362" class="sans" font-size="11.2" fill="#8B949E">1. Google Books high-res</text>
+  <text x="1176" y="380" class="sans" font-size="11.2" fill="#8B949E">2. Open Library ISBN</text>
+  <text x="1176" y="398" class="sans" font-size="11.2" fill="#8B949E">3. Bespoke Cloth Cover</text>
+
+  <!-- Step 4C: Framer Motion Reveal -->
+  <rect x="1160" y="450" width="216" height="96" rx="10" fill="#161B22" stroke="#4D3724" stroke-width="1.3" />
+  <text x="1176" y="474" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">Staggered UI Reveal</text>
+  <text x="1176" y="494" class="sans" font-size="11.2" fill="#8B949E">Framer Motion cards +</text>
+  <text x="1176" y="510" class="sans" font-size="11.2" fill="#8B949E">Quick Preview Drawer &amp;</text>
+  <text x="1176" y="526" class="sans" font-size="11.2" fill="#8B949E">Jawa excited badge</text>
+
+  <!-- Internal Stage 4 Arrows -->
+  <path d="M1268 288 V315" stroke="#E0A679" stroke-width="1.6" marker-end="url(#p-arrow-apricot)" />
+  <path d="M1268 420 V447" stroke="#E0A679" stroke-width="1.6" marker-end="url(#p-arrow-apricot)" />
+
+  <!-- ==================== CROSS-STAGE CONNECTORS ==================== -->
+  <!-- Stage 1 (Cache Miss) -> Stage 2 (Groq Tier 1) -->
+  <path d="M302 505 H348 V245 H392" stroke="#D2A8FF" stroke-width="1.8" marker-end="url(#p-arrow-plum)" />
+  <rect x="322" y="366" width="52" height="17" rx="4" fill="#0D1017" />
+  <text x="348" y="378" text-anchor="middle" class="mono" font-size="9.5" fill="#D2A8FF">Miss</text>
+
+  <!-- Stage 1 (Cache Hit Fast-Path) -> Stage 3 (Query Sanitization) routed cleanly along bottom corridor -->
+  <path d="M302 532 H334 V734 H760 V258 H804" stroke="#7AC09A" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#p-arrow-sage)" />
+  <rect x="466" y="725" width="184" height="18" rx="4" fill="#0D1017" />
+  <text x="558" y="738" text-anchor="middle" class="mono" font-size="10.2" fill="#7AC09A">Cache Hit (0 AI tokens)</text>
+
+  <!-- Stage 2 (AI Output) -> Stage 3 (Query Sanitization) -->
+  <path d="M712 226 H804" stroke="#79C0FF" stroke-width="1.8" marker-end="url(#p-arrow-blue)" />
+  <rect x="734" y="206" width="52" height="16" rx="4" fill="#0D1017" />
+  <text x="760" y="218" text-anchor="middle" class="mono" font-size="9.5" fill="#79C0FF">JSON</text>
+
+  <!-- Stage 3 (Verified Shelf) -> Stage 4 (Delivery) -->
+  <path d="M1066 499 H1114 V235 H1156" stroke="#E0A679" stroke-width="1.8" marker-end="url(#p-arrow-apricot)" />
+  <rect x="1086" y="356" width="56" height="17" rx="4" fill="#0D1017" />
+  <text x="1114" y="368" text-anchor="middle" class="mono" font-size="9.5" fill="#E0A679">Books</text>
+
+  <!-- Bottom Legend Footer -->
+  <text x="44" y="764" class="mono" font-size="10.8" fill="#6E7681">Note: /api/ai/book-insights follows the same 3-tier cascade after checking client memory and the shared public bookInsights Firestore cache.</text>
+</svg>

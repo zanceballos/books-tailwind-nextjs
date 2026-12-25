@@ -1,0 +1,196 @@
+<svg width="1440" height="880" viewBox="0 0 1440 880" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bookify Use Case Diagram">
+  <defs>
+    <marker id="uc-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#8B949E" />
+    </marker>
+    <marker id="uc-inherit" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 1 1.5 L 10.5 6 L 1 10.5 Z" fill="#0D1017" stroke="#C9D1D9" stroke-width="1.5" />
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1440" height="880" fill="#0D1017" />
+
+  <!-- Header -->
+  <text x="44" y="54" class="sans" font-size="27" font-weight="700" fill="#F0F6FC" letter-spacing="-0.4">Bookify - Use Case Diagram</text>
+  <text x="44" y="80" class="sans" font-size="13.5" fill="#8B949E">Actor interactions across public editorial discovery, Jawa AI mood search, and Firebase-synced personal reading libraries.</text>
+
+  <!-- ==================== SYSTEM BOUNDARY ==================== -->
+  <rect x="234" y="108" width="956" height="726" rx="16" fill="#10131B" stroke="#30363D" stroke-width="1.4" stroke-dasharray="6 5" />
+  <rect x="256" y="124" width="24" height="24" rx="6" fill="#6D3B63" />
+  <path d="M263 131 H273 V141 H263 Z M268 131 V141" stroke="#FAF8F9" stroke-width="1.5" stroke-linejoin="round" />
+  <text x="290" y="141" class="sans" font-size="13.5" font-weight="600" fill="#E6EDF3">System Boundary: Bookify Platform</text>
+
+  <!-- ========== SUB-BOUNDARY 1: PUBLIC DISCOVERY (EMERALD) ========== -->
+  <rect x="262" y="164" width="900" height="308" rx="13" fill="#0F1F1A" stroke="#245340" stroke-width="1.4" />
+  <rect x="282" y="180" width="24" height="24" rx="6" fill="#2E7D5B" />
+  <circle cx="294" cy="192" r="5" stroke="#FFFFFF" stroke-width="1.6" />
+  <path d="M298 196 L301 199" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" />
+  <text x="316" y="197" class="sans" font-size="13" font-weight="600" fill="#E6EDF3">Public Editorial Discovery &amp; Jawa AI (No Sign-In Required)</text>
+
+  <!-- Left Column Use Cases (Public) -->
+  <!-- UC1 -->
+  <ellipse cx="478" cy="252" rx="184" ry="31" fill="#161B22" stroke="#586675" stroke-width="1.4" />
+  <text x="478" y="248" text-anchor="middle" class="sans" font-size="13.5" font-weight="600" fill="#F0F6FC">Browse Editorial Home &amp; Trending</text>
+  <text x="478" y="266" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Curated Rails · Subject &amp; Language Filters</text>
+
+  <!-- UC2 -->
+  <ellipse cx="478" cy="334" rx="184" ry="31" fill="#161B22" stroke="#586675" stroke-width="1.4" />
+  <text x="478" y="330" text-anchor="middle" class="sans" font-size="13.5" font-weight="600" fill="#F0F6FC">Search Catalog &amp; Quick Preview</text>
+  <text x="478" y="348" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Slide-Over Drawer · Zero Broken Covers</text>
+
+  <!-- UC3 -->
+  <ellipse cx="478" cy="416" rx="184" ry="31" fill="#161B22" stroke="#7A4C73" stroke-width="1.5" />
+  <text x="478" y="412" text-anchor="middle" class="sans" font-size="13.5" font-weight="600" fill="#F0F6FC">Ask Jawa AI Mood Search</text>
+  <text x="478" y="430" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Natural-Language Vibe · 3-Tier AI Cascade</text>
+
+  <!-- Right Column Use Cases (Public) -->
+  <!-- UC4 -->
+  <ellipse cx="954" cy="252" rx="178" ry="30" fill="#161B22" stroke="#586675" stroke-width="1.4" />
+  <text x="954" y="248" text-anchor="middle" class="sans" font-size="13.2" font-weight="600" fill="#F0F6FC">Toggle Light / Dark Editorial Mode</text>
+  <text x="954" y="266" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Warm Fig &amp; Plum · Deep Aubergine</text>
+
+  <!-- UC5 -->
+  <ellipse cx="954" cy="334" rx="178" ry="30" fill="#161B22" stroke="#586675" stroke-width="1.4" />
+  <text x="954" y="330" text-anchor="middle" class="sans" font-size="13.2" font-weight="600" fill="#F0F6FC">Read Free Google Books Samples</text>
+  <text x="954" y="348" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Outbound Preview &amp; Web Reader Links</text>
+
+  <!-- UC6 -->
+  <ellipse cx="954" cy="416" rx="178" ry="30" fill="#161B22" stroke="#7A4C73" stroke-width="1.5" />
+  <text x="954" y="412" text-anchor="middle" class="sans" font-size="13.2" font-weight="600" fill="#F0F6FC">View Spoiler-Free Book Insights</text>
+  <text x="954" y="430" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Shared 0-Token Firestore Cache</text>
+
+  <!-- Internal UML Relationships (Public) -->
+  <path d="M776 252 H667" stroke="#8B949E" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#uc-arrow)" />
+  <rect x="691" y="235" width="60" height="15" rx="3" fill="#0F1F1A" />
+  <text x="721" y="246" text-anchor="middle" class="mono" font-size="10" fill="#8B949E">&lt;&lt;extend&gt;&gt;</text>
+
+  <path d="M776 334 H667" stroke="#8B949E" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#uc-arrow)" />
+  <rect x="691" y="317" width="60" height="15" rx="3" fill="#0F1F1A" />
+  <text x="721" y="328" text-anchor="middle" class="mono" font-size="10" fill="#8B949E">&lt;&lt;extend&gt;&gt;</text>
+
+  <path d="M662 416 H771" stroke="#8B949E" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#uc-arrow)" />
+  <rect x="691" y="399" width="60" height="15" rx="3" fill="#0F1F1A" />
+  <text x="721" y="410" text-anchor="middle" class="mono" font-size="10" fill="#8B949E">&lt;&lt;include&gt;&gt;</text>
+
+  <!-- ========== SUB-BOUNDARY 2: CLOUD-SYNCED LIBRARY (NAVY / PLUM) ========== -->
+  <rect x="262" y="500" width="900" height="310" rx="13" fill="#121828" stroke="#2D4266" stroke-width="1.4" />
+  <rect x="282" y="516" width="24" height="24" rx="6" fill="#C98A54" />
+  <path d="M294 522 C291 522 289 524 289 526.8 V533 H299 V526.8 C299 524 297 522 294 522 Z" stroke="#141016" stroke-width="1.5" />
+  <text x="316" y="533" class="sans" font-size="13" font-weight="600" fill="#E6EDF3">Cloud-Synced Reader Library (Firebase Auth &amp; Real-Time Firestore)</text>
+
+  <!-- Left Column Use Cases (Signed-In) -->
+  <!-- UC7 -->
+  <ellipse cx="478" cy="590" rx="184" ry="31" fill="#161B22" stroke="#5C4026" stroke-width="1.4" />
+  <text x="478" y="586" text-anchor="middle" class="sans" font-size="13.5" font-weight="600" fill="#F0F6FC">Sign In &amp; Sync Reader Profile</text>
+  <text x="478" y="604" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Email / Password · Google OAuth · Daily Goal</text>
+
+  <!-- UC8 -->
+  <ellipse cx="478" cy="672" rx="184" ry="31" fill="#161B22" stroke="#4D668E" stroke-width="1.4" />
+  <text x="478" y="668" text-anchor="middle" class="sans" font-size="13.5" font-weight="600" fill="#F0F6FC">Manage Bookshelves &amp; Favourites</text>
+  <text x="478" y="686" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Reading · Want to Read · Finished · Custom</text>
+
+  <!-- UC9 -->
+  <ellipse cx="478" cy="754" rx="184" ry="31" fill="#161B22" stroke="#4D668E" stroke-width="1.4" />
+  <text x="478" y="750" text-anchor="middle" class="sans" font-size="13.5" font-weight="600" fill="#F0F6FC">Track Progress &amp; Weekly Schedule</text>
+  <text x="478" y="768" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Page Pace · Finish-Date Estimator · Streaks</text>
+
+  <!-- Right Column Use Cases (Signed-In) -->
+  <!-- UC10 -->
+  <ellipse cx="954" cy="590" rx="178" ry="30" fill="#161B22" stroke="#5C4026" stroke-width="1.4" />
+  <text x="954" y="586" text-anchor="middle" class="sans" font-size="13.2" font-weight="600" fill="#F0F6FC">Unlock Higher AI Daily Quotas</text>
+  <text x="954" y="604" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Verified JWT · 25 Vibe / 50 Insights per Day</text>
+
+  <!-- UC11 -->
+  <ellipse cx="954" cy="672" rx="178" ry="30" fill="#161B22" stroke="#4D668E" stroke-width="1.4" />
+  <text x="954" y="668" text-anchor="middle" class="sans" font-size="13.2" font-weight="600" fill="#F0F6FC">Save Margin Notes &amp; Quotes</text>
+  <text x="954" y="686" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Per-Book Passages · Up to 100 Annotations</text>
+
+  <!-- UC12 -->
+  <ellipse cx="954" cy="754" rx="178" ry="30" fill="#161B22" stroke="#4D668E" stroke-width="1.4" />
+  <text x="954" y="750" text-anchor="middle" class="sans" font-size="13.2" font-weight="600" fill="#F0F6FC">Sync Real-Time Reading Logs</text>
+  <text x="954" y="768" text-anchor="middle" class="mono" font-size="10.5" fill="#8B949E">users/{uid}/readingLog/{YYYY-MM-DD}</text>
+
+  <!-- Internal UML Relationships (Signed-In) -->
+  <path d="M662 590 H771" stroke="#8B949E" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#uc-arrow)" />
+  <rect x="687" y="573" width="66" height="15" rx="3" fill="#121828" />
+  <text x="720" y="584" text-anchor="middle" class="mono" font-size="10" fill="#8B949E">&lt;&lt;include&gt;&gt;</text>
+
+  <path d="M776 672 H667" stroke="#8B949E" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#uc-arrow)" />
+  <rect x="691" y="655" width="60" height="15" rx="3" fill="#121828" />
+  <text x="721" y="666" text-anchor="middle" class="mono" font-size="10" fill="#8B949E">&lt;&lt;extend&gt;&gt;</text>
+
+  <path d="M662 754 H771" stroke="#8B949E" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#uc-arrow)" />
+  <rect x="687" y="737" width="66" height="15" rx="3" fill="#121828" />
+  <text x="720" y="748" text-anchor="middle" class="mono" font-size="10" fill="#8B949E">&lt;&lt;include&gt;&gt;</text>
+
+  <!-- ==================== LEFT ACTORS ==================== -->
+  <!-- Actor 1: Guest Reader -->
+  <g>
+    <circle cx="114" cy="274" r="14" stroke="#E6EDF3" stroke-width="2" />
+    <path d="M114 288 V324 M94 301 H134 M114 324 L98 348 M114 324 L130 348" stroke="#E6EDF3" stroke-width="2" stroke-linecap="round" />
+    <text x="114" y="374" text-anchor="middle" class="sans" font-size="14" font-weight="600" fill="#F0F6FC">Guest Reader</text>
+    <text x="114" y="392" text-anchor="middle" class="sans" font-size="11.5" fill="#8B949E">Zero Login · Public</text>
+  </g>
+
+  <!-- Actor 2: Signed-In Reader -->
+  <g>
+    <circle cx="114" cy="608" r="14" stroke="#E0A679" stroke-width="2" />
+    <path d="M114 622 V658 M94 635 H134 M114 658 L98 682 M114 658 L130 682" stroke="#E0A679" stroke-width="2" stroke-linecap="round" />
+    <text x="114" y="708" text-anchor="middle" class="sans" font-size="14" font-weight="600" fill="#F0F6FC">Signed-In Reader</text>
+    <text x="114" y="726" text-anchor="middle" class="sans" font-size="11.5" fill="#E0A679">Firebase Auth · Cloud</text>
+  </g>
+
+  <!-- Generalization Arrow: Signed-In Reader inherits Guest Reader -->
+  <path d="M114 584 V408" stroke="#C9D1D9" stroke-width="1.6" marker-end="url(#uc-inherit)" />
+  <rect x="66" y="484" width="96" height="17" rx="4" fill="#0D1017" />
+  <text x="114" y="496" text-anchor="middle" class="mono" font-size="10" fill="#8B949E">inherits all</text>
+
+  <!-- Left Actor Associations -->
+  <path d="M144 304 L294 252" stroke="#9EA7B3" stroke-width="1.4" />
+  <path d="M144 314 L294 334" stroke="#9EA7B3" stroke-width="1.4" />
+  <path d="M144 326 L294 416" stroke="#9EA7B3" stroke-width="1.4" />
+  <path d="M144 636 L294 590" stroke="#E0A679" stroke-width="1.4" opacity="0.88" />
+  <path d="M144 648 L294 672" stroke="#E0A679" stroke-width="1.4" opacity="0.88" />
+  <path d="M144 660 L294 754" stroke="#E0A679" stroke-width="1.4" opacity="0.88" />
+
+  <!-- ==================== RIGHT EXTERNAL SYSTEM ACTORS ==================== -->
+  <!-- External Actor 1: Google Books & Open Library -->
+  <g>
+    <circle cx="1316" cy="230" r="14" stroke="#79C0FF" stroke-width="2" />
+    <path d="M1316 244 V280 M1296 257 H1336 M1316 280 L1300 304 M1316 280 L1332 304" stroke="#79C0FF" stroke-width="2" stroke-linecap="round" />
+    <text x="1316" y="328" text-anchor="middle" class="sans" font-size="13.5" font-weight="600" fill="#F0F6FC">Google Books &amp;</text>
+    <text x="1316" y="345" text-anchor="middle" class="sans" font-size="13.5" font-weight="600" fill="#F0F6FC">Open Library</text>
+    <text x="1316" y="362" text-anchor="middle" class="sans" font-size="11" fill="#79C0FF">Catalog · Covers</text>
+  </g>
+
+  <!-- External Actor 2: 3-Tier AI Cascade -->
+  <g>
+    <circle cx="1316" cy="418" r="14" stroke="#D2A8FF" stroke-width="2" />
+    <path d="M1316 432 V468 M1296 445 H1336 M1316 468 L1300 492 M1316 468 L1332 492" stroke="#D2A8FF" stroke-width="2" stroke-linecap="round" />
+    <text x="1316" y="516" text-anchor="middle" class="sans" font-size="13.5" font-weight="600" fill="#F0F6FC">3-Tier AI Cascade</text>
+    <text x="1316" y="534" text-anchor="middle" class="sans" font-size="11" fill="#D2A8FF">Groq · OR · Cloudflare</text>
+  </g>
+
+  <!-- External Actor 3: Firebase Platform -->
+  <g>
+    <circle cx="1316" cy="616" r="14" stroke="#E0A679" stroke-width="2" />
+    <path d="M1316 630 V666 M1296 643 H1336 M1316 666 L1300 690 M1316 666 L1332 690" stroke="#E0A679" stroke-width="2" stroke-linecap="round" />
+    <text x="1316" y="714" text-anchor="middle" class="sans" font-size="13.5" font-weight="600" fill="#F0F6FC">Firebase Platform</text>
+    <text x="1316" y="732" text-anchor="middle" class="sans" font-size="11" fill="#E0A679">Auth · Cloud Firestore</text>
+  </g>
+
+  <!-- Right External Associations -->
+  <path d="M1132 334 L1284 268" stroke="#79C0FF" stroke-width="1.4" opacity="0.85" />
+  <path d="M1132 416 L1284 446" stroke="#D2A8FF" stroke-width="1.4" opacity="0.88" />
+  <path d="M1132 590 L1284 636" stroke="#E0A679" stroke-width="1.4" opacity="0.85" />
+  <path d="M1132 672 L1284 654" stroke="#E0A679" stroke-width="1.4" opacity="0.85" />
+  <path d="M1132 754 L1284 674" stroke="#E0A679" stroke-width="1.4" opacity="0.85" />
+
+  <!-- Bottom Legend Footer -->
+  <text x="44" y="862" class="mono" font-size="10.8" fill="#6E7681">Solid lines: actor associations   ·   Hollow arrow: role inheritance   ·   Dashed arrows: UML &lt;&lt;include&gt;&gt; / &lt;&lt;extend&gt;&gt; relationships</text>
+</svg>
