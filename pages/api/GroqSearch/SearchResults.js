@@ -1,106 +1,88 @@
-import Groq from "groq-sdk";
+import { hasAnyAiKey, vibeToBookQueries } from "../../../lib/ai";
+import { searchGoogleBooks } from "../../../lib/googleBooks";
+import {
+  enforceApiRateLimit,
+  requireJsonBody,
+  validateAiPrompt,
+} from "../../../lib/rateLimit";
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+export const config = {
+  api: {
+    bodyParser: {
+      sizeLimit: "16kb",
+    },
+  },
+};
 
 export default async function handler(req, res) {
-  if (req.method !== "POST")
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
     return res.status(405).json({ message: "Method not allowed" });
+  }
+
+  const body = requireJsonBody(req, res);
+  if (!body) return;
+
+  const queryCheck = validateAiPrompt(body.query, "search query");
+  if (!queryCheck.ok) {
+    return res.status(400).json({ books: [], message: queryCheck.message });
+  }
+
+  if (!hasAnyAiKey()) {
+    return res.status(503).json({
+      books: [],
+      message: "AI search is currently unavailable.",
+    });
+  }
+
+  const allowed = await enforceApiRateLimit(req, res, "vibe-search");
+  if (!allowed) return;
 
   try {
-    const { query } = req.body;
-
-    const completion = await groq.chat.completions.create({
-      messages: [
-        {
-          role: "system",
-          content: `You are a Google Books API query expert. 
-          Your goal is to translate the user's "vibe" or "feeling" into a technical search string.
-          
-          Rules:
-          1. Return ONLY a valid JSON object. No markdown, no conversation.
-          2. The JSON must have a 'q' field (keywords) and optional 'subject' field.
-          3. If the user mentions a genre (like sci-fi, horror), put it in 'subject'.
-
-          Subject can only have 1 of these values: fiction, non-fiction, fantasy, romance, science, history, biography, mystery, thriller, selfhelp, health, travel, religion, sci-fi, comics, graphic-novel.
-
-          Here are some examples to guide you:
-          
-          Example Input: "I want a sad story about space explorers."
-          Example Output: { "q": "sad space exploration", "subject": "fiction" }`,
-        },
-        {
-          role: "user",
-          content: query,
-        },
-      ],
-      model: "llama-3.1-8b-instant",
-      response_format: { type: "json_object" }, // Forces JSON mode
-    });
-
-    const searchParams = JSON.parse(completion.choices[0].message.content);
-    console.log("Groq suggested:", searchParams);
-
-    const apiKey = process.env.GOOGLE_BOOKS_API_KEY;
-
-    // Construct the Google Books API URL
-    let apiUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(
-      searchParams.q
-    )}`;
-
-    if (searchParams.subject) {
-      apiUrl += `+subject:${encodeURIComponent(searchParams.subject)}`;
-    }
-
-    const googleRes = await fetch(
-      apiUrl + `&maxResults=20&orderBy=newest&key=${apiKey}`
-    );
-    console.log(
-      "Fetching Google Books API with URL:",
-      apiUrl + `&maxResults=20&orderBy=newest&key=${apiKey}`
+    const vibe = await vibeToBookQueries(queryCheck.value);
+    const settled = await Promise.allSettled(
+      vibe.queries.slice(0, 3).map((q) =>
+        searchGoogleBooks({
+          query: q,
+          orderBy: "relevance",
+          printType: "books",
+          maxResults: 8,
+          includeRaw: true,
+        })
+      )
     );
 
-    const Bookdata = await googleRes.json();
+    const seenIds = new Set();
+    const rawBooks = [];
+    const normalizedBooks = [];
 
-    const primaryResults = Bookdata.items || [];
-
-    // if not enough results, do a broader search
-    if (primaryResults.length < 10) {
-      //Fill the results with a broader search
-      const broaderRes = await fetch(
-        `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(
-          searchParams.q
-        )}&maxResults=20&orderBy=relevance&key=${apiKey}`
-      );
-      
-      const broaderData = await broaderRes.json();
-      const broaderResults = broaderData.items || [];
-
-      let combinedBooks = [...primaryResults, ...broaderResults];
-
-      const uniqueBooks = [];
-      const seenIds = new Set();
-      //remove ny unique books by id
-      for (const book of combinedBooks) {
-        if (!seenIds.has(book.id)) {
-          uniqueBooks.push(book);
-          seenIds.add(book.id);
+    for (const outcome of settled) {
+      if (outcome.status !== "fulfilled") continue;
+      for (const item of outcome.value.rawItems || []) {
+        if (item?.id && !seenIds.has(item.id)) {
+          seenIds.add(item.id);
+          rawBooks.push(item);
         }
       }
-      res
-        .status(200)
-        .json({ userQuery: searchParams.q, books: uniqueBooks || [] });
-
-      console.log(
-        "Total combined books:",
-        (Bookdata.items.length || 0) + (broaderData.items.length || 0)
-      );
-    } else {
-      res
-        .status(200)
-        .json({ userQuery: searchParams.q, books: Bookdata.items || [] });
+      for (const book of outcome.value.books || []) {
+        if (!normalizedBooks.some((b) => b.id === book.id)) {
+          normalizedBooks.push(book);
+        }
+      }
     }
+
+    return res.status(200).json({
+      userQuery: vibe.queries[0] || queryCheck.value,
+      curatorNote: vibe.curatorNote,
+      queries: vibe.queries,
+      // Legacy UI expects raw Google Books items in `books`
+      books: rawBooks,
+      normalizedBooks,
+    });
   } catch (error) {
-    console.error("GROQ API Error:", error);
-    res.status(500).json({ message: "Failed to fetch search results" });
+    console.error("[AI] Search Results Error:", error);
+    return res
+      .status(503)
+      .json({ books: [], message: "Failed to fetch search results" });
   }
 }

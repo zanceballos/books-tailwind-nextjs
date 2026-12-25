@@ -1,23 +1,23 @@
 import React, { useState, useRef } from "react";
+import Head from "next/head";
+import NextLink from "next/link";
+import { useRouter } from "next/router";
 import {
   Box,
-  Container,
-  FormControl,
-  Input,
-  Text,
-  SimpleGrid,
   Button,
-  Alert,
-  AlertIcon,
-  AlertTitle,
-  AlertDescription,
+  FormControl,
+  FormLabel,
+  Input,
+  Stack,
+  Text,
 } from "@chakra-ui/react";
-import Link from "next/link";
-import { useRouter } from "next/router";
 import { useAuth } from "../../../service/AuthService";
-import { auth } from "../../../config/firebase";
+import { EDITORIAL_TOKENS } from "../../../theme/editorialTheme";
+import EditorialAuthLayout from "../EditorialAuthLayout";
+import { EditorialInlineNotice } from "../../ui/ConfirmModal";
+
 const ChangePasswordCard = () => {
-  const { login, currentUser, changePassword } = useAuth();
+  const { changePassword } = useAuth();
   const router = useRouter();
 
   const email = useRef();
@@ -25,76 +25,88 @@ const ChangePasswordCard = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const changeUserPassword = async () => {
-    
-    if(email.current.value === ""){
-        return setError("Email Field Cannot Be Empty!")
+  const changeUserPassword = async (e) => {
+    e.preventDefault();
+    const emailVal = email.current?.value?.trim() || "";
+    if (!emailVal) {
+      return setError("Please enter your account email address.");
     }
 
-    try{
-        setError("")
-        setLoading(true)
-        await changePassword(email.current.value);
-        router.replace("/account/login");
-    }catch {
-        setLoading(false)
-        setError("Something went wrong, please enter a valid email! ");
+    try {
+      setError("");
+      setLoading(true);
+      await changePassword(emailVal);
+      router.replace("/account/login");
+    } catch {
+      setLoading(false);
+      setError("Could not send reset email. Please verify your email address.");
     }
-
   };
 
   return (
     <>
-      <Container maxW={{ lg: "45%", md: "75%", sm: "100%" }} mt="5%">
-        <Box p={"6"} width="100%" shadow={"lg"} rounded="lg">
-          <Box p="4">
-            <Text
-              fontSize={{ lg: "2rem", md: "1.5rem", sm: "1.5rem" }}
-              fontWeight="bold"
-            >
-              Change Your Password
-            </Text>
-            <Text
-              fontSize={{ lg: "1rem", md: "1rem", sm: "1rem" }}
-              color="gray"
-              fontWeight="bold"
-              mb="10px"
-            >
-              Enter new password to continue
-            </Text>
+      <Head>
+        <title>Reset Password · Bookify</title>
+      </Head>
 
+      <EditorialAuthLayout
+        title="Reset Your Password"
+        subtitle="Enter the email associated with your Bookify account and we will send reset instructions."
+        quote="Books are a uniquely portable magic."
+        quoteAuthor="Stephen King"
+      >
+        <Box as="form" onSubmit={changeUserPassword}>
+          <Stack spacing={4}>
             <FormControl>
-              <Input
-                my={"10px"}
-                bg="gray.100"
-                height={"50px"}
-                placeholder="Enter Email Here"
-                ref={email} 
-                type="text"
-              ></Input>
-
-              {error && (
-                <Alert my="1%" rounded="lg" height={"80px"} status="error">
-                  <AlertIcon />
-                  <AlertTitle mr={2}>Something went wrong!</AlertTitle>
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-
-              <Button
-                colorScheme={"purple"}
-                width="100%"
-                mb="10px"
-                height={"60px"}
-                isLoading={loading ? true : false}
-                onClick={changeUserPassword}
+              <FormLabel
+                fontSize="xs"
+                fontWeight={600}
+                color={EDITORIAL_TOKENS.colors.inkMuted}
               >
-                Send Password Reset Email
-              </Button>
+                Email Address
+              </FormLabel>
+              <Input
+                ref={email}
+                type="email"
+                placeholder="reader@example.com"
+                h="46px"
+                borderRadius="10px"
+                bg={EDITORIAL_TOKENS.colors.canvas}
+              />
             </FormControl>
-          </Box>
+
+            {error && <EditorialInlineNotice message={error} tone="error" />}
+
+            <Button
+              type="submit"
+              variant="editorial"
+              h="46px"
+              w="100%"
+              isLoading={loading}
+            >
+              Send Reset Instructions
+            </Button>
+
+            <Text
+              fontSize="sm"
+              color={EDITORIAL_TOKENS.colors.inkMuted}
+              textAlign="center"
+              pt={1}
+            >
+              Remembered your password?{" "}
+              <Text
+                as={NextLink}
+                href="/account/login"
+                fontWeight={600}
+                color={EDITORIAL_TOKENS.colors.accent}
+                _hover={{ textDecoration: "underline" }}
+              >
+                Back to sign in
+              </Text>
+            </Text>
+          </Stack>
         </Box>
-      </Container>
+      </EditorialAuthLayout>
     </>
   );
 };

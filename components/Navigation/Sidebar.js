@@ -27,15 +27,21 @@ const Sidebar = ({ children }) => {
   const { currentUser, changePassword, logout } = useAuth();
 
   useEffect(() => {
-    if (currentUser !== null) {
+    if (currentUser && db) {
       db.collection("users")
         .doc(currentUser.uid)
         .get()
         .then((doc) => {
-          setUserInfo(doc.data());
+          setUserInfo(doc.exists ? doc.data() : null);
+          setLoading(false);
+        })
+        .catch((error) => {
+          console.error("Failed to fetch user profile:", error);
+          setUserInfo(null);
           setLoading(false);
         });
     } else {
+      setUserInfo(null);
       setLoading(false);
     }
   }, [currentUser]);
@@ -46,7 +52,7 @@ const Sidebar = ({ children }) => {
       {loading === false ? (
         <Box minH="100vh" className="parent-bar" overflowX="hidden">
           <SidebarContent
-            onClose={() => onClose}
+            onClose={onClose}
             display={{ base: "none", md: "block" }}
             currentUser={currentUser}
           />

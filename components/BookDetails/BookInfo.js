@@ -14,19 +14,15 @@ import {
   Collapse,
 } from "@chakra-ui/react";
 import BookImage from "./BookImage";
-import { FiBook, FiBookOpen, FiInfo, Fi } from "react-icons/fi";
+import { FiBook, FiBookOpen } from "react-icons/fi";
 import { AiFillInfoCircle, AiFillFileText } from "react-icons/ai";
 import { BsBookFill } from "react-icons/bs";
 import Link from "next/link";
-import { FaArrowLeft } from "react-icons/fa";
+import { sanitizeBookHtml } from "../../lib/googleBooks";
 
 const BookInfo = ({ details }) => {
-   console.log(details)
-  // Placeholder
-  const cleanDescription = details?.volumeInfo?.description?.replace(
-    /<[^>]+>/g,
-    ""
-  );
+  const volumeInfo = details?.volumeInfo || {};
+  const cleanDescription = sanitizeBookHtml(volumeInfo.description);
  
 
   const [show, setShow] = useState(false);
@@ -67,8 +63,8 @@ const BookInfo = ({ details }) => {
                 textTransform="uppercase"
                 letterSpacing="wider"
               >
-                {details.volumeInfo.categories != undefined
-                  ? details.volumeInfo?.categories[0].split("/")[0]
+                {volumeInfo.categories?.[0]
+                  ? volumeInfo.categories[0].split("/")[0]
                   : "No Category"}
               </Badge>
               <Badge
@@ -310,50 +306,56 @@ const BookInfo = ({ details }) => {
           </SimpleGrid>
 
           <Box mt="2%" alignItems={"end"}>
-            <Link
-              href={details.volumeInfo.previewLink}
-              passHref
-              target="_blank"
-            >
-              <Button
-                colorScheme={"purple"}
-                height="65px"
-                width={{ base: "200px", lg: "200px", md: "100%", sm: "100%" }}
-                size="lg"
-                mb={{ base: "0px", lg: "0px", md: "5px", sm: "5px" }}
-                mr={{ base: "10px", lg: "10px", md: "0px", sm: "0px" }}
+            {volumeInfo.previewLink && (
+              <Link
+                href={volumeInfo.previewLink}
+                passHref
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                <Icon
-                  mr="2"
-                  fontSize={"20"}
-                  _groupHover={{ color: "black" }}
-                  as={FiBook}
-                ></Icon>
-                Google Books
-              </Button>
-            </Link>
+                <Button
+                  colorScheme={"purple"}
+                  height="65px"
+                  width={{ base: "200px", lg: "200px", md: "100%", sm: "100%" }}
+                  size="lg"
+                  mb={{ base: "0px", lg: "0px", md: "5px", sm: "5px" }}
+                  mr={{ base: "10px", lg: "10px", md: "0px", sm: "0px" }}
+                >
+                  <Icon
+                    mr="2"
+                    fontSize={"20"}
+                    _groupHover={{ color: "black" }}
+                    as={FiBook}
+                  ></Icon>
+                  Google Books
+                </Button>
+              </Link>
+            )}
 
-            <Link
-              href={details.volumeInfo.canonicalVolumeLink}
-              passHref
-              target="_blank"
-            >
-              <Button
-                colorScheme={"purple"}
-                height="65px"
-                width={{ base: "200px", lg: "200px", md: "100%", sm: "100%" }}
-                size="lg"
-                variant={"outline"}
+            {volumeInfo.canonicalVolumeLink && (
+              <Link
+                href={volumeInfo.canonicalVolumeLink}
+                passHref
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                <Icon
-                  mr="2"
-                  fontSize={"20"}
-                  _groupHover={{ color: "black" }}
-                  as={FiBookOpen}
-                ></Icon>
-                Preview
-              </Button>
-            </Link>
+                <Button
+                  colorScheme={"purple"}
+                  height="65px"
+                  width={{ base: "200px", lg: "200px", md: "100%", sm: "100%" }}
+                  size="lg"
+                  variant={"outline"}
+                >
+                  <Icon
+                    mr="2"
+                    fontSize={"20"}
+                    _groupHover={{ color: "black" }}
+                    as={FiBookOpen}
+                  ></Icon>
+                  Preview
+                </Button>
+              </Link>
+            )}
           </Box>
         </GridItem>
       </Grid>

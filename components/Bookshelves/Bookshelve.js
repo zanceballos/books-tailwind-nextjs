@@ -1,104 +1,73 @@
 import React, { useState, useEffect } from "react";
+import NextLink from "next/link";
+import { useRouter } from "next/router";
 import {
   Box,
-  Flex,
-  Text,
-  Heading,
-  Image,
   Button,
-  VStack,
+  Flex,
+  Heading,
   HStack,
   Icon,
   IconButton,
-  Spacer,
-  useColorModeValue,
-  Avatar,
-  Table,
-  Thead,
-  Tbody,
-  Tr,
-  Th,
-  Td,
-  Tooltip,
-  Badge,
   Input,
   InputGroup,
+  InputLeftElement,
+  SimpleGrid,
+  Stack,
+  Text,
+  Tooltip,
+  useDisclosure,
 } from "@chakra-ui/react";
-import { useToast } from "@chakra-ui/react";
-import {
-  FaPlay,
-  FaPen,
-  FaTrash,
-  FaClock,
-  FaEllipsisH,
-  FaBookOpen,
-  FaArrowLeft,
-} from "react-icons/fa";
-import { FiSearch } from "react-icons/fi";
-import NextLink from "next/link";
-import { db } from "../../config/firebase";
-import { useAuth } from "../../service/AuthService";
-import { useRouter } from "next/router";
-import { useParams } from "next/navigation";
-import EditBookshelfModal from "./EditBookshelfModal";
-import { useDisclosure } from "@chakra-ui/react";
+import { FiArrowLeft, FiEdit2, FiSearch, FiTrash2 } from "react-icons/fi";
 import firebase from "firebase/compat/app";
 import "firebase/compat/firestore";
+import { db } from "../../config/firebase";
+import { useAuth } from "../../service/AuthService";
+import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
+import { BookCover } from "../BookUI/BookCover";
+import EditBookshelfModal from "./EditBookshelfModal";
+import { EmptyShelfIllustration } from "../illustrations/EditorialIllustrations";
+import { FloatingIllustration } from "../motion/MotionPrimitives";
+import { useEditorialToast } from "../ui/ToastProvider";
+import { useConfirm } from "../ui/ConfirmModal";
 
 const Bookshelve = () => {
-  //color mode values
-  const tableBg = useColorModeValue("white", "gray.900");
-  const textColor = useColorModeValue("gray.600", "gray.400");
-  const borderColor = useColorModeValue("gray.100", "gray.700");
-  const emptyBorderColor = useColorModeValue("gray.300", "gray.600");
-  const emptyBg = useColorModeValue("gray.50", "gray.800");
-
   const [shelfData, setShelfData] = useState(null);
   const [shelveBooks, setShelveBooks] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [showSearch, SetShowSearch] = useState(false);
 
-  const params = useParams();
-  const shelveid = params.shelveid;
   const { currentUser } = useAuth();
-
-  const toast = useToast();
-
+  const toast = useEditorialToast();
+  const confirm = useConfirm();
   const router = useRouter();
+  const shelveid =
+    typeof router.query.shelveid === "string" ? router.query.shelveid : null;
 
-  const hoverCard = useColorModeValue("gray.50", "whiteAlpha.50");
-
-  // Modal B: Edit Shelf
   const {
     isOpen: isEditOpen,
     onOpen: onEditOpen,
     onClose: onEditClose,
   } = useDisclosure();
 
-  // Placeholder
-  const DEFAULT_COVER = "https://www.biotrop.org/images/default-book.png";
-
-  const shelfCover = shelfData?.coverImage || DEFAULT_COVER;
-
   useEffect(() => {
-    // Fetch shelf data from database using shelf ID
+    if (!router.isReady || !shelveid || !currentUser || !db) return;
+
+    let isMounted = true;
+
     db.collection("users")
       .doc(currentUser.uid)
       .collection("bookshelves")
       .doc(shelveid)
       .get()
       .then((doc) => {
-        if (doc.exists) {
+        if (isMounted && doc.exists) {
           setShelfData({ id: doc.id, ...doc.data() });
-          console.log("Shelf Data:", doc.data());
-        } else {
-          console.log("No such document!");
         }
       })
       .catch((error) => {
-        console.log("Error getting document:", error);
+        console.error("Error getting shelf document:", error);
       });
-    // Fetch books in the shelf
+
     db.collection("users")
       .doc(currentUser.uid)
       .collection("bookshelves")
@@ -106,64 +75,63 @@ const Bookshelve = () => {
       .collection("books")
       .get()
       .then((querySnapshot) => {
+        if (!isMounted) return;
         const books = [];
         querySnapshot.forEach((doc) => {
           books.push({ bookid: doc.id, ...doc.data() });
         });
         setShelveBooks(books);
-        console.log("Books in Shelf:", books);
+      })
+      .catch((error) => {
+        console.error("Error getting shelf books:", error);
       });
-  }, []);
 
-  //Edit Shelve Data
+    return () => {
+      isMounted = false;
+    };
+  }, [router.isReady, shelveid, currentUser]);
+
   const updateBookshelve = async (shelfId, updatedData) => {
-    console.log(shelfId, updatedData);
+    if (!currentUser || !db) return;
     try {
-      // Update Firestore
       await db
         .collection("users")
         .doc(currentUser.uid)
         .collection("bookshelves")
         .doc(shelfId)
-        .update(updatedData)
-        .then(() => {
-          // Get updated data
-          setShelfData((prev) => ({
-            ...prev,
-            ...updatedData,
-          }));
-        });
-
-      toast({
-        title: "Shelf Updated",
-        status: "success",
-        duration: 3000,
-      });
-    } catch (error) {
-      console.log(error);
+        .update(updatedData);
+      setShelfData((prev) => ({ ...prev, ...updatedData }));
+      toast({ title: "Shelf updated", status: "success" });
+    } catch {
       toast({ title: "Error updating shelf", status: "error" });
     }
   };
 
-  //Remove Book from Shelve
   const removeBook = async (bookid) => {
-    console.log(bookid);
-    try {
-      //Update Firestore
-      const booktoRemove = shelveBooks.find((b) => b.bookid === bookid);
-      const bookTitle = booktoRemove?.volumeInfo?.title || "Book";
+    if (!currentUser || !db || !shelveid) return;
+    const target = shelveBooks.find((b) => b.bookid === bookid);
+    const bookTitle = target?.volumeInfo?.title || "this book";
 
-      const bookRef = db
+    const ok = await confirm({
+      title: "Remove from bookshelf?",
+      description: `Remove "${bookTitle}" from ${shelfData?.name || "this shelf"}?`,
+      confirmLabel: "Remove",
+      tone: "danger",
+    });
+    if (!ok) return;
+
+    try {
+      await db
         .collection("users")
         .doc(currentUser.uid)
         .collection("bookshelves")
         .doc(shelveid)
         .collection("books")
-        .doc(bookid); // Using .doc(bookid) is faster than .where()
+        .doc(bookid)
+        .delete();
 
-      await bookRef.delete();
-
-      db.collection("users")
+      await db
+        .collection("users")
         .doc(currentUser.uid)
         .collection("bookshelves")
         .doc(shelveid)
@@ -171,413 +139,232 @@ const Bookshelve = () => {
           bookCount: firebase.firestore.FieldValue.increment(-1),
         });
 
+      setShelveBooks((prev) => prev.filter((b) => b.bookid !== bookid));
       toast({
-        title: "Removed!",
-        description: `${bookTitle} has been removed from your bookshelf.`,
-        status: "warning",
-        duration: 3000,
-        isClosable: true,
-        position: "top",
+        title: "Removed from shelf",
+        description: bookTitle,
+        status: "info",
       });
-
-      setShelveBooks((prevBooks) =>
-        prevBooks.filter((b) => b.bookid !== bookid)
-      );
     } catch (error) {
       toast({
-        title: `ERROR`,
-        description: `${error}`,
-        status: "warning",
-        duration: 4000,
-        isClosable: true,
-        position: "top",
+        title: "Error removing book",
+        description: String(error),
+        status: "error",
       });
     }
   };
 
-  //Delete Functionlity
   const deleteShelf = async () => {
-    const deleteRef = db
-      .collection("users")
-      .doc(currentUser.uid)
-      .collection("bookshelves")
-      .doc(shelfData.id);
+    if (!currentUser || !db || !shelfData?.id) return;
+    const ok = await confirm({
+      title: `Delete "${shelfData.name || "this shelf"}"?`,
+      description: "This permanently deletes this cloud bookshelf.",
+      confirmLabel: "Delete Shelf",
+      tone: "danger",
+    });
+    if (!ok) return;
 
-    await deleteRef
-      .delete()
-      .then(() => {
-        toast({
-          title: `Bookshelve Deteled`,
-          description: `Bookshelve has been deleted`,
-          status: "warning",
-          duration: 4000,
-          isClosable: true,
-          position: "top",
-        });
-      })
-      .finally(() => {
-        router.back();
-      });
+    try {
+      await db
+        .collection("users")
+        .doc(currentUser.uid)
+        .collection("bookshelves")
+        .doc(shelfData.id)
+        .delete();
+      toast({ title: "Bookshelf deleted", status: "info" });
+      router.push("/bookshelves/all");
+    } catch {
+      toast({ title: "Error deleting bookshelf", status: "error" });
+    }
   };
 
-  //Search Book Functionality - get the list and filter accordingly
   const booksDisplay = shelveBooks.filter((book) => {
-    if (!searchQuery) return true;
-    const title = book.volumeInfo.title || "";
-
-    return title.toLowerCase().includes(searchQuery.toLocaleLowerCase());
+    if (!searchQuery.trim()) return true;
+    const title = book.volumeInfo?.title || "";
+    return title.toLowerCase().includes(searchQuery.toLowerCase());
   });
 
   return (
-    <Box width={"full"} minH={"100vh"} pb="100px">
-      <Box
-        position="relative"
-        w="full"
-        h={{ base: "auto", md: "400px" }}
-        overflow="hidden"
-        bg="gray.900"
-        rounded={"2xl"}
-        shadow={"2xl"}
-      >
-        <IconButton
-          icon={<FaArrowLeft />}
-          aria-label="Back"
-          position="absolute"
-          top={{ base: 4, md: 8 }}
-          left={{ base: 4, md: 8 }}
-          zIndex={10}
-          onClick={() => router.back()}
-          variant="solid"
-          bg="blackAlpha.600"
-          color="white"
-          rounded="full"
-          _hover={{ bg: "blackAlpha.800", transform: "scale(1.1)" }}
-        />
-        <Box
-          position="absolute"
-          top={-50}
-          left={-50}
-          right={-50}
-          bottom={-50}
-          zIndex={0}
-          backgroundImage={`url(${shelfCover})`}
-          backgroundSize="cover"
-          backgroundPosition="center"
-          filter="blur(60px) brightness(0.6)"
-          opacity={0.8}
-        />
-
-        <Flex
-          position="relative"
-          zIndex={1}
-          h="full"
-          align="center"
-          p={{ base: 6, md: 10 }}
-          direction={{ base: "column", md: "row" }}
-          gap={8}
-          bgGradient="linear(to-b, transparent 0%, rgba(0,0,0,0.4) 100%)"
+    <Stack spacing={7}>
+      <Flex align="center" justify="space-between" gap={3} flexWrap="wrap">
+        <Button
+          size="sm"
+          variant="editorialOutline"
+          leftIcon={<Icon as={FiArrowLeft} />}
+          onClick={() => router.push("/bookshelves/all")}
         >
-          <Box
-            boxShadow="3xl"
-            rounded="lg"
-            overflow="hidden"
-            w={{ base: "200px", md: "200px" }}
-            h={{ base: "200px", md: "300px" }}
+          Back to Library
+        </Button>
+
+        <HStack spacing={2}>
+          <Button
+            size="sm"
+            variant="editorialOutline"
+            leftIcon={<Icon as={FiEdit2} boxSize={3.5} />}
+            onClick={onEditOpen}
           >
-            <Image
-              src={shelfCover}
-              alt={shelfData?.name || "Bookshelf"}
-              w="full"
-              h="full"
-              objectFit="cover"
-              fallbackSrc={DEFAULT_COVER}
-            />
-          </Box>
-          <VStack align="start" spacing={1} pb={2} flex={1}>
-            <Text
-              color="whiteAlpha.800"
-              fontWeight="bold"
-              fontSize="xs"
-              textTransform="uppercase"
-              letterSpacing="widest"
-            >
-              Bookshelf
-            </Text>
-            <Heading
-              color="white"
-              fontSize={{ base: "3xl", md: "5xl", lg: "7xl" }}
-              fontWeight="900"
-              lineHeight="1"
-              mb={4}
-            >
-              {shelfData?.name || "Loading..."}
-            </Heading>
-            <Text
-              color="whiteAlpha.800"
-              fontSize={{ base: "sm", md: "md" }}
-              noOfLines={2}
-            >
-              {shelfData?.description || "No description provided."}
-            </Text>
-            <HStack
-              mt={4}
-              spacing={2}
-              color="white"
-              fontWeight="medium"
-              fontSize="sm"
-            >
-              <Avatar size="xs" name={currentUser?.displayName} />
-              <Text fontWeight="bold">{currentUser?.displayName}</Text>
-              <Text>•</Text>
-              <Text>{shelveBooks.length} books</Text>
-              <Text>•</Text>
-              <Text color="whiteAlpha.700">
-                Created on{" "}
-                {shelfData?.createdAt.toDate
-                  ? shelfData?.createdAt.toDate().toLocaleDateString()
-                  : "Unknown"}
-              </Text>
-            </HStack>
-          </VStack>
-        </Flex>
+            Edit Shelf
+          </Button>
+          <Button
+            size="sm"
+            variant="editorialDanger"
+            leftIcon={<Icon as={FiTrash2} boxSize={3.5} />}
+            onClick={deleteShelf}
+          >
+            Delete Shelf
+          </Button>
+        </HStack>
+      </Flex>
+
+      {/* Open Editorial Shelf Header */}
+      <Box pb={6} borderBottom="1px solid" borderColor={EDITORIAL_TOKENS.colors.border}>
+        <Text fontSize="xs" color={EDITORIAL_TOKENS.colors.inkMuted} mb={1}>
+          Cloud Bookshelf · {shelveBooks.length}{" "}
+          {shelveBooks.length === 1 ? "book" : "books"}
+        </Text>
+        <Heading
+          as="h1"
+          fontFamily={EDITORIAL_TOKENS.fonts.display}
+          fontSize={{ base: "2xl", md: "4xl" }}
+          color={EDITORIAL_TOKENS.colors.ink}
+        >
+          {shelfData?.name || "Loading shelf…"}
+        </Heading>
+        {(shelfData?.description || shelfData?.desc) && (
+          <Text
+            fontFamily={EDITORIAL_TOKENS.fonts.serif}
+            fontSize="md"
+            color={EDITORIAL_TOKENS.colors.inkMuted}
+            mt={2}
+          >
+            {shelfData.description || shelfData.desc}
+          </Text>
+        )}
+
+        <InputGroup size="md" mt={5} maxW="420px">
+          <InputLeftElement pointerEvents="none">
+            <Icon as={FiSearch} color={EDITORIAL_TOKENS.colors.inkMuted} />
+          </InputLeftElement>
+          <Input
+            placeholder="Filter books in this shelf..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            bg={EDITORIAL_TOKENS.colors.surfaceElevated}
+            borderRadius="12px"
+          />
+        </InputGroup>
       </Box>
 
-      <Box bg={tableBg} px={{ base: 6, md: 10 }} py={6}>
-        <Flex align="center" gap={6}>
-          <Tooltip label="Start Reading (Random Book)">
-            <IconButton
-              icon={<FaPlay pl="1" />}
-              size="lg"
-              isRound
-              colorScheme="green"
-              aria-label="Start Reading"
-              boxShadow="lg"
-              _hover={{ transform: "scale(1.05)" }}
-              transition="all 0.2s"
-            />
-          </Tooltip>
-
-          <HStack spacing={4}>
-            <Tooltip label="Edit Shelf">
-              <IconButton
-                variant="ghost"
-                icon={<FaPen />}
-                fontSize="xl"
-                color="gray.400"
-                aria-label="Edit"
-                onClick={onEditOpen}
-              />
-            </Tooltip>
-            <Tooltip label="Delete Shelf">
-              <IconButton
-                variant="ghost"
-                icon={<FaTrash />}
-                fontSize="xl"
-                color="gray.400"
-                aria-label="Delete"
-                onClick={deleteShelf}
-              />
-            </Tooltip>
-            <IconButton
-              variant="ghost"
-              icon={<FaEllipsisH />}
-              fontSize="xl"
-              color="gray.400"
-              aria-label="More"
-            />
-          </HStack>
-
-          <Spacer />
-
-          <HStack
-            color="gray.400"
-            cursor="pointer"
-            display={{ base: "none", md: "flex" }}
+      {/* Books Grid */}
+      {booksDisplay.length === 0 ? (
+        <Flex
+          direction="column"
+          align="center"
+          justify="center"
+          borderBottom="1px solid"
+          borderColor={EDITORIAL_TOKENS.colors.border}
+          py={12}
+          px={6}
+          textAlign="center"
+        >
+          <FloatingIllustration amplitude={5} duration={5.2} mb={3}>
+            <EmptyShelfIllustration width={196} height={146} />
+          </FloatingIllustration>
+          <Heading
+            as="h2"
+            fontFamily={EDITORIAL_TOKENS.fonts.display}
+            fontSize="xl"
+            mb={1.5}
           >
-            {showSearch ? (
-              <Input
-                size={"lg"}
-                placeholder="Search Books"
-                borderRadius={"full"}
-                bg="gray.50"
-                shadow={"lg"}
+            This shelf is empty
+          </Heading>
+          <Text fontSize="sm" color={EDITORIAL_TOKENS.colors.inkMuted}>
+            Add books from any book details page using the bookshelf icon.
+          </Text>
+        </Flex>
+      ) : (
+        <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
+          {booksDisplay.map((book) => {
+            const title = book.volumeInfo?.title || "Untitled";
+            const authors = book.volumeInfo?.authors || [];
+            const cover = book.volumeInfo?.imageLinks?.thumbnail
+              ?.replace("http:", "https:")
+              ?.replace("&edge=curl", "");
+
+            return (
+              <Flex
+                key={book.bookid || book.id}
+                bg={EDITORIAL_TOKENS.colors.surfaceElevated}
                 border="1px solid"
-                focusBorderColor="purple.500"
-                _placeholder={{ color: "gray.400" }}
-                _hover={{
-                  borderColor: "gray.300",
-                  bg: "white",
-                }}
-                transition="all 0.2s"
-                value={searchQuery}
-                onBlur={() => {
-                  SetShowSearch(false);
-                }}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              ></Input>
-            ) : (
-              <Text
-                fontSize="sm"
-                fontWeight="bold"
-                onClick={() => {
-                  SetShowSearch(true);
-                }}
+                borderColor={EDITORIAL_TOKENS.colors.border}
+                borderRadius="16px"
+                p={4}
+                gap={4}
+                align="center"
+                boxShadow={EDITORIAL_TOKENS.shadows.card}
               >
-                Search
-              </Text>
-            )}
-            <Icon as={FiSearch} />
-          </HStack>
-        </Flex>
-      </Box>
-
-      <Box>
-        <Input
-          width={"100%"}
-          size={"lg"}
-          placeholder="Search Books"
-          display={{ base: "flex", md: "none" }}
-          bg="gray.50"
-          shadow={"lg"}
-          focusBorderColor="purple.500"
-          _placeholder={{ color: "gray.400" }}
-          _hover={{
-            borderColor: "gray.300",
-            bg: "white",
-          }}
-          transition="all 0.2s"
-          value={searchQuery}
-          onBlur={() => {
-            SetShowSearch(false);
-          }}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        ></Input>
-      </Box>
-
-      <Box px={{ base: 4, md: 10 }} mt={4}>
-        <Table variant="simple" size="md">
-          <Thead>
-            <Tr>
-              <Th w="50px">#</Th>
-              <Th>Title</Th>
-              <Th display={{ base: "none", md: "table-cell" }}>Date Added</Th>
-              <Th isNumeric>
-                <Icon as={FaClock} />
-              </Th>
-            </Tr>
-          </Thead>
-          <Tbody>
-            {booksDisplay.map((book, index) => (
-              <Tr
-                key={book.id}
-                _hover={{ bg: hoverCard }}
-                transition="background 0.2s"
-                group="true"
-              >
-                {/* Index / Play Icon on Hover */}
-                <Td color={textColor} w="50px">
-                  <Box w="20px" textAlign="center">
-                    <Text
-                      className="index"
-                      display="block"
-                      _groupHover={{ display: "none" }}
-                    >
-                      {index + 1}
-                    </Text>
-                    <Icon
-                      as={FaPlay}
-                      display="none"
-                      fontSize="xs"
-                      _groupHover={{ display: "block" }}
-                    />
-                  </Box>
-                </Td>
-
-                {/* Title & Cover */}
-                <Td>
-                  <Flex align="center" gap={4}>
-                    <Image
-                      src={book.volumeInfo.imageLinks?.thumbnail}
-                      boxSize="40px"
-                      objectFit="cover"
-                      rounded="md"
-                      alt="cover"
-                      fallbackSrc="https://via.placeholder.com/40"
-                    />
-                    <Box>
-                      <Text fontWeight="bold" color={"gray.800"}>
-                        {book.volumeInfo.title}
-                      </Text>
-                      <Text fontSize="sm" color="gray.500">
-                        {book.volumeInfo.authors?.[0]}
-                      </Text>
-                    </Box>
-                  </Flex>
-                </Td>
-
-                <Td
-                  color="gray.500"
-                  fontSize="sm"
-                  display={{ base: "none", md: "table-cell" }}
+                <Box
+                  as={NextLink}
+                  href={`/books/details/${encodeURIComponent(
+                    book.id || book.bookid
+                  )}`}
                 >
-                  {book?.addedAt?.toDate
-                    ? book.addedAt.toDate().toLocaleDateString()
-                    : "Unknown"}
-                </Td>
+                  <BookCover
+                    src={cover}
+                    title={title}
+                    authors={authors}
+                    size="sm"
+                    width="74px"
+                  />
+                </Box>
 
-                {/* Duration/Action placeholder */}
-                <Td isNumeric color="gray.500" fontSize="sm">
-                  <Tooltip label="Remove from shelf">
-                    <IconButton
-                      icon={<FaTrash />}
-                      size="sm"
-                      variant="ghost"
-                      colorScheme="red"
-                      onClick={() => removeBook(book.bookid)}
-                    />
-                  </Tooltip>
-                </Td>
-              </Tr>
-            ))}
-            {shelveBooks.length === 0 && (
-              <Tr>
-                <Td colSpan={4} textAlign="center" py={10}>
-                  <EmptyShelve emptyBorderColor={emptyBorderColor} emptyBg={emptyBg} />
-                </Td>
-              </Tr>
-            )}
-          </Tbody>
-        </Table>
-      </Box>
+                <Box flex={1} minW={0}>
+                  <Text
+                    as={NextLink}
+                    href={`/books/details/${encodeURIComponent(
+                      book.id || book.bookid
+                    )}`}
+                    fontFamily={EDITORIAL_TOKENS.fonts.display}
+                    fontWeight={600}
+                    color={EDITORIAL_TOKENS.colors.ink}
+                    noOfLines={2}
+                    _hover={{ color: EDITORIAL_TOKENS.colors.accent }}
+                  >
+                    {title}
+                  </Text>
+                  <Text
+                    fontSize="xs"
+                    color={EDITORIAL_TOKENS.colors.inkMuted}
+                    noOfLines={1}
+                    mt={0.5}
+                  >
+                    {authors.join(", ") || "Editorial Edition"}
+                  </Text>
+                </Box>
+
+                <Tooltip label="Remove from shelf">
+                  <IconButton
+                    aria-label="Remove from shelf"
+                    size="sm"
+                    variant="ghost"
+                    color={EDITORIAL_TOKENS.colors.danger}
+                    icon={<Icon as={FiTrash2} />}
+                    onClick={() => removeBook(book.bookid)}
+                  />
+                </Tooltip>
+              </Flex>
+            );
+          })}
+        </SimpleGrid>
+      )}
+
       <EditBookshelfModal
         isOpen={isEditOpen}
-        onOpen={onEditOpen}
         onClose={onEditClose}
         updateBookshelve={updateBookshelve}
         currentShelf={shelfData}
       />
-    </Box>
-  );
-};
-
-const EmptyShelve = ({emptyBorderColor, emptyBg}) => {
-  
-  return (
-    <Flex
-      direction="column"
-      align="center"
-      justify="center"
-      h="300px"
-      border="2px dashed"
-      borderColor={emptyBorderColor}
-      rounded="lg"
-      bg={emptyBg}
-    >
-      <Icon as={FaBookOpen} boxSize={12} color="gray.400" mb={4} />
-      <Text fontSize="lg" color="gray.500">
-        This shelf is empty. Start adding some books!
-      </Text>
-    </Flex>
+    </Stack>
   );
 };
 

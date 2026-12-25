@@ -8,7 +8,7 @@
 ## ✨ Features
 
 * **Cinematic Discovery:** A "Netflix-style" layout for exploring trending books, new releases, and personalized recommendations.
-* **AI-Powered Search:** Integrated with **Groq AI** to understand complex search queries and provide hyper-relevant book suggestions.
+* **AI-Powered Search:** Integrated with a resilient multi-provider AI layer (**Groq**, **OpenRouter**, and **Cloudflare Workers AI**) to understand complex search queries and provide hyper-relevant book suggestions.
 * **Personalized Bookshelves:** Users can create custom shelves, track reading progress, and save their favorite books.
 * **Authentication & Security:** Secure user login, registration, and password management powered by Firebase Auth.
 * **Real-time Database:** Stores user reviews, favorites, and library data instantly using Google Firestore.
@@ -24,7 +24,7 @@
 * Next.js Serverless API Routes
 * [Firebase](https://firebase.google.com/) (Authentication & Firestore Database)
 * [Google Books API](https://developers.google.com/books) (Book Data)
-* [Groq API](https://groq.com/) (AI Search & Summarization)
+* [Groq API](https://groq.com/), [OpenRouter](https://openrouter.ai/), & [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/) (Multi-Provider AI Search & Insights)
 
 ## 🚀 Getting Started (Local Development)
 

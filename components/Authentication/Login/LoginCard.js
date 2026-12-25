@@ -1,146 +1,191 @@
 import React, { useState, useRef } from "react";
+import Head from "next/head";
+import NextLink from "next/link";
+import { useRouter } from "next/router";
 import {
   Box,
-  Container,
-  FormControl,
-  Input,
-  Text,
-  SimpleGrid,
   Button,
-  Alert,
-  AlertIcon,
-  AlertTitle,
-  AlertDescription,
+  Divider,
+  Flex,
+  FormControl,
+  FormLabel,
+  HStack,
+  Icon,
+  Input,
+  Stack,
+  Text,
 } from "@chakra-ui/react";
+import { FaGoogle } from "react-icons/fa";
 import { useAuth } from "../../../service/AuthService";
-import { AiFillGoogleCircle } from "react-icons/ai";
-import Link from "next/link";
-import { useRouter } from "next/router";
+import { EDITORIAL_TOKENS } from "../../../theme/editorialTheme";
+import EditorialAuthLayout from "../EditorialAuthLayout";
+import { EditorialInlineNotice } from "../../ui/ConfirmModal";
+
 const LoginCard = () => {
-  const { login, currentUser, googleSignIn } = useAuth();
+  const { login, googleSignIn } = useAuth();
   const router = useRouter();
 
-  const username = useRef();
-  const password = useRef();
+  const emailRef = useRef();
+  const passwordRef = useRef();
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function loginUser() {
-    if (username.current.value === "" || password.current.value === "") {
-      return setError("Please Fill up the form!");
+  async function loginUser(e) {
+    e.preventDefault();
+    const emailVal = emailRef.current?.value?.trim() || "";
+    const passwordVal = passwordRef.current?.value || "";
+
+    if (!emailVal || !passwordVal) {
+      return setError("Please enter both your email and password.");
     }
 
     try {
       setError("");
       setLoading(true);
-      await login(username.current.value, password.current.value);
-      router.replace("/");
+      await login(emailVal, passwordVal);
+      const next =
+        typeof router.query.next === "string" &&
+        router.query.next.startsWith("/") &&
+        !router.query.next.startsWith("//")
+          ? router.query.next
+          : "/";
+      router.replace(next);
     } catch {
       setLoading(false);
-      setError("Username or Password is Incorrect");
+      setError("Email or password is incorrect. Please try again.");
     }
   }
 
-  async function googleLogin (){
-    try{
-      await googleSignIn()
- 
-    }catch(e){
-      alert(e)
+  async function googleLogin() {
+    try {
+      setError("");
+      await googleSignIn();
+    } catch (e) {
+      setError(e?.message || "Failed to sign in with Google.");
     }
   }
 
   return (
     <>
-      <Container maxW={{ lg: "45%", md: "75%", sm: "100%" }} mt="5%">
-        <Box p={"6"} width="100%" shadow={"lg"} rounded="lg">
-          <Box p="4">
-            <Text
-              fontSize={{ lg: "2rem", md: "1.5rem", sm: "1.5rem" }}
-              fontWeight="bold"
-            >
-              Sign In to Bookify!
-            </Text>
-            <Text
-              fontSize={{ lg: "1rem", md: "1rem", sm: "1rem" }}
-              color="gray"
-              fontWeight="bold"
-              mb="10px"
-            >
-              Enter Your Credentials to Continue
-            </Text>
+      <Head>
+        <title>Sign In · Bookify</title>
+      </Head>
+
+      <EditorialAuthLayout
+        title="Welcome Back"
+        subtitle="Sign in to access your synced bookshelves, favourites, and reading progress."
+        quote="There is no friend as loyal as a book."
+        quoteAuthor="Ernest Hemingway"
+      >
+        <Box as="form" onSubmit={loginUser}>
+          <Stack spacing={4}>
             <FormControl>
-              <Input
-                my={"10px"}
-                bg="gray.100"
-                height={"50px"}
-                placeholder="Email"
-                ref={username}
-              ></Input>
-              <Input
-                my={"10px"}
-                bg="gray.100"
-                height={"50px"}
-                placeholder="Password"
-                ref={password}
-                type="password"
-              ></Input>
-
-              <Link href="/account/changepassword" passHref>
-                <Text
-                  mt="10px"
-                  float={"right"}
-                  fontWeight={"bold"}
-                  color="#805ad5"
-                >
-                  Forget Password?
-                </Text>
-              </Link>
-
-              {error && (
-                <Alert my="1%" rounded="lg" height={"80px"} status="error">
-                  <AlertIcon />
-                  <AlertTitle mr={2}>Something went wrong!</AlertTitle>
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-
-              <Button
-                mt="20px"
-                colorScheme={"purple"}
-                width="100%"
-                mb="10px"
-                height={"60px"}
-                isLoading={loading ? true : false}
-                onClick={loginUser}
+              <FormLabel
+                fontSize="xs"
+                fontWeight={600}
+                color={EDITORIAL_TOKENS.colors.inkMuted}
               >
-                Sign In
-              </Button>
-              <Button
-                width="100%"
-                height={"60px"}
-                mb="10px"
-                colorScheme="green"
-                onClick={googleLogin}
-                leftIcon={<AiFillGoogleCircle />}
-              >
-                Google Sign in
-              </Button>
-              <Link href="/account/register">
-                <Button
-                  colorScheme={"purple"}
-                  width="100%"
-                  variant="outline"
-                  height={"60px"}
-                >
-                  Create New Account
-                </Button>
-              </Link>
+                Email Address
+              </FormLabel>
+              <Input
+                ref={emailRef}
+                type="email"
+                placeholder="reader@example.com"
+                h="46px"
+                borderRadius="10px"
+                bg={EDITORIAL_TOKENS.colors.canvas}
+              />
             </FormControl>
-          </Box>
+
+            <FormControl>
+              <Flex justify="space-between" align="center" mb={1.5}>
+                <FormLabel
+                  fontSize="xs"
+                  fontWeight={600}
+                  color={EDITORIAL_TOKENS.colors.inkMuted}
+                  m={0}
+                >
+                  Password
+                </FormLabel>
+                <Text
+                  as={NextLink}
+                  href="/account/changepassword"
+                  fontSize="xs"
+                  fontWeight={600}
+                  color={EDITORIAL_TOKENS.colors.accent}
+                  _hover={{ textDecoration: "underline" }}
+                >
+                  Forgot password?
+                </Text>
+              </Flex>
+              <Input
+                ref={passwordRef}
+                type="password"
+                placeholder="••••••••"
+                h="46px"
+                borderRadius="10px"
+                bg={EDITORIAL_TOKENS.colors.canvas}
+              />
+            </FormControl>
+
+            {error && <EditorialInlineNotice message={error} tone="error" />}
+
+            <Button
+              type="submit"
+              variant="editorial"
+              h="46px"
+              w="100%"
+              isLoading={loading}
+            >
+              Sign In
+            </Button>
+
+            <HStack spacing={3} py={1}>
+              <Divider borderColor={EDITORIAL_TOKENS.colors.border} />
+              <Text
+                fontSize="xs"
+                color={EDITORIAL_TOKENS.colors.inkSubtle}
+                flexShrink={0}
+              >
+                or continue with
+              </Text>
+              <Divider borderColor={EDITORIAL_TOKENS.colors.border} />
+            </HStack>
+
+            <Button
+              type="button"
+              variant="editorialOutline"
+              h="46px"
+              w="100%"
+              leftIcon={
+                <Icon as={FaGoogle} boxSize={4} color={EDITORIAL_TOKENS.colors.ink} />
+              }
+              onClick={googleLogin}
+            >
+              Continue with Google
+            </Button>
+
+            <Text
+              fontSize="sm"
+              color={EDITORIAL_TOKENS.colors.inkMuted}
+              textAlign="center"
+              pt={2}
+            >
+              New to Bookify?{" "}
+              <Text
+                as={NextLink}
+                href="/account/register"
+                fontWeight={600}
+                color={EDITORIAL_TOKENS.colors.accent}
+                _hover={{ textDecoration: "underline" }}
+              >
+                Create an account
+              </Text>
+            </Text>
+          </Stack>
         </Box>
-      </Container>
+      </EditorialAuthLayout>
     </>
   );
 };

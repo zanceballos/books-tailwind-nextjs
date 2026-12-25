@@ -1,36 +1,44 @@
 import "../styles/globals.css";
-import "../styles/Home.module.css";
 import { ChakraProvider } from "@chakra-ui/react";
 import Layout from "../components/Global/Layout";
 import AuthProvider from "../service/AuthService";
-import { extendTheme } from "@chakra-ui/react";
 import Overlay from "../components/Global/Overlay";
 import { useRouter } from "next/router";
 import { useState, useEffect } from "react";
-import DevelopmentNotice from "../components/Global/DevelopmentNotice";
-import Meta from "../components/Global/Meta";
-//break points to fit small device
-const breakpoints = {
-  sm: "10em",
-  lg: "72em",
-};
-const theme = extendTheme({ breakpoints });
+import editorialTheme from "../theme/editorialTheme";
+import { ReaderStoreProvider } from "../hooks/useReaderStore";
+import { QuickPreviewProvider } from "../components/BookUI/QuickPreviewDrawer";
+import { SiteWelcomeNotice } from "../components/UnderDevelopmentModal";
+import { ErrorBoundary } from "../components/ErrorBoundary";
+import { ThemeProvider } from "../components/ui/ThemeProvider";
+import { ToastProvider } from "../components/ui/ToastProvider";
+import { ConfirmProvider } from "../components/ui/ConfirmModal";
 
 function MyApp({ Component, pageProps }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [isJawaRoute, setIsJawaRoute] = useState(false);
 
   useEffect(() => {
+    let timeoutId;
+
     const handleStart = (url) => {
       if (url !== router.asPath) {
+        clearTimeout(timeoutId);
+        setIsJawaRoute(
+          typeof url === "string" &&
+            (url.startsWith("/jawa-search") || url.includes("mode=vibe"))
+        );
         setLoading(true);
       }
     };
 
     const handleComplete = () => {
-      setTimeout(() => {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
         setLoading(false);
-      }, 500);
+        setIsJawaRoute(false);
+      }, 280);
     };
 
     router.events.on("routeChangeStart", handleStart);
@@ -38,22 +46,35 @@ function MyApp({ Component, pageProps }) {
     router.events.on("routeChangeError", handleComplete);
 
     return () => {
+      clearTimeout(timeoutId);
       router.events.off("routeChangeStart", handleStart);
       router.events.off("routeChangeComplete", handleComplete);
       router.events.off("routeChangeError", handleComplete);
     };
   }, [router]);
+
   return (
-    <ChakraProvider theme={theme}>
-      {loading && <Overlay />}
-      <Meta />
-      <AuthProvider>
-        <DevelopmentNotice />
-        <Layout>
-          <Component {...pageProps} />
-        </Layout>
-      </AuthProvider>
-    </ChakraProvider>
+    <ThemeProvider>
+      <ChakraProvider theme={editorialTheme}>
+        <ToastProvider>
+          <ConfirmProvider>
+            {loading && <Overlay isJawa={isJawaRoute} />}
+            <AuthProvider>
+              <ReaderStoreProvider>
+                <QuickPreviewProvider>
+                  <SiteWelcomeNotice />
+                  <Layout>
+                    <ErrorBoundary resetKey={router.asPath}>
+                      <Component {...pageProps} />
+                    </ErrorBoundary>
+                  </Layout>
+                </QuickPreviewProvider>
+              </ReaderStoreProvider>
+            </AuthProvider>
+          </ConfirmProvider>
+        </ToastProvider>
+      </ChakraProvider>
+    </ThemeProvider>
   );
 }
 

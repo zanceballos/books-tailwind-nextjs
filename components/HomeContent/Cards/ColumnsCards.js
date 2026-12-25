@@ -2,7 +2,8 @@ import React from "react";
 import { Grid, GridItem, Text } from "@chakra-ui/react";
 import NextLink from "next/link";
 
-const ColumnsCards = ({ images }) => {
+const ColumnsCards = ({ images = {} }) => {
+  const safeUrl = (url) => url || "/default-book.svg";
   
   const cardStyles = {
     rounded: "lg",
@@ -41,7 +42,7 @@ const ColumnsCards = ({ images }) => {
         display={"flex"}
         alignItems={"center"}
         justifyContent={"center"}
-        bgImage={"linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),url('" + images.newReleases + "')"}
+        bgImage={`linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),url('${safeUrl(images?.newReleases)}')`}
         _hover={{
           boxShadow: "0 8px 16px rgba(0, 0, 0, 0.4)",
           textDecoration: "none", 
@@ -72,7 +73,7 @@ const ColumnsCards = ({ images }) => {
         display={"flex"}
         alignItems={"center"}
         justifyContent={"center"}
-        bgImage={"linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),url('" + images.topBooks + "')"}
+        bgImage={`linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),url('${safeUrl(images?.topBooks)}')`}
         _hover={{
           boxShadow: "0 8px 16px rgba(0, 0, 0, 0.63)",
           textDecoration: "none", 
@@ -103,7 +104,7 @@ const ColumnsCards = ({ images }) => {
         display={"flex"}
         alignItems={"center"}
         justifyContent={"center"}
-        bgImage={"linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),url('" + images.topAuthors + "')"}
+        bgImage={`linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),url('${safeUrl(images?.topAuthors)}')`}
         _hover={{
           boxShadow: "0 8px 16px rgba(0, 0, 0, 0.4)",
           textDecoration: "none", 
@@ -131,7 +132,7 @@ const ColumnsCards = ({ images }) => {
         {...cardStyles}
         rowSpan={{ base: 1, lg: 1, md: 1, sm: 12 }}
         colSpan={{ base: 6, md: 6, sm: 12 }}
-        bgImage={"linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)),url('" + images.bestSellers + "')"}
+        bgImage={`linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)),url('${safeUrl(images?.bestSellers)}')`}
         _hover={{
           boxShadow: "0 8px 16px rgba(0, 0, 0, 0.4)",
           textDecoration: "none", 

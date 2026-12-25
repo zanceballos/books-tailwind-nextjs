@@ -12,10 +12,8 @@ import {
 import React, { useState } from "react";
 
 import { useRouter } from "next/router";
-import { BsBook, BsPlusCircle } from "react-icons/bs";
-import {Favicon} from "../../public/favicon.svg";
+import { BsPlusCircle } from "react-icons/bs";
 import {
-  FiBookOpen,
   FiCompass,
   FiHome,
   FiInfo,
@@ -39,7 +37,6 @@ const LinkItems = [
 const AccountItems = [
   { name: "Favourites", icon: FiStar, route: "/favourites" },
   { name: "BookShelves", icon: FaLayerGroup, route: "/bookshelves/all" },
-  { name: "Reading", icon: FiBookOpen, route: "/reading" },
 ];
 
 const GuestItems = [
@@ -51,11 +48,11 @@ const SidebarContent = ({ onClose, currentUser, ...rest }) => {
   //useRefs for the search forms
   const [searchInput, setSearchInput] = useState("");
   const router = useRouter();
-  console.log("Mobile nav load");
   //function of search
   const searchBooks = async (e) => {
-    if (e.key === "Enter") {
-      router.push(`/search/books/${searchInput}`);
+    if (e.key === "Enter" && searchInput.trim()) {
+      router.push(`/search/books/${encodeURIComponent(searchInput.trim())}`);
+      if (typeof onClose === "function") onClose();
     }
   };
 

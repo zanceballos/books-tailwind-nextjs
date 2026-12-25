@@ -3,7 +3,8 @@ import FavouriteCard from "../Cards/FavouriteCard";
 import { db } from "../../../config/firebase";
 import { useAuth } from "../../../service/AuthService";
 import NextLink from "next/link";
-import { GridItem, useToast } from "@chakra-ui/react";
+import { GridItem } from "@chakra-ui/react";
+import { useEditorialToast } from "../../ui/ToastProvider";
 import {
   Box,
   SkeletonCircle,
@@ -17,47 +18,57 @@ import {
   useColorModeValue,
 } from "@chakra-ui/react";
 import { FaBookOpen } from "react-icons/fa";
-FaBookOpen
+
 const FavouriteLists = () => {
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [isLoaded, setIsLoaded] = useState(false);
   const { currentUser } = useAuth();
-  const toast = useToast();
+  const toast = useEditorialToast();
 
   useEffect(() => {
-    // Load the list
+    let isMounted = true;
+
     async function getFavourites() {
-      setIsLoaded(true);
-      await db
-        .collection("users")
-        .doc(currentUser.uid)
-        .collection("favourites")
-        .get()
-        .then((results) => {
-          results.docs.forEach((item) => {
-            setList((list) => [...list, item.data()]);
-          });
-        })
-        .then(() => {
-          setLoading(false);
-        });
+      if (!currentUser || !db) {
+        if (isMounted) setLoading(false);
+        return;
+      }
+
+      try {
+        const results = await db
+          .collection("users")
+          .doc(currentUser.uid)
+          .collection("favourites")
+          .get();
+
+        if (isMounted) {
+          const items = results.docs.map((item) => item.data());
+          setList(items);
+        }
+      } catch (error) {
+        console.error("Failed to fetch favourites:", error);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
     }
-    if (!isLoaded) {
-      getFavourites();
-    }
-  }, []);
+
+    getFavourites();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [currentUser]);
 
   const removeFromFavourites = (id) => {
+    if (!currentUser || !db) return;
+
     db.collection("users")
       .doc(currentUser.uid)
       .collection("favourites")
       .where("id", "==", id)
       .get()
       .then((results) => {
-        results.forEach((doc) => {
-          doc.ref.delete();
-        });
+        return Promise.all(results.docs.map((doc) => doc.ref.delete()));
       })
       .then(() => {
         toast({
@@ -68,7 +79,10 @@ const FavouriteLists = () => {
           isClosable: true,
           position: "top",
         });
-        setList((list) => list.filter((book) => book.id !== id));
+        setList((prev) => prev.filter((book) => book.id !== id));
+      })
+      .catch((error) => {
+        console.error("Failed to remove favourite:", error);
       });
   };
 

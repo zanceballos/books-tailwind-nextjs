@@ -7,28 +7,50 @@ import {
   Text,
   HStack,
 } from "@chakra-ui/react";
-import { server } from "../../../config";
 import BookCardCategories from "../Cards/BookCardCategories";
 const CategoryVolumes = ({ header, pageid, query }) => {
   const [volumes, setVolumes] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    //Call the api and set te state
+    let isMounted = true;
+    let timeoutId;
+    const controller = new AbortController();
+
     const getVolumesfromURl = async () => {
-      const res = await fetch(`${server}/api/books/volumes/${query}`);
-      const volumes = await res.json();
-      return volumes;
+      try {
+        const res = await fetch(
+          `/api/books/volumes/${encodeURIComponent(query)}`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) {
+          throw new Error(`Request failed with status ${res.status}`);
+        }
+        const data = await res.json();
+        timeoutId = setTimeout(() => {
+          if (isMounted) {
+            setVolumes(Array.isArray(data?.items) ? data.items : []);
+            setLoading(false);
+          }
+        }, 2800);
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+        console.error("Failed to fetch category volumes:", error);
+        if (isMounted) {
+          setVolumes([]);
+          setLoading(false);
+        }
+      }
     };
 
-    getVolumesfromURl().then((data) => {
-      setTimeout(() => {
-        setVolumes(data.items);
-        setLoading(false);
-      }, 2800);
-    });
-    
-  }, []);
+    getVolumesfromURl();
+
+    return () => {
+      isMounted = false;
+      controller.abort();
+      clearTimeout(timeoutId);
+    };
+  }, [query]);
 
   return (
     <>

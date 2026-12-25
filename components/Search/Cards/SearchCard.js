@@ -10,6 +10,11 @@ import {
 } from "@chakra-ui/react";
 import NextLink from "next/link";
 const SearchCard = ({ book }) => {
+  const volumeInfo = book?.volumeInfo || {};
+  const thumbnail =
+    volumeInfo.imageLinks?.thumbnail?.replace("http:", "https:") ||
+    "/default-book.svg";
+
   return (
     <>
       <>
@@ -34,10 +39,7 @@ const SearchCard = ({ book }) => {
                   pos: "absolute",
                   top: 1,
                   left: 0,
-                  backgroundImage:
-                    book.volumeInfo.imageLinks != null
-                      ? `url(${book.volumeInfo.imageLinks.thumbnail})`
-                      : "https://www.biotrop.org/images/default-book.png",
+                  backgroundImage: `url(${thumbnail})`,
                   filter: "blur(15px)",
                   zIndex: -1,
                 }}
@@ -48,12 +50,9 @@ const SearchCard = ({ book }) => {
                 }}
               >
                 <Image
-                  alt="alt"
-                  src={
-                    book.volumeInfo.imageLinks != undefined
-                      ? book.volumeInfo.imageLinks.thumbnail
-                      : "https://www.biotrop.org/images/default-book.png"
-                  }
+                  alt={volumeInfo.title || "Book Cover"}
+                  src={thumbnail}
+                  fallbackSrc="/default-book.svg"
                   shadow="2xl"
                   rounded={"lg"}
                   border="0.5px"
@@ -62,9 +61,7 @@ const SearchCard = ({ book }) => {
 
               <Box p={"6"} width="100%">
                 <Text fontSize={"1rem"} fontWeight="bold" noOfLines={1}>
-                  {book.volumeInfo.title != undefined
-                    ? book.volumeInfo.title
-                    : "No title"}
+                  {volumeInfo.title || "No title"}
                 </Text>
                 <Text
                   fontSize={"0.8rem"}
@@ -72,15 +69,10 @@ const SearchCard = ({ book }) => {
                   color={"gray"}
                   noOfLines={1}
                 >
-                  by{" "}
-                  {book.volumeInfo.authors != null
-                    ? book.volumeInfo.authors[0]
-                    : "No authors"}
+                  by {volumeInfo.authors?.[0] || "No authors"}
                 </Text>
                 <Badge colorScheme={"purple"} rounded="full" mx="2px" my="2px">
-                  {book.volumeInfo.categories != undefined
-                    ? book.volumeInfo.categories[0]
-                    : "No Category"}
+                  {volumeInfo.categories?.[0] || "No Category"}
                 </Badge>
 
                 <Text
@@ -90,14 +82,8 @@ const SearchCard = ({ book }) => {
                   noOfLines={1}
                   mt="2"
                 >
-                  {book.volumeInfo.publisher != undefined
-                    ? book.volumeInfo.publisher
-                    : "No Publisher"}{" "}
-                  (
-                  {book.volumeInfo.publishedDate != undefined
-                    ? book.volumeInfo.publishedDate
-                    : "No Publisher"}
-                  )
+                  {volumeInfo.publisher || "No Publisher"} (
+                  {volumeInfo.publishedDate || "N/A"})
                 </Text>
 
                 <Box pt="10px">

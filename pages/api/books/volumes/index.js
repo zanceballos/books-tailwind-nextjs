@@ -1,7 +1,35 @@
-import axios from "axios"
+import { searchGoogleBooks } from "../../../../lib/googleBooks";
 
-export default async function handler(req, res){
-    const data = await fetch(`https://www.googleapis.com/books/v1/volumes?q=subject:fantasy&orderBy=newest&startIndex=0&maxResults=6&key=${process.env.GOOGLE_BOOKS_API_KEY}&country=SG`)
-    const json = await data.json()
-    res.status(200).json(json)
+export default async function handler(req, res) {
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ message: "Method not allowed" });
+  }
+
+  try {
+    const result = await searchGoogleBooks({
+      query: { subject: "fantasy" },
+      orderBy: "newest",
+      printType: "books",
+      maxResults: 6,
+      country: "SG",
+      includeRaw: true,
+    });
+
+    res.setHeader(
+      "Cache-Control",
+      "public, s-maxage=900, stale-while-revalidate=1800"
+    );
+
+    return res.status(200).json({
+      items: result.rawItems || [],
+      books: result.books,
+      totalItems: result.totalItems,
+    });
+  } catch (error) {
+    console.error("Error fetching default volumes:", error);
+    return res
+      .status(500)
+      .json({ items: [], books: [], totalItems: 0, message: "Failed to fetch volumes" });
+  }
 }

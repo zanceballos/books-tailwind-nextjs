@@ -1,56 +1,87 @@
-import Groq from "groq-sdk";
+import { generateAIJson, hasAnyAiKey } from "../../../lib/ai";
+import { sanitizeBookHtml } from "../../../lib/googleBooks";
+import {
+  enforceApiRateLimit,
+  isValidBookId,
+  requireJsonBody,
+  stripControlChars,
+  validateAiPrompt,
+} from "../../../lib/rateLimit";
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+export const config = {
+  api: {
+    bodyParser: {
+      sizeLimit: "16kb",
+    },
+  },
+};
 
 export default async function handler(req, res) {
-  if (req.method !== "POST")
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
     return res.status(405).json({ message: "Method not allowed" });
-  const { title, author, description, page_count } = req.body;
+  }
+
+  const body = requireJsonBody(req, res);
+  if (!body) return;
+
+  const titleCheck = validateAiPrompt(body.title, "book title", 180);
+  if (!titleCheck.ok) {
+    return res.status(400).json({ message: titleCheck.message });
+  }
+
+  if (!hasAnyAiKey()) {
+    return res.status(503).json({
+      message: "AI book analysis is currently unavailable.",
+    });
+  }
+
+  const allowed = await enforceApiRateLimit(req, res, "book-insights");
+  if (!allowed) return;
+
+  const bookId = isValidBookId(body.id) ? body.id.trim() : undefined;
+  const author =
+    typeof body.author === "string"
+      ? stripControlChars(body.author).slice(0, 100) || "Unknown Author"
+      : "Unknown Author";
+  const pageCount =
+    typeof body.page_count === "number" && Number.isFinite(body.page_count)
+      ? Math.max(1, Math.min(10000, Math.round(body.page_count)))
+      : "unknown";
+
+  const safeDescription =
+    sanitizeBookHtml(
+      typeof body.description === "string" ? body.description.slice(0, 1000) : ""
+    ).slice(0, 300) || "No description available.";
+
+  const cacheKey = bookId
+    ? `legacy-analyze:id:${bookId}`
+    : `legacy-analyze:${titleCheck.value.toLowerCase()}|${author.toLowerCase()}`;
 
   try {
-    const prompt = `Analyze the book ${title} by ${author}. Description: "${description.substring(
-      0,
-      1500
-    )}
-      return a JSON object with these four fields:
+    const prompt = `Book: "${titleCheck.value}" by ${author} (${pageCount} pages).
+Synopsis: "${safeDescription}"
+Return ONLY JSON with keys:
+- "summary": concise 80-word spoiler-free teaser
+- "vibe": { "emojis": [3 emojis], "tags": [3 mood adjectives] }
+- "why_read": [3 short bullet strings]
+- "safety": short content guidance string
+- "songs": [5 objects with "song_title", "artist", "reason"]
+- "estimate_read": { "difficulty": "Easy"|"Medium"|"Hard", "target_audience": string, "time_to_finish": integer hours }`;
 
-      1. "summary": A 100 word consise teaser summary.
-
-      2. "vibe": An object containing: 
-       - "emojis": An array of 3 emojis matching the book's vibes
-       - "tags": AN array of 3 short mood adjectives (e.g. "Dark", "Romance Comedy")
-
-      3. "why_read": An array of 3 short bullet points on why the user should read.
-
-      4. "safety": A string indicating content guidance (e.g. "Containce Violence, PG13")
-
-      5. "songs": Return a JSON array of 5 songs where each item has: 'song_img_url;,  'song_title', 'artist',  'reason' (one short sentence explaining the fit, famous songs if possible)
-
-      6. "estimate_read": return a JSON object "difficulty" (e.g. Easy, Medium, Hard) of the "target_audience" (e.g. Adults, Kids, Any Ages) and estimated "time_to_finish" in hours (integer only, not Object) reading the book of ${page_count} pages 
-
-      Do not include markdown formatting like \'\'\'json. Just return the raw JSON.
-    
-    "`;
-    const completion = await groq.chat.completions.create({
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are a helpful literary assistant. You output only valid JSON.",
-        },
-        {
-          role: "user",
-          content: prompt,
-        },
-      ],
-      model: "llama-3.1-8b-instant",
-      response_format: { type: "json_object" }, // Forces JSON mode
+    const { data } = await generateAIJson({
+      systemPrompt:
+        "You are a concise literary assistant. Output strictly valid JSON only.",
+      userPrompt: prompt,
+      maxTokens: 480,
+      temperature: 0.45,
+      cacheKey,
+      cacheTtlSeconds: 60 * 60 * 24,
     });
 
-    const jsonResponse = JSON.parse(completion.choices[0].message.content);
-    res.status(200).json(jsonResponse);
+    return res.status(200).json(data);
   } catch (error) {
-    console.error("GROQ API Error:", error);
-    res.status(500).json({ message: "Failed to analyze book" });
+    console.error("[AI] Book Analyze Error:", error);
+    return res.status(503).json({ message: "Failed to analyze book" });
   }
 }

@@ -11,6 +11,11 @@ import {
 import NextLink from "next/link";
 
 const BookCardRec = ({ book }) => {
+  const volumeInfo = book?.volumeInfo || {};
+  const thumbnail =
+    volumeInfo.imageLinks?.thumbnail?.replace("http:", "https:") ||
+    "/default-book.svg";
+
   return (
     <>
       <Box
@@ -34,10 +39,7 @@ const BookCardRec = ({ book }) => {
                 pos: "absolute",
                 top: 1,
                 left: 0,
-                backgroundImage:
-                  book.volumeInfo.imageLinks != null
-                    ? `url(${book.volumeInfo.imageLinks.thumbnail})`
-                    : "https://www.biotrop.org/images/default-book.png",
+                backgroundImage: `url(${thumbnail})`,
                 filter: "blur(15px)",
                 zIndex: -1,
               }}
@@ -48,12 +50,9 @@ const BookCardRec = ({ book }) => {
               }}
             >
               <Image
-                alt="alt"
-                src={
-                  book.volumeInfo.imageLinks != undefined
-                    ? book.volumeInfo.imageLinks.thumbnail
-                    : "https://www.biotrop.org/images/default-book.png"
-                }
+                alt={volumeInfo.title || "Book Cover"}
+                src={thumbnail}
+                fallbackSrc="/default-book.svg"
                 shadow="2xl"
                 rounded={"lg"}
                 border="0.5px"
@@ -62,9 +61,7 @@ const BookCardRec = ({ book }) => {
 
             <Box p={"6"} width="100%">
               <Text fontSize={"1rem"} fontWeight="bold" noOfLines={1}>
-                {book.volumeInfo.title != undefined
-                  ? book.volumeInfo.title
-                  : "No title"}
+                {volumeInfo.title || "No title"}
               </Text>
               <Text
                 fontSize={"0.8rem"}
@@ -72,10 +69,7 @@ const BookCardRec = ({ book }) => {
                 color={"gray"}
                 noOfLines={1}
               >
-                by{" "}
-                {book.volumeInfo.authors != null
-                  ? book.volumeInfo.authors[0]
-                  : "No authors"}
+                by {volumeInfo.authors?.[0] || "No authors"}
               </Text>
               <Badge
                 colorScheme="purple"
@@ -87,9 +81,7 @@ const BookCardRec = ({ book }) => {
                 textTransform="uppercase"
                 letterSpacing="wider"
               >
-                {book.volumeInfo.categories != undefined
-                  ? book.volumeInfo.categories[0]
-                  : "No Category"}
+                {volumeInfo.categories?.[0] || "No Category"}
               </Badge>
 
               <Text
@@ -99,14 +91,8 @@ const BookCardRec = ({ book }) => {
                 noOfLines={1}
                 mt="2"
               >
-                {book.volumeInfo.publisher != undefined
-                  ? book.volumeInfo.publisher
-                  : "No Publisher"}{" "}
-                (
-                {book.volumeInfo.publishedDate != undefined
-                  ? book.volumeInfo.publishedDate
-                  : "No Publisher"}
-                )
+                {volumeInfo.publisher || "No Publisher"} (
+                {volumeInfo.publishedDate || "N/A"})
               </Text>
 
               <Box pt="10px">

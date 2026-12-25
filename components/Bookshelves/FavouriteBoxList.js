@@ -79,41 +79,42 @@ const FavouriteBoxList = ({ favourites }) => {
         >
           {favourites.length !== 0 &&
             favourites.map((book, index) => (
-              <>
-                <VStack
-                  key={index}
-                  spacing={0}
-                  as={NextLink}
-                  href={`/books/details/${book.id}`}
-                  cursor="pointer"
-                  transition="transform 0.2s"
-                  _hover={{ transform: "translateY(-8px) scale(1.02)" }}
-                >
-                  <Image
-                    src={
-                      book.volumeInfo?.imageLinks?.thumbnail ||
-                      "https://via.placeholder.com/150"
-                    }
-                    alt={book.volumeInfo?.title}
-                    w="160px"
-                    h="240px"
-                    maxW="140px"
-                    objectFit="cover"
-                    shadow="xl"
-                    rounded="md"
-                    borderLeftRadius="md"
-                    borderRightRadius="xs"
-                    border="1px solid"
-                    borderColor={"gray.200"}
-                    boxShadow={`
+              <VStack
+                key={book.id || index}
+                spacing={0}
+                as={NextLink}
+                href={`/books/details/${book.id}`}
+                cursor="pointer"
+                transition="transform 0.2s"
+                _hover={{ transform: "translateY(-8px) scale(1.02)" }}
+              >
+                <Image
+                  src={
+                    book.volumeInfo?.imageLinks?.thumbnail?.replace(
+                      "http:",
+                      "https:"
+                    ) || "/default-book.svg"
+                  }
+                  fallbackSrc="/default-book.svg"
+                  alt={book.volumeInfo?.title || "Book Cover"}
+                  w="160px"
+                  h="240px"
+                  maxW="140px"
+                  objectFit="cover"
+                  shadow="xl"
+                  rounded="md"
+                  borderLeftRadius="md"
+                  borderRightRadius="xs"
+                  border="1px solid"
+                  borderColor={"gray.200"}
+                  boxShadow={`
       inset 10px 0px 15px -8px rgba(0,0,0,0.4), 
       4px 4px 0px rgba(0,0,0,0.2),
       8px 8px 15px rgba(0,0,0,0.3)
     `}
-                    transition="all 0.3s ease"
-                  />
-                </VStack>
-              </>
+                  transition="all 0.3s ease"
+                />
+              </VStack>
             ))}
         </Flex>
 

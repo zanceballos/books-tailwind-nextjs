@@ -24,11 +24,11 @@ const ExploreLists = ({ results }) => {
             </Text>
 
             <VStack spacing={4} align="stretch">
-              {results?.map((book) => (
+              {results?.slice(10, 20).map((book) => (
                 <Box key={book.id} mb="1">
                   <MoreBooks book={book} />
                 </Box>
-              )).slice(11, 20)}
+              ))}
             </VStack>
           </Box>
         </>
@@ -75,18 +75,23 @@ const MoreBooks = ({ book }) => {
           minW="50px"
         >
           <Image
-            src={book.volumeInfo?.imageLinks?.thumbnail}
+            src={
+              book.volumeInfo?.imageLinks?.thumbnail?.replace(
+                "http:",
+                "https:"
+              ) || "/default-book.svg"
+            }
             h="100%"
             w="100%"
             objectFit="cover"
             alt={book.volumeInfo?.title || "Book Cover"}
-            fallbackSrc="https://via.placeholder.com/50x60?text=No+Img"
+            fallbackSrc="/default-book.svg"
           />
         </Flex>
         <VStack align="start" spacing={1} flex={1} overflow="hidden">
           <Text
             fontWeight="bold"
-            fontSize={{ base: "md", lg: "lg", md: "md", sm: "sm" }}
+            fontSize={{ base: "md", sm: "sm", md: "md", lg: "lg" }}
             color={useColorModeValue("gray.800", "white")}
             noOfLines={1}
           >

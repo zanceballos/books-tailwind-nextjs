@@ -6,25 +6,45 @@ import {
   SimpleGrid,
 } from "@chakra-ui/react";
 import VolumesBooks from "./VolumesBooks";
-import { server } from "../../../config";
+
 const VolumesLists = ({ header, pageid, query }) => {
   const [volumes, setVolumes] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    //Call the api and set the state
-    const getVolumesfromURl = async () => {
-      const res = await fetch(`${server}/api/books/volumes/${query}`);
+    let isMounted = true;
+    const controller = new AbortController();
 
-      const volumes = await res.json();
-      if (volumes) {
-        setVolumes(volumes.items);
-        setLoading(false);
+    const getVolumesfromURl = async () => {
+      try {
+        const res = await fetch(
+          `/api/books/volumes/${encodeURIComponent(query)}`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) {
+          throw new Error(`Request failed with status ${res.status}`);
+        }
+        const data = await res.json();
+        if (isMounted) {
+          setVolumes(Array.isArray(data?.items) ? data.items : []);
+          setLoading(false);
+        }
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+        console.error("Failed to fetch volumes list:", error);
+        if (isMounted) {
+          setVolumes([]);
+          setLoading(false);
+        }
       }
-      return volumes;
     };
 
     getVolumesfromURl();
+
+    return () => {
+      isMounted = false;
+      controller.abort();
+    };
   }, [query]);
 
   if (loading) {

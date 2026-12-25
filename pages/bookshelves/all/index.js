@@ -1,15 +1,6 @@
-import React , { useState, useEffect } from 'react'
-import BookShelveList from '../../../components/Bookshelves/BookshelveList/BookShelveList'
-import { db } from "../../../config/firebase";
-import { useAuth } from "../../../service/AuthService";
-import { withProtected } from "../../../hook/route"
+import React from "react";
+import MyLibraryView from "../../../components/Library/MyLibraryView";
 
-const Bookshelves = () => {
-  return (
-    <>
-      <BookShelveList />
-    </>
-  )
+export default function BookshelvesPage() {
+  return <MyLibraryView initialTab="reading" />;
 }
-
-export default withProtected(Bookshelves)

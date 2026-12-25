@@ -18,76 +18,77 @@ import NextLink from "next/link";
 import { useRouter } from "next/router";
 import { db } from "../../config/firebase";
 import { useAuth } from "../../service/AuthService";
-import { useToast } from "@chakra-ui/react";
+import { useEditorialToast } from "../ui/ToastProvider";
 import AddToShelveModal from "./AddToShelveModal";
 import firebase from "firebase/compat/app";
 import "firebase/compat/firestore";
 
 const BookImage = ({ details }) => {
   const { currentUser } = useAuth();
-  const toast = useToast();
+  const toast = useEditorialToast();
   const router = useRouter();
   const [favourite, setFavourite] = useState(false);
   const [shelfs, setShelfList] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const { volumeInfo } = details;
+  const volumeInfo = details?.volumeInfo || {};
 
   //Modal States
   const { isOpen, onOpen, onClose } = useDisclosure();
 
   // Image handling logic
-  const highResUrl = volumeInfo.imageLinks?.thumbnail
-    ?.replace("http://", "https://")
-    ?.replace("&edge=curl", "")
-    ?.replace("zoom=1", "zoom=0");
-
-  const safeThumbnail = volumeInfo.imageLinks?.thumbnail;
-  const placeholder = "https://www.biotrop.org/images/default-book.png";
-  const [imgSrc, setImgSrc] = useState(highResUrl || placeholder);
+  const safeThumbnail = volumeInfo.imageLinks?.thumbnail?.replace(
+    "http://",
+    "https://"
+  );
+  const placeholder = "/default-book.svg";
+  const displayImg = safeThumbnail || placeholder;
 
   useEffect(() => {
-    setImgSrc(highResUrl || placeholder);
-  }, [highResUrl]);
+    let isMounted = true;
 
-  useEffect(() => {
-    if (currentUser != null) {
-      db.collection("users")
-        .doc(currentUser.uid)
-        .collection("favourites")
-        .where("id", "==", details.id)
-        .get()
-        .then((results) => {
-          if (results.size > 0) {
-            setFavourite(true);
-          } else {
-            setFavourite(false);
-          }
+    if (currentUser && db && details?.id) {
+      Promise.all([
+        db
+          .collection("users")
+          .doc(currentUser.uid)
+          .collection("favourites")
+          .where("id", "==", details.id)
+          .get(),
+        db
+          .collection("users")
+          .doc(currentUser.uid)
+          .collection("bookshelves")
+          .get(),
+      ])
+        .then(([favResults, shelfResults]) => {
+          if (!isMounted) return;
+          setFavourite(favResults.size > 0);
+          const shelves = [];
+          shelfResults.forEach((doc) => {
+            shelves.push({ id: doc.id, ...doc.data() });
+          });
+          setShelfList(shelves);
         })
-        .then(() => {
-          db.collection("users")
-            .doc(currentUser.uid)
-            .collection("bookshelves")
-            .get()
-            .then((results) => {
-              let shelves = [];
-              results.forEach((doc) => {
-                shelves.push({ id: doc.id, ...doc.data() });
-              });
-              setShelfList(shelves);
-            })
-            .finally(() => {
-              setLoading(false);
-            });
+        .catch((error) => {
+          console.error("Error loading book user state:", error);
+        })
+        .finally(() => {
+          if (isMounted) setLoading(false);
         });
     } else {
       setFavourite(false);
+      setShelfList([]);
       setLoading(false);
     }
-  }, [details]);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [details?.id, currentUser]);
 
   const favouriteBook = () => {
-    if (currentUser != null) {
+    if (currentUser && db) {
       setFavourite(!favourite);
       db.collection("users")
         .doc(currentUser.uid)
@@ -116,7 +117,7 @@ const BookImage = ({ details }) => {
   };
 
   const removeFavourite = () => {
-    if (currentUser != null) {
+    if (currentUser && db) {
       setFavourite(!favourite);
       db.collection("users")
         .doc(currentUser.uid)
@@ -166,7 +167,7 @@ const BookImage = ({ details }) => {
   const addBookToShelf = async (shelfId) => {
     onClose();
 
-    if (currentUser != null) {
+    if (currentUser && db) {
       const batch = db.batch();
 
       const newBookRef = db
@@ -242,7 +243,7 @@ const BookImage = ({ details }) => {
             pos: "absolute",
             top: 5,
             left: 0,
-            backgroundImage: `url(${volumeInfo.imageLinks?.thumbnail})`,
+            backgroundImage: `url(${displayImg})`,
             filter: "blur(10px)",
             zIndex: -1,
           }}
@@ -255,13 +256,13 @@ const BookImage = ({ details }) => {
           <Center>
             <Image
               rounded={"lg"}
-              objectFit={""}
+              objectFit={"contain"}
               backgroundPosition={"center"}
-              src={volumeInfo.imageLinks?.thumbnail}
-              alt="https://www.biotrop.org/images/default-book.png"
+              src={displayImg}
+              alt={volumeInfo.title || "Book Cover"}
               mt="20px"
               height={"350px"}
-              fallback={"https://www.biotrop.org/images/default-book.png"}
+              fallbackSrc={placeholder}
             />
           </Center>
         </Box>
@@ -273,9 +274,7 @@ const BookImage = ({ details }) => {
             alignContent="center"
             textTransform={"uppercase"}
           >
-            {details.volumeInfo.publisher != undefined
-              ? details.volumeInfo.publisher
-              : "No Publisher"}
+            {volumeInfo.publisher || "No Publisher"}
           </Text>
 
           <Heading
@@ -286,9 +285,7 @@ const BookImage = ({ details }) => {
             noOfLines={2}
             justifyContent="center"
           >
-            {details.volumeInfo.title != undefined
-              ? details.volumeInfo.title
-              : "No Title"}
+            {volumeInfo.title || "No Title"}
           </Heading>
 
           <Stack direction={"row"} align={"center"}>
@@ -301,9 +298,7 @@ const BookImage = ({ details }) => {
                 sm: "0.8rem",
               }}
             >
-              {details.volumeInfo.authors != undefined
-                ? details.volumeInfo.authors[0]
-                : "No Authors"}
+              {volumeInfo.authors?.[0] || "No Authors"}
             </Text>
           </Stack>
           <Button

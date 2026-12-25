@@ -1,23 +1,24 @@
 import React, { useRef, useState } from "react";
+import Head from "next/head";
+import NextLink from "next/link";
+import { useRouter } from "next/router";
 import {
   Box,
-  Container,
-  FormControl,
-  Input,
-  Text,
-  SimpleGrid,
   Button,
-  Alert,
-  AlertIcon,
-  AlertTitle,
-  AlertDescription,
+  FormControl,
+  FormLabel,
+  Input,
+  SimpleGrid,
+  Stack,
+  Text,
 } from "@chakra-ui/react";
-import Link from "next/link";
-import { useRouter } from "next/router";
-
 import { useAuth } from "../../../service/AuthService";
+import { EDITORIAL_TOKENS } from "../../../theme/editorialTheme";
+import EditorialAuthLayout from "../EditorialAuthLayout";
+import { EditorialInlineNotice } from "../../ui/ConfirmModal";
+
 const RegisterCard = () => {
-  const { signup, currentUser } = useAuth();
+  const { signup } = useAuth();
   const router = useRouter();
 
   const username = useRef();
@@ -28,111 +29,151 @@ const RegisterCard = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function registerUser() {
-    console.log(email.current.value, )
-    if (password.current.value != confirmPassword.current.value) {
-      return setError("Password does not match");
+  async function registerUser(e) {
+    e.preventDefault();
+    const userVal = username.current?.value?.trim() || "";
+    const emailVal = email.current?.value?.trim() || "";
+    const passVal = password.current?.value || "";
+    const confirmVal = confirmPassword.current?.value || "";
+
+    if (!userVal || !emailVal || !passVal) {
+      return setError("Please fill in all required fields.");
+    }
+
+    if (passVal !== confirmVal) {
+      return setError("Passwords do not match.");
     }
 
     try {
       setError("");
       setLoading(true);
-      await signup(
-        username.current.value,
-        email.current.value,
-        password.current.value
-      );
+      await signup(userVal, emailVal, passVal);
       router.replace("/");
-    } catch {
-      setError("Failed to create an account!");
+    } catch (err) {
+      setLoading(false);
+      setError(err?.message || "Failed to create an account.");
     }
   }
 
   return (
     <>
-      <Container maxW={{ lg: "55%", md: "75%", sm: "100%" }} mt="5%">
-        <Box p={"6"} width="100%" shadow={"lg"} rounded="lg">
-          <Box p="4">
-            <Text
-              fontSize={{ lg: "2rem", md: "1.5rem", sm: "1.5rem" }}
-              fontWeight="bold"
-            >
-              Register Account
-            </Text>
-            <Text
-              fontSize={{ lg: "1rem", md: "1rem", sm: "1rem" }}
-              color="gray"
-              fontWeight="bold"
-              mb="10px"
-            >
-              Enter Your Credentials to Continue
-            </Text>
-            <FormControl>
-              <SimpleGrid columns="2" spacing={"5"}>
-                <Input
-                  my={"10px"}
-                  bg="gray.100"
-                  height={"50px"}
-                  placeholder="Username"
-                  ref={username}
-                ></Input>
-                <Input
-                  my={"10px"}
-                  bg="gray.100"
-                  height={"50px"}
-                  placeholder="Email"
-                  ref={email}
-                ></Input>
-              </SimpleGrid>
-              <Input
-                my={"10px"}
-                bg="gray.100"
-                height={"50px"}
-                type="password"
-                placeholder="Password"
-                ref={password}
-              ></Input>
-              <Input
-                my={"10px"}
-                bg="gray.100"
-                height={"50px"}
-                type="password"
-                placeholder="Confirm Password"
-                ref={confirmPassword}
-              ></Input>
-              {error && (
-                <Alert my="1%" rounded="lg" height={"80px"} status="error">
-                  <AlertIcon />
-                  <AlertTitle mr={2}>Something went wrong!</AlertTitle>
-                  <AlertDescription>{error}</AlertDescription>
-             
-                </Alert>
-              )}
-              <Button
-                colorScheme={"purple"}
-                width="100%"
-                mb="10px"
-                height={"60px"}
-                isLoading={loading ? true : false}
-                onClick={registerUser}
-              >
-                Sign Up
-              </Button>
-           
-              <Link href="/account/login" passHref>
-                <Button
-                  colorScheme={"purple"}
-                  width="100%"
-                  variant="outline"
-                  height={"60px"}
+      <Head>
+        <title>Create Account · Bookify</title>
+      </Head>
+
+      <EditorialAuthLayout
+        title="Begin Your Reading Library"
+        subtitle="Create a free Bookify account to build custom cloud shelves and save favourites."
+        quote="Reading is essential for those who seek to rise above the ordinary."
+        quoteAuthor="Jim Rohn"
+      >
+        <Box as="form" onSubmit={registerUser}>
+          <Stack spacing={4}>
+            <SimpleGrid columns={{ base: 1, sm: 2 }} spacing={4}>
+              <FormControl>
+                <FormLabel
+                  fontSize="xs"
+                  fontWeight={600}
+                  color={EDITORIAL_TOKENS.colors.inkMuted}
                 >
-                  Sign In To Existing Account
-                </Button>
-              </Link>
+                  Display Name
+                </FormLabel>
+                <Input
+                  ref={username}
+                  placeholder="Jane Austen"
+                  h="46px"
+                  borderRadius="10px"
+                  bg={EDITORIAL_TOKENS.colors.canvas}
+                />
+              </FormControl>
+
+              <FormControl>
+                <FormLabel
+                  fontSize="xs"
+                  fontWeight={600}
+                  color={EDITORIAL_TOKENS.colors.inkMuted}
+                >
+                  Email Address
+                </FormLabel>
+                <Input
+                  ref={email}
+                  type="email"
+                  placeholder="reader@example.com"
+                  h="46px"
+                  borderRadius="10px"
+                  bg={EDITORIAL_TOKENS.colors.canvas}
+                />
+              </FormControl>
+            </SimpleGrid>
+
+            <FormControl>
+              <FormLabel
+                fontSize="xs"
+                fontWeight={600}
+                color={EDITORIAL_TOKENS.colors.inkMuted}
+              >
+                Password
+              </FormLabel>
+              <Input
+                ref={password}
+                type="password"
+                placeholder="At least 6 characters"
+                h="46px"
+                borderRadius="10px"
+                bg={EDITORIAL_TOKENS.colors.canvas}
+              />
             </FormControl>
-          </Box>
+
+            <FormControl>
+              <FormLabel
+                fontSize="xs"
+                fontWeight={600}
+                color={EDITORIAL_TOKENS.colors.inkMuted}
+              >
+                Confirm Password
+              </FormLabel>
+              <Input
+                ref={confirmPassword}
+                type="password"
+                placeholder="Re-enter password"
+                h="46px"
+                borderRadius="10px"
+                bg={EDITORIAL_TOKENS.colors.canvas}
+              />
+            </FormControl>
+
+            {error && <EditorialInlineNotice message={error} tone="error" />}
+
+            <Button
+              type="submit"
+              variant="editorial"
+              h="46px"
+              w="100%"
+              isLoading={loading}
+            >
+              Create Account
+            </Button>
+
+            <Text
+              fontSize="sm"
+              color={EDITORIAL_TOKENS.colors.inkMuted}
+              textAlign="center"
+              pt={1}
+            >
+              Already have an account?{" "}
+              <Text
+                as={NextLink}
+                href="/account/login"
+                fontWeight={600}
+                color={EDITORIAL_TOKENS.colors.accent}
+                _hover={{ textDecoration: "underline" }}
+              >
+                Sign in
+              </Text>
+            </Text>
+          </Stack>
         </Box>
-      </Container>
+      </EditorialAuthLayout>
     </>
   );
 };

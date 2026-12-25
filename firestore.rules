@@ -1,0 +1,134 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isShortString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || isShortString(data[field], maxLen);
+    }
+
+    function isOptionalIntRange(data, field, minVal, maxVal) {
+      return !(field in data)
+        || data[field] == null
+        || (data[field] is int && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().size() <= 20
+        && isOptionalString(data, 'displayName', 120)
+        && isOptionalString(data, 'username', 120)
+        && isOptionalString(data, 'email', 254)
+        && isOptionalString(data, 'photoURL', 1000)
+        && isOptionalString(data, 'goalType', 16)
+        && isOptionalIntRange(data, 'dailyTarget', 1, 2000)
+        && isOptionalIntRange(data, 'dailyPageGoal', 1, 2000)
+        && isOptionalIntRange(data, 'weeklyTargetDays', 1, 7);
+    }
+
+    function isValidLibraryDoc(data) {
+      return data.keys().size() <= 30
+        && isOptionalString(data, 'bookId', 64)
+        && isOptionalString(data, 'title', 300)
+        && isOptionalString(data, 'subtitle', 300)
+        && isOptionalString(data, 'coverUrl', 1000)
+        && isOptionalString(data, 'openLibraryCoverUrl', 1000)
+        && isOptionalString(data, 'previewLink', 1000)
+        && isOptionalString(data, 'webReaderLink', 1000)
+        && (!('shelf' in data) || data.shelf == null || data.shelf in ['reading', 'want-to-read', 'finished'])
+        && (!('isFavourite' in data) || data.isFavourite is bool)
+        && isOptionalIntRange(data, 'currentPage', 0, 50000)
+        && isOptionalIntRange(data, 'totalPages', 1, 50000)
+        && (!('authors' in data) || (data.authors is list && data.authors.size() <= 20))
+        && (!('categories' in data) || (data.categories is list && data.categories.size() <= 10))
+        && (!('notes' in data) || (data.notes is list && data.notes.size() <= 100));
+    }
+
+    function isValidReadingLog(data, dateKey) {
+      return dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.keys().size() <= 8
+        && isOptionalString(data, 'dateKey', 10)
+        && (!('completed' in data) || data.completed is bool)
+        && isOptionalIntRange(data, 'pagesLogged', 0, 10000)
+        && isOptionalIntRange(data, 'minutesLogged', 0, 1440);
+    }
+
+    function isValidBookshelf(data) {
+      return data.keys().size() <= 12
+        && (!('name' in data) || (data.name is string && data.name.size() >= 1 && data.name.size() <= 120))
+        && isOptionalString(data, 'description', 500)
+        && isOptionalString(data, 'desc', 500)
+        && isOptionalString(data, 'coverImage', 1000)
+        && isOptionalIntRange(data, 'bookCount', 0, 5000);
+    }
+
+    function isValidBookInsight(data) {
+      return data.keys().hasOnly(['hook', 'bestFor', 'vibes', 'pacing', 'similarQueries', 'createdAt'])
+        && data.hook is string && data.hook.size() >= 10 && data.hook.size() <= 600
+        && data.pacing is string && data.pacing.size() >= 1 && data.pacing.size() <= 100
+        && data.bestFor is list && data.bestFor.size() <= 5
+        && data.vibes is list && data.vibes.size() <= 6
+        && data.similarQueries is list && data.similarQueries.size() <= 5;
+    }
+
+    // Shared global Jawa AI insights cache: public read-only for 0-token reuse;
+    // write-once creation for signed-in users with strict schema & size bounds.
+    match /bookInsights/{bookId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && bookId.matches('^[A-Za-z0-9_-]{1,64}$')
+        && isValidBookInsight(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // User profile & private collections
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidUserProfile(request.resource.data);
+      allow delete: if isOwner(userId);
+
+      // Unified library (shelves, progress, favourites, notes)
+      match /library/{bookId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidLibraryDoc(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      // Daily reading streak logs
+      match /readingLog/{dateKey} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidReadingLog(request.resource.data, dateKey);
+        allow delete: if isOwner(userId);
+      }
+
+      // Custom cloud bookshelves
+      match /bookshelves/{shelfId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidBookshelf(request.resource.data);
+        allow delete: if isOwner(userId);
+
+        match /books/{bookId} {
+          allow read, delete: if isOwner(userId);
+          allow create, update: if isOwner(userId) && request.resource.data.keys().size() <= 25;
+        }
+      }
+
+      // Legacy favourites collection (owner read/delete for compatibility cleanup)
+      match /favourites/{favId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && request.resource.data.keys().size() <= 25;
+      }
+    }
+
+    // Deny all other paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

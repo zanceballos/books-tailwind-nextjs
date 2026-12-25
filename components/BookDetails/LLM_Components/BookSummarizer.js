@@ -20,9 +20,8 @@ import {
   Heading,
   useColorModeValue,
   VStack,
+  Link as ChakraLink,
 } from "@chakra-ui/react";
-import Link from "next/link";
-import { SiGooglegemini } from "react-icons/si";
 import {
   FaCheckCircle,
   FaClock,
@@ -31,13 +30,16 @@ import {
   FaMusic,
   FaSpotify,
   FaPlayCircle,
+  FaMagic,
 } from "react-icons/fa";
 import { FiAlertTriangle } from "react-icons/fi";
+import { JawaLoader } from "../../JawaLoader";
 
 const BookSummarizer = ({ details }) => {
-  //Gemini AI Summarizer
+  // AI Book Summarizer
   const [summary, setSummary] = useState(null);
-  const [sumLoad, setSumLoading] = useState(false);
+  const [sumLoad, setSumLoading] = useState(true);
+  const [sumError, setSumError] = useState(false);
 
   const [show, setShow] = useState(false);
   const handleToggle = () => setShow(!show);
@@ -106,31 +108,56 @@ const BookSummarizer = ({ details }) => {
   };
   //Onload trigger the summary
   useEffect(() => {
+    let isMounted = true;
+    const controller = new AbortController();
+
     const handleSummarizer = async () => {
       setSumLoading(true);
+      setSumError(false);
       try {
         const res = await fetch("/api/BookSummary/GroqBookAnalyze", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
           body: JSON.stringify({
-            title: details.volumeInfo.title,
-            author: details.volumeInfo.authors?.[0],
-            description: details.volumeInfo?.description,
-            page_count: details.volumeInfo?.pageCount,
+            title: details?.volumeInfo?.title,
+            author: details?.volumeInfo?.authors?.[0],
+            description: details?.volumeInfo?.description || "",
+            page_count: details?.volumeInfo?.pageCount,
           }),
         });
 
+        if (!res.ok) {
+          throw new Error(`Analysis request failed with status ${res.status}`);
+        }
+
         const data = await res.json();
-        setSummary(data);
-        console.log(data);
+        if (isMounted) {
+          setSummary(data);
+        }
       } catch (error) {
-        console.log(error);
+        if (error.name !== "AbortError" && isMounted) {
+          console.error("BookSummarizer error:", error);
+          setSummary(null);
+          setSumError(true);
+        }
+      } finally {
+        if (isMounted) {
+          setSumLoading(false);
+        }
       }
-      setSumLoading(false);
     };
-    handleSummarizer();
-    //setSummary(PlaceholderData);
-    //setSumLoading(false);
+
+    if (details?.volumeInfo) {
+      handleSummarizer();
+    } else {
+      setSumLoading(false);
+    }
+
+    return () => {
+      isMounted = false;
+      controller.abort();
+    };
   }, [details]);
 
   return (
@@ -150,7 +177,7 @@ const BookSummarizer = ({ details }) => {
           <Flex justify={"space-between"} align={"center"} wrap="wrap">
             <HStack spacing={2}>
               <Icon
-                as={SiGooglegemini}
+                as={FaMagic}
                 boxSize={{ base: "1.2rem", md: "1.5rem" }}
               />
               <Text
@@ -164,7 +191,7 @@ const BookSummarizer = ({ details }) => {
                 color="whiteAlpha"
                 letterSpacing="tight"
               >
-                GROQ AI Analysis
+                Jawa AI Analysis
               </Text>
             </HStack>
           </Flex>
@@ -172,14 +199,7 @@ const BookSummarizer = ({ details }) => {
         <Box>
           {sumLoad ? (
             <Box my="10px">
-              {" "}
-              <SkeletonText
-                mt="4"
-                noOfLines={4}
-                spacing="4"
-                skeletonHeight="2"
-                color={"white"}
-              />
+              <JawaLoader compact />
             </Box>
           ) : (
             <>
@@ -197,24 +217,24 @@ const BookSummarizer = ({ details }) => {
                   }}
                   my="2"
                 >
-                  {summary?.vibe?.tags?.map((tag, i) => (
-                    <Badge
-                      key={i}
-                      colorScheme="gray"
-                      variant="subtle"
-                      fontSize="0.8rem"
-                      p="2"
-                      borderRadius="full"
-                      
-                      textTransform="uppercase"
-                      letterSpacing="wider"
-                    >
-                      <HStack>
-                        <Box> {summary.vibe.emojis[i]}</Box>
-                        <Box>{tag}</Box>
-                      </HStack>
-                    </Badge>
-                  ))}
+                  {Array.isArray(summary?.vibe?.tags) &&
+                    summary.vibe.tags.map((tag, i) => (
+                      <Badge
+                        key={i}
+                        colorScheme="gray"
+                        variant="subtle"
+                        fontSize="0.8rem"
+                        p="2"
+                        borderRadius="full"
+                        textTransform="uppercase"
+                        letterSpacing="wider"
+                      >
+                        <HStack>
+                          <Box>{summary?.vibe?.emojis?.[i] || ""}</Box>
+                          <Box>{tag}</Box>
+                        </HStack>
+                      </Badge>
+                    ))}
                 </HStack>
               </Box>
               <SimpleGrid
@@ -249,7 +269,10 @@ const BookSummarizer = ({ details }) => {
                       my="10px"
                       lineHeight={"tall"}
                     >
-                      {summary?.summary}
+                      {summary?.summary ||
+                        (sumError
+                          ? "AI analysis is currently unavailable."
+                          : "No summary available.")}
                     </Text>
                   </Collapse>
                   <Button
@@ -317,26 +340,30 @@ const BookSummarizer = ({ details }) => {
                       <StatBox
                         icon={FaClock}
                         label="Estimated Read Time"
-                        value={`${summary?.estimate_read?.time_to_finish} hours`}
+                        value={
+                          summary?.estimate_read?.time_to_finish != null
+                            ? `${summary.estimate_read.time_to_finish} hours`
+                            : "N/A"
+                        }
                         fontSize={"md"}
                       />
                       <StatBox
                         icon={FaBookReader}
                         label="Difficulty"
-                        value={summary?.estimate_read.difficulty}
+                        value={summary?.estimate_read?.difficulty || "N/A"}
                         fontSize={"md"}
                       />
                       <StatBox
                         icon={FaUser}
                         label="Audience"
-                        value={summary?.estimate_read.target_audience}
+                        value={summary?.estimate_read?.target_audience || "N/A"}
                         fontSize={"md"}
                       />
 
                       <StatBox
                         icon={FiAlertTriangle}
-                        label="Audience"
-                        value={summary?.safety}
+                        label="Content Guidance"
+                        value={summary?.safety || "N/A"}
                         fontSize={"sm"}
                       />
                     </SimpleGrid>
@@ -403,71 +430,71 @@ const BookSummarizer = ({ details }) => {
                   },
                 }}
               >
-                {summary?.songs.map((song, i) => {
-                  // Create the Search Link
-                  const spotifySearchUrl = `https://open.spotify.com/search/${encodeURIComponent(
-                    song.song_title + " " + song.artist
-                  )}`;
+                {Array.isArray(summary?.songs) &&
+                  summary.songs.map((song, i) => {
+                    // Create the Search Link
+                    const spotifySearchUrl = `https://open.spotify.com/search/${encodeURIComponent(
+                      `${song.song_title || ""} ${song.artist || ""}`.trim()
+                    )}`;
 
-                  return (
-                    <Link
-                      key={i}
-                      href={spotifySearchUrl}
-                      isExternal
-                      _hover={{ textDecoration: "none" }}
-                      target="_blank"
-                    >
-                      <Flex
-                        minW="300px"
-                        h="150px"
-                        bg="#282828"
-                        rounded="md"
-                        overflow="hidden"
-                        align="center"
-                        shadow="lg"
-                        transition="transform 0.2s"
-                        _hover={{ transform: "scale(1.02)", bg: "#3E3E3E" }}
+                    return (
+                      <ChakraLink
+                        key={i}
+                        href={spotifySearchUrl}
+                        isExternal
+                        _hover={{ textDecoration: "none" }}
                       >
-                        <Box
-                          w="100px"
-                          h="full"
-                          bgGradient="linear(to-br, green.500, blue.500)"
-                          display="flex"
-                          alignItems="center"
-                          justifyContent="center"
+                        <Flex
+                          minW="300px"
+                          h="150px"
+                          bg="#282828"
+                          rounded="md"
+                          overflow="hidden"
+                          align="center"
+                          shadow="lg"
+                          transition="transform 0.2s"
+                          _hover={{ transform: "scale(1.02)", bg: "#3E3E3E" }}
                         >
-                          <Icon
-                            as={FaSpotify}
-                            color="whiteAlpha.800"
-                            fontSize="30px"
-                          />
-                        </Box>
-
-                        <VStack align="start" spacing={1} px={3} flex={1}>
-                          <Text
-                            fontWeight="bold"
-                            color="white"
-                            fontSize="sm"
-                            noOfLines={1}
+                          <Box
+                            w="100px"
+                            h="full"
+                            bgGradient="linear(to-br, green.500, blue.500)"
+                            display="flex"
+                            alignItems="center"
+                            justifyContent="center"
                           >
-                            {song.song_title}
-                          </Text>
-                          <Text color="gray.400" fontSize="xs" noOfLines={1}>
-                            {song.artist}
-                          </Text>
-                        </VStack>
+                            <Icon
+                              as={FaSpotify}
+                              color="whiteAlpha.800"
+                              fontSize="30px"
+                            />
+                          </Box>
 
-                        <Box pr={4}>
-                          <Icon
-                            as={FaPlayCircle}
-                            color="#1DB954"
-                            fontSize="32px"
-                          />
-                        </Box>
-                      </Flex>
-                    </Link>
-                  );
-                })}
+                          <VStack align="start" spacing={1} px={3} flex={1}>
+                            <Text
+                              fontWeight="bold"
+                              color="white"
+                              fontSize="sm"
+                              noOfLines={1}
+                            >
+                              {song.song_title}
+                            </Text>
+                            <Text color="gray.400" fontSize="xs" noOfLines={1}>
+                              {song.artist}
+                            </Text>
+                          </VStack>
+
+                          <Box pr={4}>
+                            <Icon
+                              as={FaPlayCircle}
+                              color="#1DB954"
+                              fontSize="32px"
+                            />
+                          </Box>
+                        </Flex>
+                      </ChakraLink>
+                    );
+                  })}
               </Flex>
             </Box>
           </>
@@ -485,13 +512,13 @@ const StatBox = ({ icon, label, value, fontSize }) => (
     borderColor="gray.100"
     rounded="md"
   >
-    <HStack color="whiite" mb={1}>
+    <HStack color="white" mb={1}>
       <Icon as={icon} boxSize={3} />
       <Text fontSize={"10px"} fontWeight="bold" textTransform="uppercase">
         {label}
       </Text>
     </HStack>
-    <Text fontSize={fontSize} fontWeight="bold" color="whiteå">
+    <Text fontSize={fontSize} fontWeight="bold" color="white">
       {value}
     </Text>
   </Box>

@@ -1,12 +1,12 @@
 import React from "react";
 import Meta from "./Meta";
-import Sidebar from "../Navigation/Sidebar";
+import AppShell from "../Navigation/AppShell";
+
 const Layout = ({ children }) => {
   return (
     <>
       <Meta />
-      <Sidebar >{children}</Sidebar>
-      
+      <AppShell>{children}</AppShell>
     </>
   );
 };

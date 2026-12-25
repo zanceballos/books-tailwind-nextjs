@@ -17,7 +17,6 @@ import {
   GridItem,
 } from "@chakra-ui/react";
 import { ChevronDownIcon } from "@chakra-ui/icons";
-import { server } from "../../../config";
 import { useRouter } from "next/router";
 const SearchBar = () => {
   //router
@@ -36,21 +35,20 @@ const SearchBar = () => {
     setCategorySearch(`insubject:${e}`);
   };
 
-  const handleSearch = (e) => {
-    if (categorySearch != "") {
-      router.replace(`/search/books/${searchInput}+${categorySearch}`);
-    } else {
-      router.replace(`/search/books/${searchInput}`);
-    }
+  const handleSearch = () => {
+    const trimmed = searchInput.trim();
+    if (!trimmed && !categorySearch) return;
+    const rawQuery = categorySearch
+      ? trimmed
+        ? `${trimmed}+${categorySearch}`
+        : categorySearch
+      : trimmed;
+    router.replace(`/search/books/${encodeURIComponent(rawQuery)}`);
   };
 
-  const handleSearchOnEnter = async () => {
+  const handleSearchOnEnter = (e) => {
     if (e.key === "Enter") {
-      if (categorySearch != "") {
-        router.replace(`/search/books/${searchInput}+${categorySearch}`);
-      } else {
-        router.replace(`/search/books/${searchInput}`);
-      }
+      handleSearch();
     }
   };
   return (
@@ -102,7 +100,7 @@ const SearchBar = () => {
                         onChange={(e) => {
                           setSearchInput(e.target.value);
                         }}
-                        onKeyDown={() => handleSearchOnEnter}
+                        onKeyDown={handleSearchOnEnter}
                       />
                     </Box>
                     <Box mx="5px" display={{lg:"flex" , md: "none", sm:"none"}}>

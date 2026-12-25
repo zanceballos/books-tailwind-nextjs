@@ -14,11 +14,16 @@ import {
   Stack,
 } from "@chakra-ui/react";
 import NextLink from "next/link";
+import { sanitizeBookHtml } from "../../../lib/googleBooks";
 const FavouriteCard = ({ book, remove }) => {
+  const volumeInfo = book?.volumeInfo || {};
   const rawDescription =
-    book.volumeInfo.description || "No description available.";
+    volumeInfo.description || "No description available.";
+  const thumbnail =
+    volumeInfo.imageLinks?.thumbnail?.replace("http:", "https:") ||
+    "/default-book.svg";
 
-  const cleanDescription = rawDescription.replace(/<[^>]+>/g, "");
+  const cleanDescription = sanitizeBookHtml(rawDescription);
   return (
     <>
       <>
@@ -50,10 +55,7 @@ const FavouriteCard = ({ book, remove }) => {
                 pos: "absolute",
                 top: 1,
                 left: 0,
-                backgroundImage:
-                  book.volumeInfo.imageLinks != null
-                    ? `url(${book.volumeInfo.imageLinks.thumbnail})`
-                    : "https://www.biotrop.org/images/default-book.png",
+                backgroundImage: `url(${thumbnail})`,
                 filter: "blur(15px)",
                 zIndex: -1,
               }}
@@ -64,14 +66,14 @@ const FavouriteCard = ({ book, remove }) => {
               }}
             >
               <Image
-                src={book.volumeInfo.imageLinks.thumbnail}
-                alt={`Cover of ${book.volumeInfo.title}`}
+                src={thumbnail}
+                alt={`Cover of ${volumeInfo.title || "Book"}`}
                 borderRadius="lg"
                 boxShadow="2xl"
                 objectFit="cover"
                 width="100%"
                 height="auto"
-                fallbackSrc="https://www.biotrop.org/images/default-book.png"
+                fallbackSrc="/default-book.svg"
               />
             </Box>
 
@@ -79,13 +81,10 @@ const FavouriteCard = ({ book, remove }) => {
               {/* Title and Author */}
               <Box>
                 <Heading size="lg" lineHeight="tight">
-                  {book.volumeInfo.title}
+                  {volumeInfo.title || "Untitled"}
                 </Heading>
                 <Text color="gray.600" fontWeight="medium" mt={1}>
-                  by{" "}
-                  {book.volumeInfo.authors
-                    ? book.volumeInfo.authors[0]
-                    : "Unknown"}
+                  by {volumeInfo.authors?.[0] || "Unknown"}
                 </Text>
               </Box>
 
@@ -108,8 +107,8 @@ const FavouriteCard = ({ book, remove }) => {
                 textTransform="uppercase"
                 letterSpacing="wider"
               >
-                {book.volumeInfo.categories
-                  ? book.volumeInfo.categories[0].split("/")[0]
+                {volumeInfo.categories?.[0]
+                  ? volumeInfo.categories[0].split("/")[0]
                   : "Uncategorized"}
               </Badge>
 

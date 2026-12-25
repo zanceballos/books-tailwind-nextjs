@@ -16,46 +16,51 @@ import {
   HStack,
   Badge,
 } from "@chakra-ui/react";
-import { FaRobot, FaMeteor, FaCode, FaFire } from "@chakra-ui/react";
-import { ChevronDownIcon } from "@chakra-ui/icons";
-import { SiGooglegemini } from "react-icons/si";
+import { FiCompass } from "react-icons/fi";
 import { useRouter } from "next/router";
+import { JawaLoader } from "../../JawaLoader";
+let cachedRecommendations = null;
+
 const GroqSearch = () => {
   const router = useRouter();
   const [searchInput, setSearchInput] = useState("");
   const [categorySearch, setCategorySearch] = useState([]);
+  const [loadingTags, setLoadingTags] = useState(false);
 
-  const handleSearch = (e) => {
-    router.push(`/jawa-search/${searchInput}`);
-    //redirect to search page
+  const handleSearch = () => {
+    const trimmed = searchInput.trim();
+    if (!trimmed) return;
+    router.push(`/jawa-search/${encodeURIComponent(trimmed)}`);
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
   };
 
   const handleSearchByBadge = (tag) => {
-    //redirect to search page
-    router.push(`/jawa-search/subject:${tag.label}`);
+    if (!tag?.label) return;
+    router.push(`/jawa-search/${encodeURIComponent(`subject:${tag.label}`)}`);
   };
 
   //Search on load
 
   useEffect(() => {
     const handleRecommendedSearch = async () => {
-      const CACHE_KEY = "home_GROQ_TagRecommendations";
       const CACHE_DURATION = 1000 * 60 * 60; // 1 Hour (in milliseconds)
 
-      const cachedData = localStorage.getItem(CACHE_KEY);
-
-      if (cachedData) {
-        const { data, timestamp } = JSON.parse(cachedData);
-        const isFresh = Date.now() - timestamp < CACHE_DURATION;
-
-        if (isFresh) {
-          console.log("Using Cached Recommendations");
-          setCategorySearch(data); // Load instant data
-          return;
-        }
+      if (
+        cachedRecommendations &&
+        Array.isArray(cachedRecommendations.data) &&
+        Date.now() - cachedRecommendations.timestamp < CACHE_DURATION
+      ) {
+        setCategorySearch(cachedRecommendations.data);
+        return;
       }
+
       try {
-        console.log("Fetching from GROQ API...");
+        setLoadingTags(true);
         const response = await fetch("/api/GroqSearch/SearchRecommendation", {
           method: "POST",
           headers: {
@@ -63,17 +68,19 @@ const GroqSearch = () => {
           },
         });
 
+        if (!response.ok) return;
+
         const result = await response.json();
-        const keywords = result.trending_keywords;
+        const keywords = result?.trending_keywords;
 
-        localStorage.setItem(
-          CACHE_KEY,
-          JSON.stringify({ data: keywords, timestamp: Date.now() })
-        );
-
-        setCategorySearch(keywords);
+        if (Array.isArray(keywords)) {
+          cachedRecommendations = { data: keywords, timestamp: Date.now() };
+          setCategorySearch(keywords);
+        }
       } catch (error) {
         console.error("Error fetching recommended search:", error);
+      } finally {
+        setLoadingTags(false);
       }
     };
     handleRecommendedSearch();
@@ -116,7 +123,7 @@ const GroqSearch = () => {
           <Flex direction="column" align="center" mb={8}>
             <Flex align="center" gap={2} mb={2}>
               <Icon
-                as={SiGooglegemini}
+                as={FiCompass}
                 boxSize={{ base: "1.2rem", md: "1.5rem" }}
                 color={"white"}
               />
@@ -135,7 +142,7 @@ const GroqSearch = () => {
               color="whiteAlpha.800"
               maxW="xl"
             >
-              Uttini! Find books from a universe of knowledge with Groq
+              Uttini! Find books from a universe of knowledge with Jawa AI
             </Text>
           </Flex>
 
@@ -158,9 +165,11 @@ const GroqSearch = () => {
                 bg="transparent"
                 color="black"
                 fontWeight={"bold"}
+                value={searchInput}
                 onChange={(e) => {
                   setSearchInput(e.target.value);
                 }}
+                onKeyDown={handleKeyDown}
                 fontSize={{ base: "0.8rem", md: "1rem", lg: "1.2rem" }}
               />
             </Box>
@@ -185,6 +194,9 @@ const GroqSearch = () => {
             </Box>
           </Flex>
           <Box w={"100%"} mt="10">
+            {loadingTags && categorySearch.length === 0 ? (
+              <JawaLoader compact tone="dark" />
+            ) : (
             <HStack
               spacing={3}
               justify="start"
@@ -201,9 +213,9 @@ const GroqSearch = () => {
               }}
               my="2"
             >
-              {categorySearch?.map((tag) => (
+              {categorySearch?.map((tag, index) => (
                 <Badge
-                  key={tag}
+                  key={tag.label || index}
                   size="lg"
                   variant="subtle"
                   fontSize="0.8rem"
@@ -220,6 +232,7 @@ const GroqSearch = () => {
                 </Badge>
               ))}
             </HStack>
+            )}
           </Box>
         </Box>
       </Card>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450" fill="none">
+  <rect width="300" height="450" rx="12" fill="#EDE9FE"/>
+  <rect x="24" y="24" width="252" height="402" rx="8" stroke="#A78BFA" stroke-width="3" stroke-dasharray="8 6"/>
+  <path d="M110 175C110 166.716 116.716 160 125 160H185C187.761 160 190 162.239 190 165V255C190 257.761 187.761 260 185 260H125C116.716 260 110 253.284 110 245V175Z" stroke="#7C3AED" stroke-width="6"/>
+  <path d="M125 238H188" stroke="#7C3AED" stroke-width="6"/>
+  <path d="M132 184H170" stroke="#7C3AED" stroke-width="6" stroke-linecap="round"/>
+  <path d="M132 204H162" stroke="#7C3AED" stroke-width="6" stroke-linecap="round"/>
+  <text x="150" y="305" text-anchor="middle" fill="#6D28D9" font-family="sans-serif" font-size="18" font-weight="600">No Cover</text>
+</svg>

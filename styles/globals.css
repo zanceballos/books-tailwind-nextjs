@@ -1,9 +1,167 @@
-@import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,800;0,900;1,500;1,600;1,700&display=swap");
+:root {
+  color-scheme: light;
+
+  /* Warm Fig & Plum Editorial Tokens (Light) */
+  --editorial-canvas: #faf8f9;
+  --editorial-surface: #f3eef2;
+  --editorial-surface-hover: #eae1e8;
+  --editorial-card: #ffffff;
+  --editorial-card-glass: rgba(250, 248, 249, 0.86);
+  --editorial-header-bg: rgba(250, 248, 249, 0.9);
+  --editorial-overlay-bg: rgba(250, 248, 249, 0.92);
+  --editorial-backdrop: rgba(33, 26, 35, 0.42);
+
+  --editorial-ink: #211a23;
+  --editorial-ink-muted: #6b606e;
+  --editorial-ink-subtle: #8d8291;
+
+  --editorial-accent: #6d3b63;
+  --editorial-accent-hover: #572d4f;
+  --editorial-accent-active: #462240;
+  --editorial-accent-ink: #ffffff;
+  --editorial-accent-soft: #f2e6ef;
+  --editorial-accent-soft-hover: #e8d4e3;
+
+  --editorial-ink-btn-bg: #211a23;
+  --editorial-ink-btn-hover: #342838;
+  --editorial-ink-btn-text: #ffffff;
+
+  --editorial-apricot: #d4956a;
+  --editorial-apricot-hover: #be7f55;
+  --editorial-apricot-soft: #faf0e9;
+  --editorial-apricot-soft-hover: #f4e1d4;
+  --editorial-apricot-ink: #8f5630;
+  --editorial-apricot-border: rgba(212, 149, 106, 0.36);
+
+  --editorial-aubergine: #261c29;
+  --editorial-aubergine-border: #3d2e42;
+
+  --editorial-sage: #567060;
+  --editorial-sage-soft: #e9f0ec;
+  --editorial-danger: #9e3b47;
+  --editorial-danger-soft: #fbecef;
+
+  --editorial-border: #e8e0e6;
+  --editorial-border-strong: #d7cad4;
+  --editorial-border-subtle: rgba(33, 26, 35, 0.06);
+
+  --editorial-mat-1: #efe9ee;
+  --editorial-mat-2: #ebe4ea;
+  --editorial-ledge-top: #f3eef2;
+  --editorial-ledge-bottom: #e3d9e1;
+
+  --editorial-skeleton-start: #eae1e8;
+  --editorial-skeleton-end: #f5f0f4;
+
+  --editorial-card-btn-bg: rgba(255, 255, 255, 0.92);
+  --editorial-card-btn-hover: #ffffff;
+
+  --editorial-focus-ring: rgba(109, 59, 99, 0.36);
+  --editorial-scroll-thumb: #d7cad4;
+  --editorial-scroll-thumb-hover: #bca9b8;
+  --editorial-dot-pattern: rgba(33, 26, 35, 0.035);
+
+  --editorial-shadow-book: 0 12px 26px -10px rgba(33, 26, 35, 0.26),
+    0 4px 10px -3px rgba(33, 26, 35, 0.14);
+  --editorial-shadow-book-hover: 0 20px 36px -12px rgba(33, 26, 35, 0.32),
+    0 8px 16px -6px rgba(33, 26, 35, 0.16);
+  --editorial-shadow-card: 0 1px 2px rgba(33, 26, 35, 0.04),
+    0 6px 18px -6px rgba(33, 26, 35, 0.05);
+  --editorial-shadow-drawer: -10px 0 36px rgba(33, 26, 35, 0.14);
+  --editorial-shadow-ledge: 0 14px 28px -12px rgba(33, 26, 35, 0.2);
+
+  /* Shorthand alias used by editorial hairline rules */
+  --border: var(--editorial-border);
+
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-serif: "Literata", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Deep Aubergine & Ink Editorial Tokens (Dark) */
+  --editorial-canvas: #141016;
+  --editorial-surface: #1b161e;
+  --editorial-surface-hover: #27202c;
+  --editorial-card: #221c26;
+  --editorial-card-glass: rgba(34, 28, 38, 0.88);
+  --editorial-header-bg: rgba(20, 16, 22, 0.88);
+  --editorial-overlay-bg: rgba(20, 16, 22, 0.92);
+  --editorial-backdrop: rgba(8, 5, 10, 0.62);
+
+  --editorial-ink: #f4eff3;
+  --editorial-ink-muted: #a89cad;
+  --editorial-ink-subtle: #7f7386;
+
+  --editorial-accent: #b97aad;
+  --editorial-accent-hover: #ca8fbf;
+  --editorial-accent-active: #a36597;
+  --editorial-accent-ink: #141016;
+  --editorial-accent-soft: #2f2233;
+  --editorial-accent-soft-hover: #3b2b40;
+
+  --editorial-ink-btn-bg: #f4eff3;
+  --editorial-ink-btn-hover: #e2d8e1;
+  --editorial-ink-btn-text: #141016;
+
+  --editorial-apricot: #e0a679;
+  --editorial-apricot-hover: #e8b58d;
+  --editorial-apricot-soft: #2d231f;
+  --editorial-apricot-soft-hover: #3a2d27;
+  --editorial-apricot-ink: #e0a679;
+  --editorial-apricot-border: rgba(224, 166, 121, 0.34);
+
+  --editorial-aubergine: #1b1520;
+  --editorial-aubergine-border: #322938;
+
+  --editorial-sage: #8ab59b;
+  --editorial-sage-soft: #1d2a23;
+  --editorial-danger: #e2828d;
+  --editorial-danger-soft: #311c22;
+
+  --editorial-border: #322938;
+  --editorial-border-strong: #463a4f;
+  --editorial-border-subtle: rgba(244, 239, 243, 0.06);
+
+  --editorial-mat-1: #2a222f;
+  --editorial-mat-2: #251e2a;
+  --editorial-ledge-top: #2c2432;
+  --editorial-ledge-bottom: #1b161e;
+
+  --editorial-skeleton-start: #261f2b;
+  --editorial-skeleton-end: #342b3a;
+
+  --editorial-card-btn-bg: rgba(34, 28, 38, 0.92);
+  --editorial-card-btn-hover: #2e2634;
+
+  --editorial-focus-ring: rgba(185, 122, 173, 0.45);
+  --editorial-scroll-thumb: #3f3447;
+  --editorial-scroll-thumb-hover: #564860;
+  --editorial-dot-pattern: rgba(244, 239, 243, 0.045);
+
+  --editorial-shadow-book: 0 14px 28px -10px rgba(0, 0, 0, 0.62),
+    0 4px 12px -3px rgba(0, 0, 0, 0.42);
+  --editorial-shadow-book-hover: 0 22px 38px -12px rgba(0, 0, 0, 0.72),
+    0 8px 18px -6px rgba(0, 0, 0, 0.5);
+  --editorial-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28),
+    0 8px 22px -8px rgba(0, 0, 0, 0.36);
+  --editorial-shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.5);
+  --editorial-shadow-ledge: 0 14px 28px -12px rgba(0, 0, 0, 0.58);
+
+  --border: var(--editorial-border);
+}
 
 html,
 body {
   padding: 0;
   margin: 0;
+  background-color: var(--editorial-canvas);
+  color: var(--editorial-ink);
+  font-family: var(--font-sans);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 a {
@@ -13,95 +171,39 @@ a {
 
 * {
   box-sizing: border-box;
-  font-family: "Montserrat", sans-serif;
 }
 
-.home_cards_top_contents {
-  background-color: antiquewhite !important;
+*:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--editorial-focus-ring);
 }
 
-
-.column-category:nth-child(1) {
-  background-image: url("https://wallpaper.dog/large/10994337.png");
-  background-size: cover;
-  background-position: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.font-display {
+  font-family: var(--font-display);
 }
 
-.column-category:nth-child(2) {
-  background-image: url("https://papers.co/wallpaper/papers.co-vy79-circle-purple-simple-minimal-pattern-background-40-wallpaper.jpg");
-  background-size: cover;
-  background-position: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.column-category:nth-child(3) {
-  background-image: url("https://images.wallpaperscraft.com/image/single/lines_smooth_minimalism_141682_1920x1080.jpg");
-  background-size: cover;
-  background-position: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.font-reading {
+  font-family: var(--font-serif);
 }
 
-.column-category:nth-child(4) {
-  background-image: url("https://media.idownloadblog.com/wp-content/uploads/2022/01/Purple-iPhone-Waves-wallpaper-inspired-by-iPad-miniWavesPurpleiPhone.png");
-  background-size: cover;
-  background-position: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.font-ui {
+  font-family: var(--font-sans);
 }
 
-.column-explore:nth-child(1) {
-  background-image: "";
-  background-size: cover;
-  background-position: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Subtle custom horizontal scrollbar for book carousels */
+.editorial-scroll::-webkit-scrollbar {
+  height: 6px;
 }
 
-.column-explore:nth-child(2) {
-  background-image: "";
-  background-size: cover;
-  background-position: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.editorial-scroll::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.column-favourite:nth-child(1) {
-  background-image: "";
-  background-size: cover;
-  background-position: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.editorial-scroll::-webkit-scrollbar-thumb {
+  background: var(--editorial-scroll-thumb);
+  border-radius: 999px;
 }
 
-.book-details-image {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.intro-section {
-  background-position: center center;
-  background-repeat: no-repeat;
-  background-size: cover;
-  min-height: 650px;
-  position: relative;
-  overflow: hidden;
-  padding: 200px 0 80px;
-  background-color: #eaf6cf;
-}
-
-.about-intro{
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.editorial-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--editorial-scroll-thumb-hover);
 }

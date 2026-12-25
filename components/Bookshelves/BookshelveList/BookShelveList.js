@@ -24,8 +24,8 @@ import {
   IconButton,
   Skeleton,
   useDisclosure,
-  useToast,
 } from "@chakra-ui/react";
+import { useEditorialToast } from "../../ui/ToastProvider";
 import {
   FaBook,
   FaEdit,
@@ -43,7 +43,6 @@ const BookShelveList = () => {
   const [favlist, setFavList] = useState([]);
   const [shelfList, setShelfList] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [isLoaded, setIsLoaded] = useState(false);
   const [selectedShelf, setSelectedShelf] = useState(null);
 
   //Current Usser
@@ -66,58 +65,60 @@ const BookShelveList = () => {
     onOpen: onEditOpen,
     onClose: onEditClose,
   } = useDisclosure();
-  const toast = useToast();
+  const toast = useEditorialToast();
 
   const finalRef = React.useRef(null);
 
   useEffect(() => {
-    //Get the list from Firebase Firestore
-    async function getBookshelveList() {
-      setIsLoaded(true);
-      await db
-        .collection("users")
-        .doc(currentUser.uid)
-        .collection("bookshelves")
-        .get()
-        .then((results) => {
-          results.docs.forEach((item) => {
-            console.log(item.id);
-            setShelfList((list) => [...list, { id: item.id, ...item.data() }]);
-            //setShelfList(mockShelves); // Using mock data for now
-          });
-        })
-        .then(() => {
-          setLoading(false);
-        });
+    let isMounted = true;
+
+    async function loadUserData() {
+      if (!currentUser || !db) {
+        if (isMounted) setLoading(false);
+        return;
+      }
+
+      try {
+        const [shelvesSnap, favsSnap] = await Promise.all([
+          db
+            .collection("users")
+            .doc(currentUser.uid)
+            .collection("bookshelves")
+            .get(),
+          db
+            .collection("users")
+            .doc(currentUser.uid)
+            .collection("favourites")
+            .get(),
+        ]);
+
+        if (!isMounted) return;
+
+        setShelfList(
+          shelvesSnap.docs.map((item) => ({ id: item.id, ...item.data() }))
+        );
+        setFavList(
+          favsSnap.docs.map((item) => ({ id: item.id, ...item.data() }))
+        );
+      } catch (error) {
+        console.error("Failed to fetch bookshelves/favourites:", error);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
     }
 
-    async function getFavourites() {
-      setIsLoaded(true);
-      await db
-        .collection("users")
-        .doc(currentUser.uid)
-        .collection("favourites")
-        .get()
-        .then((results) => {
-          results.docs.forEach((item) => {
-            setFavList((list) => [...list, { id: item.id, ...item.data() }]);
-          });
-        })
-        .then(() => {
-          setLoading(false);
-        });
-    }
-    if (!isLoaded) {
-      getFavourites();
-      getBookshelveList();
-    }
-  }, [favlist, BookShelveList]);
+    loadUserData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [currentUser]);
 
   function addBookshelve(name, desc) {
-    //setIsLoaded(true);
+    if (!currentUser || !db) return;
 
     // Function to add a new bookshelve to Firestore
-    if (name.length === 0 || desc.length === 0) {
+    if (name.trim().length === 0 || desc.trim().length === 0) {
       toast({
         title: "Add Bookshelve Failed",
         description: "Bookshelve name cannot be empty.",
@@ -127,28 +128,31 @@ const BookShelveList = () => {
       });
       return; // Do not add if the input is empty
     }
-    console.log("Add Bookshelve function called");
-    const nameBookshelve = name;
+    const nameBookshelve = name.trim();
+    const description = desc.trim();
+    const createdAt = new Date();
     db.collection("users")
       .doc(currentUser.uid)
       .collection("bookshelves")
       .add({
-        coverImage: "default",
+        coverImage: "",
         name: nameBookshelve,
-        desc: desc,
-        createdAt: new Date(),
+        description,
+        desc: description,
+        createdAt,
         bookCount: 0,
         previewImages: [],
       })
       .then((data) => {
-        setShelfList([
-          ...shelfList,
+        setShelfList((prev) => [
+          ...prev,
           {
             id: data.id,
-            coverImage: "default",
+            coverImage: "",
             name: nameBookshelve,
-            desc: desc,
-            createdAt: new Date(),
+            description,
+            desc: description,
+            createdAt,
             bookCount: 0,
             previewImages: [],
           },
@@ -160,27 +164,42 @@ const BookShelveList = () => {
           duration: 9000,
           isClosable: true,
         });
-        console.log("Bookshelve added");
-        //setIsLoaded(false)
+      })
+      .catch((error) => {
+        console.error("Failed to add bookshelf:", error);
+        toast({
+          title: "Add Bookshelve Failed",
+          description: "Could not create bookshelf.",
+          status: "error",
+          duration: 5000,
+          isClosable: true,
+        });
       });
   }
 
   function deleteBookshelve(id, name) {
-    // Function to delete a bookshelve from Firestore
-    console.log("Delete Bookshelve function called for id:", id);
+    if (!currentUser || !db) return;
     db.collection("users")
       .doc(currentUser.uid)
       .collection("bookshelves")
       .doc(id)
       .delete()
       .then(() => {
-        setShelfList([...shelfList.filter((shelf) => shelf.id !== id)]);
-        console.log("Bookshelve deleted");
+        setShelfList((prev) => prev.filter((shelf) => shelf.id !== id));
         toast({
           title: "Bookshelve Deleted",
           description: `Bookshelve: ${name} has been deleted successfully.`,
           status: "info",
           duration: 9000,
+          isClosable: true,
+        });
+      })
+      .catch((error) => {
+        console.error("Failed to delete bookshelf:", error);
+        toast({
+          title: "Error deleting bookshelf",
+          status: "error",
+          duration: 5000,
           isClosable: true,
         });
       });
@@ -192,6 +211,7 @@ const BookShelveList = () => {
   };
 
   const updateBookshelve = async (shelfId, updatedData) => {
+    if (!currentUser || !db) return;
     try {
       // Update Firestore
       await db
@@ -214,7 +234,7 @@ const BookShelveList = () => {
         duration: 3000,
       });
     } catch (error) {
-      console.log(error);
+      console.error("Error updating shelf:", error);
       toast({ title: "Error updating shelf", status: "error" });
     }
   };
@@ -236,9 +256,8 @@ const BookShelveList = () => {
           <Flex  mb={4}>
             <Box>
               <Text
-                fontSize={{ base: "2xl", lg: "4xl", md: "2xl", sm: "1xl" }}
+                fontSize={{ base: "2xl", sm: "xl", md: "2xl", lg: "4xl" }}
                 fontWeight="bold"
-                
               >
                 My Bookshelves
               </Text>
@@ -246,11 +265,10 @@ const BookShelveList = () => {
             <Spacer />
             <Box>
               <Button
-               
                 bgColor={"black"}
                 color={"white"}
                 rounded="full"
-                size={{ base: "md", lg: "md", md: "sm", sm: "sm" }}
+                size={{ base: "md", sm: "sm", md: "sm", lg: "md" }}
                 onClick={onAddOpen}
                 leftIcon={<FaPlusCircle />}
               >
@@ -287,13 +305,13 @@ const BookShelveList = () => {
                 <Text fontSize="lg" color="gray.500">
                   No Bookshelves! Start adding one!
                 </Text>
-                {BookShelveList.length === 0 && (
+                {shelfList.length === 0 && (
                   <Button
                     m={"20px"}
                     bgColor={"black"}
                     color={"white"}
                     rounded="full"
-                    size={{ base: "md", lg: "md", md: "sm", sm: "sm" }}
+                    size={{ base: "md", sm: "sm", md: "sm", lg: "md" }}
                     onClick={onAddOpen}
                     leftIcon={<FaPlusCircle />}
                   >
@@ -398,7 +416,7 @@ const ShelfRow = ({ shelf, deleteBookshelve, onEdit }) => {
           <VStack align="start" spacing={0} flex={1}>
             <Text
               fontWeight="bold"
-              fontSize={{ base: "md", lg: "lg", md: "md", sm: "sm" }}
+              fontSize={{ base: "md", sm: "sm", md: "md", lg: "lg" }}
               color={useColorModeValue("gray.800", "white")}
             >
               {shelf.name}
@@ -459,7 +477,6 @@ const ShelfRow = ({ shelf, deleteBookshelve, onEdit }) => {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  console.log("Delete clicked for", shelf.id);
                   deleteBookshelve(shelf.id, shelf.name);
                 }}
               />

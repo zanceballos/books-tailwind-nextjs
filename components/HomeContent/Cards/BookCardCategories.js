@@ -11,10 +11,9 @@ import {
 import NextLink from "next/link"; 
 
 const BookCardCategories = ({ details }) => {
-
-  
-  const { volumeInfo, id } = details;
-  const imageLink = volumeInfo.imageLinks?.thumbnail;
+  const volumeInfo = details?.volumeInfo || {};
+  const id = details?.id;
+  const imageLink = volumeInfo.imageLinks?.thumbnail?.replace("http:", "https:");
   const category = volumeInfo.categories?.[0];
   const author = volumeInfo.authors?.[0];
 
@@ -34,8 +33,8 @@ const BookCardCategories = ({ details }) => {
     >
       <Center flex={1} mb={2}>
         <Image
-          src={imageLink}
-          fallbackSrc="https://www.biotrop.org/images/default-book.png"
+          src={imageLink || "/default-book.svg"}
+          fallbackSrc="/default-book.svg"
           alt={volumeInfo?.title || "Book Cover"}
           maxH="220px"
           objectFit="contain"

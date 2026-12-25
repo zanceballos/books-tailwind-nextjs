@@ -89,12 +89,12 @@ const MobileNav = ({
           />
           <Flex alignItems={"center"}>
             <Menu>
-              <MenuButton
-                py={2}
-                transition="all 0.3s"
-                _focus={{ boxShadow: "none" }}
-              >
-                {currentUser !== null && userInfo !== null ? (
+              {currentUser && userInfo ? (
+                <MenuButton
+                  py={2}
+                  transition="all 0.3s"
+                  _focus={{ boxShadow: "none" }}
+                >
                   <HStack>
                     <Avatar
                       size={"sm"}
@@ -117,10 +117,12 @@ const MobileNav = ({
                       <FiChevronDown />
                     </Box>
                   </HStack>
-                ) : (
-                  <Button rightIcon={<FiChevronDown />}>Account</Button>
-                )}
-              </MenuButton>
+                </MenuButton>
+              ) : (
+                <MenuButton as={Button} rightIcon={<FiChevronDown />}>
+                  Account
+                </MenuButton>
+              )}
               {currentUser ? (
                 <MenuList>
                   <MenuItem onClick={onOpen}>Account</MenuItem>
@@ -154,7 +156,7 @@ const MobileNav = ({
           </Flex>
         </HStack>
       </Flex>
-      {currentUser && isUserReady !== null && (
+      {Boolean(isUserReady) && (
         <AccountModal
           onOpen={onOpen}
           isOpen={isOpen}

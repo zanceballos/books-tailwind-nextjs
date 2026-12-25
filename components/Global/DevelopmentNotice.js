@@ -81,7 +81,7 @@ const DevelopmentNotice = () => {
             <HStack justifyContent="center" mt={4} spacing={2}>
               <Icon as={FaGithub} w={4} h={4} color="purple.400"/>
               
-              <Text textDecoration={"underline"} fontWeight="bold" fontSize="md" color="gray.900" as={NextLink} target="blank" href={"https://github.com/zanceballos/"}>
+              <Text textDecoration={"underline"} fontWeight="bold" fontSize="md" color="gray.900" as={NextLink} target="_blank" rel="noopener noreferrer" href={"https://github.com/zanceballos/"}>
                 @zanceballos
               </Text>
             </HStack>

@@ -1,48 +1,56 @@
-import axios from "axios";
+import { searchGoogleBooks } from "../lib/googleBooks";
 
-// Define the logic here, away from your UI code
+const DEFAULT_HERO_IMAGE = "/default-book.svg";
+
 export const fetchHeroImages = async () => {
-  const apiKey = process.env.GOOGLE_BOOKS_API_KEY;
-  const baseUrl = "https://www.googleapis.com/books/v1/volumes";
-  console.log("API Key:", apiKey); // Debugging line
   const requests = [
-    axios.get(
-      `${baseUrl}?q=subject:fiction&orderBy=newest&langRestrict=en&maxResults=1&key=${apiKey}`
-    ),
-    axios.get(
-      `${baseUrl}?q=intitle:bestseller&orderBy=relevance&langRestrict=en&maxResults=1&key=${apiKey}`
-    ),
-    axios.get(
-      `${baseUrl}?q=inauthor:Haruki+Murakami&orderBy=relevance&langRestrict=en&maxResults=1&key=${apiKey}`
-    ),
-    axios.get(
-      `${baseUrl}?q=life+of+pi&orderBy=relevance&langRestrict=en&maxResults=1&key=${apiKey}`
-    ),
+    searchGoogleBooks({
+      query: { subject: "fiction" },
+      orderBy: "newest",
+      langRestrict: "en",
+      maxResults: 3,
+    }),
+    searchGoogleBooks({
+      query: { intitle: "bestseller" },
+      orderBy: "relevance",
+      langRestrict: "en",
+      maxResults: 3,
+    }),
+    searchGoogleBooks({
+      query: { inauthor: "Haruki Murakami" },
+      orderBy: "relevance",
+      langRestrict: "en",
+      maxResults: 3,
+    }),
+    searchGoogleBooks({
+      query: "life of pi",
+      orderBy: "relevance",
+      langRestrict: "en",
+      maxResults: 3,
+    }),
   ];
 
   try {
-    const [newReleasesRes, topBooksRes, topAuthorsRes, bestseller] =
+    const [newReleasesRes, topBooksRes, topAuthorsRes, bestsellerRes] =
       await Promise.all(requests);
 
-    // Helper to clean up the image URL
-    const getImage = (response) => {
-      const img = response.data.items?.[0]?.volumeInfo?.imageLinks?.thumbnail;
-      return img
-        ? img
-            .replace("http:", "https:")
-            .replace("&edge=curl", "")
-            .replace("zoom=1", "zoom=0")
-        : "https://via.placeholder.com/600";
-    };
+    const pickCover = (result) =>
+      result.books.find((book) => book.coverUrl)?.coverUrl ||
+      DEFAULT_HERO_IMAGE;
 
     return {
-      newReleases: getImage(newReleasesRes),
-      topBooks: getImage(topBooksRes),
-      topAuthors: getImage(topAuthorsRes),
-      bestSellers: getImage(bestseller),
+      newReleases: pickCover(newReleasesRes),
+      topBooks: pickCover(topBooksRes),
+      topAuthors: pickCover(topAuthorsRes),
+      bestSellers: pickCover(bestsellerRes),
     };
   } catch (error) {
-    console.error("Error in bookService:", error);
-    return { newReleases: "", topBooks: "", topAuthors: "" }; // Fallback
+    console.error("Error in bookService:", error?.message || error);
+    return {
+      newReleases: DEFAULT_HERO_IMAGE,
+      topBooks: DEFAULT_HERO_IMAGE,
+      topAuthors: DEFAULT_HERO_IMAGE,
+      bestSellers: DEFAULT_HERO_IMAGE,
+    };
   }
 };

@@ -1,13 +1,6 @@
-import React, {useEffect} from "react";
-import { withProtected } from "../../hook/route";
-import FavouriteLists from "../../components/Favourites/Lists/FavouriteLists";
-const Favourites = () => {
+import React from "react";
+import MyLibraryView from "../../components/Library/MyLibraryView";
 
-  return (
-    <>
-      <FavouriteLists />
-    </>
-  );
-};
-
-export default withProtected(Favourites);
+export default function FavouritesPage() {
+  return <MyLibraryView initialTab="favourites" />;
+}

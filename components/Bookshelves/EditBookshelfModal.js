@@ -1,23 +1,19 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import {
-  Modal,
-  ModalOverlay,
-  ModalContent,
-  ModalHeader,
-  ModalFooter,
-  ModalBody,
-  ModalCloseButton,
+  Box,
+  Button,
   FormControl,
   FormLabel,
-  Input,
-  Button,
+  Heading,
+  HStack,
   Image,
-  Box,
+  Input,
+  Stack,
   Text,
-  useToast,
 } from "@chakra-ui/react";
-
 import { uploadToCloudinary } from "../../config/uploadShelveImg";
+import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
+import { EditorialModalShell } from "../ui/ConfirmModal";
 
 const EditBookshelfModal = ({
   isOpen,
@@ -27,50 +23,60 @@ const EditBookshelfModal = ({
 }) => {
   const [name, setName] = useState("");
   const [desc, setDesc] = useState("");
-  //Image handling
   const [selectedFile, setSelectedFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState(""); // Shows current OR new image
+  const [previewUrl, setPreviewUrl] = useState("");
   const [isUploading, setIsUploading] = useState(false);
 
   useEffect(() => {
     if (isOpen && currentShelf) {
       setName(currentShelf.name || "");
-      setDesc(currentShelf.description || "");
-      setPreviewUrl(currentShelf.coverImage || ""); // Show existing image
-      setSelectedFile(null); // Reset file selection
+      setDesc(currentShelf.description || currentShelf.desc || "");
+      setPreviewUrl(
+        currentShelf.coverImage && currentShelf.coverImage !== "default"
+          ? currentShelf.coverImage
+          : ""
+      );
+      setSelectedFile(null);
     }
   }, [isOpen, currentShelf]);
 
-  //Handle Image Selection & Preview
+  useEffect(() => {
+    return () => {
+      if (previewUrl && previewUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
       setSelectedFile(file);
-
-      // Create a local URL just for previewing immediately (fast UX)
       setPreviewUrl(URL.createObjectURL(file));
     }
   };
+
   const isInvalid = name.trim() === "" || desc.trim() === "";
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!currentShelf?.id || isInvalid) return;
     setIsUploading(true);
 
     try {
-      let finalImageUrl = currentShelf.coverImage || null; // Default to old image
+      let finalImageUrl =
+        currentShelf.coverImage && currentShelf.coverImage !== "default"
+          ? currentShelf.coverImage
+          : null;
 
-      // Only upload if the user actually picked a NEW file
       if (selectedFile) {
         const uploadedUrl = await uploadToCloudinary(selectedFile);
-        if (uploadedUrl) {
-          finalImageUrl = uploadedUrl;
-        }
+        if (uploadedUrl) finalImageUrl = uploadedUrl;
       }
 
-      // Call the parent update function
       await updateBookshelve(currentShelf.id, {
-        name: name,
-        description: desc,
+        name: name.trim(),
+        description: desc.trim(),
         coverImage: finalImageUrl,
       });
 
@@ -81,51 +87,81 @@ const EditBookshelfModal = ({
       setIsUploading(false);
     }
   };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size={"2xl"}>
-      <ModalOverlay />
-      <ModalContent>
-        <ModalHeader>Edit Bookshelf</ModalHeader>
-        <ModalCloseButton />
-        <ModalBody pb={6}>
-          {/* Name Input */}
+    <EditorialModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      titleId="edit-bookshelf-title"
+      maxW="480px"
+    >
+      <Box as="form" onSubmit={handleSubmit} p={{ base: 5, md: 6 }}>
+        <Stack spacing={4}>
+          <Heading
+            id="edit-bookshelf-title"
+            as="h2"
+            fontFamily={EDITORIAL_TOKENS.fonts.display}
+            fontSize="xl"
+            color={EDITORIAL_TOKENS.colors.ink}
+            pr={6}
+          >
+            Edit Bookshelf
+          </Heading>
+
           <FormControl isRequired>
-            <FormLabel>Bookshelf Name</FormLabel>
+            <FormLabel
+              fontSize="xs"
+              fontWeight={600}
+              color={EDITORIAL_TOKENS.colors.inkMuted}
+            >
+              Bookshelf Name
+            </FormLabel>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Late Night Thrillers"
+              bg={EDITORIAL_TOKENS.colors.canvas}
             />
           </FormControl>
 
-          {/* Description Input */}
-          <FormControl mt={4} isRequired>
-            <FormLabel>Description</FormLabel>
+          <FormControl isRequired>
+            <FormLabel
+              fontSize="xs"
+              fontWeight={600}
+              color={EDITORIAL_TOKENS.colors.inkMuted}
+            >
+              Description
+            </FormLabel>
             <Input
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
-              placeholder="What is this bookshelve about?"
+              placeholder="What is this bookshelf about?"
+              bg={EDITORIAL_TOKENS.colors.canvas}
             />
           </FormControl>
 
-          {/* Image Upload Section */}
-          <FormControl mt={4}>
-            <FormLabel>Cover Image</FormLabel>
+          <FormControl>
+            <FormLabel
+              fontSize="xs"
+              fontWeight={600}
+              color={EDITORIAL_TOKENS.colors.inkMuted}
+            >
+              Cover Image (optional)
+            </FormLabel>
 
-            {/* Image Preview Box */}
             {previewUrl && (
               <Box
                 mb={3}
                 borderRadius="md"
                 overflow="hidden"
                 border="1px solid"
-                borderColor="gray.200"
-                w="100px"
-                h="100px"
+                borderColor={EDITORIAL_TOKENS.colors.border}
+                w="90px"
+                h="120px"
               >
                 <Image
                   src={previewUrl}
-                  alt="Shelf Preview"
+                  alt="Shelf preview"
                   objectFit="cover"
                   w="100%"
                   h="100%"
@@ -138,31 +174,43 @@ const EditBookshelfModal = ({
               accept="image/*"
               onChange={handleFileChange}
               p={1}
-              variant="unstyled" // Makes it look cleaner
+              variant="unstyled"
+              fontSize="xs"
             />
-            <Text fontSize="xs" color="gray.500" mt={1}>
+            <Text fontSize="xs" color={EDITORIAL_TOKENS.colors.inkMuted} mt={1}>
               Leave empty to keep the current cover.
             </Text>
           </FormControl>
-        </ModalBody>
 
-        <ModalFooter>
-          <Button
-            colorScheme="purple"
-            mr={3}
-            onClick={handleSubmit}
-            isLoading={isUploading}
-            isDisabled={isInvalid}
-            loadingText="Saving..."
+          <HStack
+            spacing={2.5}
+            justify="flex-end"
+            pt={3}
+            borderTop="1px solid"
+            borderColor={EDITORIAL_TOKENS.colors.border}
           >
-            Save Changes
-          </Button>
-          <Button onClick={onClose} isDisabled={isUploading}>
-            Cancel
-          </Button>
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
+            <Button
+              variant="editorialOutline"
+              size="sm"
+              onClick={onClose}
+              isDisabled={isUploading}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="editorial"
+              size="sm"
+              isLoading={isUploading}
+              isDisabled={isInvalid}
+              loadingText="Saving..."
+            >
+              Save Changes
+            </Button>
+          </HStack>
+        </Stack>
+      </Box>
+    </EditorialModalShell>
   );
 };
 

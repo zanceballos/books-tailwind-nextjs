@@ -3,6 +3,7 @@ import firebase from "firebase/compat/app";
 // Your web app's Firebase configuration
 import "firebase/compat/auth";
 import "firebase/compat/firestore";
+import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -13,15 +14,20 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-if (!firebase.apps.length) {
+const hasFirebaseConfig = Boolean(firebaseConfig.apiKey);
+
+if (hasFirebaseConfig && !firebase.apps.length) {
   firebase.initializeApp(firebaseConfig);
 }
 
-// Initialize Firebase
-const auth = firebase.auth();
-const db = firebase.firestore();
+// Initialize Firebase only when configuration is present (prevents build/SSR crashes without env vars)
+const auth = hasFirebaseConfig ? firebase.auth() : null;
+const db = hasFirebaseConfig ? firebase.firestore() : null;
+const firestore = hasFirebaseConfig ? getFirestore() : null;
 
-//google sign in function
-const googleProvider = new firebase.auth.GoogleAuthProvider();
+// Google sign-in provider
+const googleProvider = hasFirebaseConfig
+  ? new firebase.auth.GoogleAuthProvider()
+  : null;
 
-export { auth, db, googleProvider };
+export { auth, db, firestore, googleProvider };

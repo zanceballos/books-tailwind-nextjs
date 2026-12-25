@@ -10,9 +10,7 @@ const NavItem = ({ icon, children, onClose, route, ...rest }) => {
       <Link
         href={route}
         style={{ textDecoration: "none" }}
-        _focus={{ boxShadow: "none" }}
         className="nav-items-bar"
-        passHref
       >
         <Flex
           align="center"
@@ -22,6 +20,7 @@ const NavItem = ({ icon, children, onClose, route, ...rest }) => {
           role="group"
           onClick={onClose}
           cursor="pointer"
+          _focus={{ boxShadow: "none" }}
           _hover={{
             bg: "cyan.400",
             color: "white",

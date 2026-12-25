@@ -1,144 +1,183 @@
 import React, { useContext, useState, useEffect } from "react";
-import { auth } from "../config/firebase";
-import { db } from "../config/firebase";
-import { useToast } from "@chakra-ui/react";
-import { googleProvider } from "../config/firebase";
-import { useRouter } from "next/dist/client/router";
+import firebase from "firebase/compat/app";
+import "firebase/compat/firestore";
+import { auth, db, googleProvider } from "../config/firebase";
+import { useRouter } from "next/router";
+import { useEditorialToast } from "../components/ui/ToastProvider";
+
 const AuthService = React.createContext();
 
 export function useAuth() {
   return useContext(AuthService);
 }
 
+function getSafeRedirect(router) {
+  const next = router?.query?.next;
+  if (typeof next === "string" && next.startsWith("/") && !next.startsWith("//")) {
+    return next;
+  }
+  return "/";
+}
+
 function AuthProvider({ children }) {
-  const [currentUser, setCurrentUser] = useState();
+  const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const toast = useToast();
+  const toast = useEditorialToast();
+  const router = useRouter();
 
-  const router = useRouter()
+  async function signup(username, email, password) {
+    if (!auth || !db) {
+      throw new Error("Firebase is not configured.");
+    }
+    const results = await auth.createUserWithEmailAndPassword(email, password);
+    if (username && results.user?.updateProfile) {
+      await results.user.updateProfile({ displayName: username }).catch(() => {});
+    }
 
-  //Create User with Password
-  function signup(username, email, password) {
-    return auth
-      .createUserWithEmailAndPassword(email, password)
-      .then((results) => {
-        //create firestore database for user
-        db.collection("users")
-          .doc(results.user.uid)
-          .get()
-          .then((doc) => {
-            if (doc.exits) {
-              alert("document already exists!");
-            } else {
-              db.collection("users")
-                .doc(results.user.uid)
-                .set({
-                  username: username,
-                  email: email,
-                  role: "Reader",
-                  dateRegistered: new Date().toLocaleString(),
-                  AuthProvider: "password",
-                })
-                .then(() => {
-                  toast({
-                    title: "Registered Successfully",
-                    description: "You have created an account!",
-                    status: "success",
-                    duration: 9000,
-                    isClosable: true,
-                    position: "top",
-                  });
-                });
-            }
-          });
+    const userRef = db.collection("users").doc(results.user.uid);
+    const doc = await userRef.get();
+
+    if (!doc.exists) {
+      await userRef.set({
+        displayName: username,
+        username: username,
+        email: email,
+        photoURL: results.user.photoURL || null,
+        dailyPageGoal: 25,
+        weeklyTargetDays: 5,
+        goalType: "pages",
+        role: "Reader",
+        dateRegistered: new Date().toLocaleString(),
+        AuthProvider: "password",
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
       });
+    }
+
+    toast({
+      title: "Welcome to Bookify",
+      description: "Your cloud library is ready across all your devices.",
+      status: "success",
+      icon: "owl",
+      duration: 4000,
+    });
+
+    return results;
   }
 
-  //login user with password
   function login(email, password) {
+    if (!auth) {
+      return Promise.reject(new Error("Firebase is not configured."));
+    }
     return auth.signInWithEmailAndPassword(email, password).then((results) => {
-      //Return some popup
       toast({
-        title: "Logged In Successfully",
-        description: "You have been Logged in!",
+        title: "Signed in",
+        description: "Welcome back to your synced reading room.",
         status: "success",
-        duration: 9000,
-        isClosable: true,
-        position: "top",
+        icon: "owl",
+        duration: 3600,
       });
-    
+      return results;
     });
   }
 
-  //login with google account
-  function googleSignIn() {
-    try {
-      auth.signInWithPopup(googleProvider).then((res) => {
-        //Return some popup
-        toast({
-          title: "Logged In with Google!",
-          description: "You have been Logged in a Google Account!",
-          status: "success",
-          duration: 5000,
-          isClosable: true,
-          position: "top",
-        });
-        const user = res.user;
-
-        db.collection("users")
-          .doc(user.uid)
-          .get()
-          .then((docs) => {
-            if (docs.exists) {
-              return;
-            } else {
-              db.collection("users").doc(user.uid).set({
-                email: user.email,
-                username: user.displayName,
-                AuthProvider: "google",
-                contactNumber: user.phoneNumber,
-                role: "reader",
-                dateRegistered: new Date().toLocaleString(),
-              });
-            }
-          }).then(() => {
-            router.replace("/")
-          });
-      });
-    } catch(e) {
-       //Return some popup
-       toast({
-        title: "Something Went Wrong!",
-        description: e,
+  async function googleSignIn() {
+    if (!auth || !db || !googleProvider) {
+      toast({
+        title: "Authentication unavailable",
+        description: "Firebase is not configured for this environment.",
         status: "error",
-        duration: 5000,
-        isClosable: true,
-        position: "top",
+        duration: 4200,
+      });
+      return;
+    }
+
+    try {
+      const res = await auth.signInWithPopup(googleProvider);
+      toast({
+        title: "Signed in with Google",
+        description: "Your cloud shelves are syncing now.",
+        status: "success",
+        icon: "owl",
+        duration: 3600,
+      });
+      const user = res.user;
+      const userRef = db.collection("users").doc(user.uid);
+      const docs = await userRef.get();
+
+      if (!docs.exists) {
+        await userRef.set({
+          displayName: user.displayName || "",
+          email: user.email || "",
+          photoURL: user.photoURL || null,
+          username: user.displayName || "",
+          dailyPageGoal: 25,
+          weeklyTargetDays: 5,
+          goalType: "pages",
+          AuthProvider: "google",
+          contactNumber: user.phoneNumber || null,
+          role: "reader",
+          dateRegistered: new Date().toLocaleString(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        });
+      } else {
+        await userRef.set(
+          {
+            displayName: user.displayName || docs.data()?.username || "",
+            email: user.email || docs.data()?.email || "",
+            photoURL: user.photoURL || null,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          },
+          { merge: true }
+        );
+      }
+
+      router.replace(getSafeRedirect(router));
+    } catch (e) {
+      toast({
+        title: "Sign in failed",
+        description: e?.message || "Could not sign in with Google.",
+        status: "error",
+        duration: 4500,
       });
     }
   }
 
-  //logout user
   function logout() {
-    return auth.signOut().then(() => {});
+    if (!auth) {
+      return Promise.resolve();
+    }
+    return auth.signOut().then(() => {
+      toast({
+        title: "Signed out",
+        description: "Sign back in anytime to access your synced library.",
+        status: "info",
+        duration: 3000,
+      });
+    });
   }
 
-  //change password
   function changePassword(email) {
+    if (!auth) {
+      return Promise.reject(new Error("Firebase is not configured."));
+    }
     return auth.sendPasswordResetEmail(email).then(() => {
       toast({
-        title: "Password Reset Email Sent!",
-        description: "Follow the instructions in your email to continue!",
+        title: "Reset email sent",
+        description: "Check your inbox for password reset instructions.",
         status: "success",
-        duration: 5000,
-        isClosable: true,
-        position: "bottom",
+        duration: 4500,
       });
     });
   }
 
   useEffect(() => {
+    if (!auth) {
+      setCurrentUser(null);
+      setLoading(false);
+      return;
+    }
+
     const unsubscribe = auth.onAuthStateChanged((user) => {
       setCurrentUser(user);
       setLoading(false);
@@ -149,17 +188,16 @@ function AuthProvider({ children }) {
 
   const value = {
     currentUser,
+    authLoading: loading,
     signup,
     login,
     logout,
     changePassword,
-    googleSignIn
+    googleSignIn,
   };
 
   return (
-    <AuthService.Provider value={value}>
-      {!loading && children}
-    </AuthService.Provider>
+    <AuthService.Provider value={value}>{children}</AuthService.Provider>
   );
 }
 

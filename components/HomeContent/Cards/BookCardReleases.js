@@ -13,12 +13,13 @@ import {
 import NextLink from "next/link";
 
 const BookCardReleases = ({ details }) => {
-  const { volumeInfo } = details;
+  const volumeInfo = details?.volumeInfo || {};
 
-  const highResUrl = `https://books.google.com/books/publisher/content/images/frontcover/${details.id}?fife=w400-h600&source=gbs_api`;
+  const highResUrl = details?.id
+    ? `https://books.google.com/books/publisher/content/images/frontcover/${details.id}?fife=w400-h600&source=gbs_api`
+    : null;
 
-
-  const placeHolder = "https://www.biotrop.org/images/default-book.png";
+  const placeHolder = "/default-book.svg";
 
   // State to hold the current image being displayed
   const [imgSrc, setImgSrc] = useState(highResUrl || placeHolder);
@@ -71,7 +72,7 @@ const BookCardReleases = ({ details }) => {
             alt={volumeInfo.title || "Book Cover"}
             onLoad={(e) => {
               const img = e.currentTarget;
-              if (img.naturalWidth < 50 && imgSrc !== highResUrl) {
+              if (img.naturalWidth < 50 && imgSrc !== placeHolder) {
                 setImgSrc(placeHolder);
               }
             }}
@@ -113,7 +114,7 @@ const BookCardReleases = ({ details }) => {
                 sm: "0.8rem",
               }}
             >
-              {details.volumeInfo.authors?.[0]}
+              {details?.volumeInfo?.authors?.[0] || "Unknown Author"}
             </Text>
           </Stack>
 
