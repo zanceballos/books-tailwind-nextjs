@@ -93,7 +93,7 @@ export function UnderDevelopmentModal({
           >
             {isFeatureMode
               ? `${featureName} is being crafted`
-              : "Welcome to the revived Bookify"}
+              : "Welcome to Bookify"}
           </Heading>
 
           <Text
