@@ -90,7 +90,7 @@ Two original animated SVG mascots guide the experience (both honoring `prefers-r
 
 ## Architecture and Diagrams
 
-Standalone editable Mermaid sources and rendered SVGs live in `docs/diagrams/`:
+Standalone editable Mermaid sources and rendered snapshots live in `docs/diagrams/`:
 
 - `docs/diagrams/system-architecture.mmd` (`.svg` / `.tldr`)
 - `docs/diagrams/entity-access-map.mmd` (`.svg` / `.tldr`)
@@ -98,6 +98,11 @@ Standalone editable Mermaid sources and rendered SVGs live in `docs/diagrams/`:
 - `docs/diagrams/screen-ui-dialog-map.mmd` (`.svg` / `.tldr`)
 
 ### System Architecture
+
+![Bookify v2.0.3 System Architecture](./assets/system-architecture.svg)
+
+<details>
+<summary>View editable Mermaid diagram (System Architecture)</summary>
 
 ```mermaid
 flowchart TB
@@ -156,7 +161,60 @@ flowchart TB
     AiRoutes -->|"Verify Editions"| GBooks
 ```
 
+</details>
+
+### Use Case Diagram
+
+![Bookify v2.0.3 Use Case Diagram](./assets/use-case-diagram.svg)
+
+<details>
+<summary>View editable Mermaid diagram (Use Case Diagram)</summary>
+
+```mermaid
+flowchart LR
+    Guest(["Guest Reader"])
+    SignedIn(["Signed-In Reader"])
+
+    subgraph SystemBoundary["System Boundary: Bookify Platform"]
+        subgraph GuestScope["Public Discovery (No Sign-In Required)"]
+            UC1(["Browse Editorial Home & Trending"])
+            UC2(["Search Catalog & Quick Preview"])
+            UC3(["Ask Jawa Mood & Cross-Media Search"])
+            UC4(["Toggle Light / Dark Editorial Mode"])
+            UC5(["Read Free Google Books Samples"])
+            UC6(["Recap, Match & Spoiler-Free Insights"])
+        end
+
+        subgraph AuthScope["Cloud-Synced Reader Library (Firebase Auth)"]
+            UC7(["Sign In via Email or Google OAuth"])
+            UC8(["Manage Bookshelves & Favourites"])
+            UC9(["Track Progress & Weekly Schedule"])
+            UC10(["Run Shelf Vibe Check & Create Shelf"])
+            UC11(["Save Margin Notes & Quotes"])
+            UC12(["Sync Real-Time Reading Logs"])
+        end
+    end
+
+    GBooksExt(["Google Books & Open Library"])
+    AiExt(["3-Tier AI Cascade"])
+    FirebaseExt(["Firebase Auth & Firestore"])
+
+    Guest --> UC1 & UC2 & UC3 & UC4 & UC5 & UC6
+    SignedIn -.->|"Inherits Guest"| Guest
+    SignedIn --> UC7 & UC8 & UC9 & UC10 & UC11 & UC12
+    UC2 & UC3 --> GBooksExt
+    UC3 & UC6 & UC10 --> AiExt
+    UC7 & UC8 & UC9 & UC10 & UC11 & UC12 --> FirebaseExt
+```
+
+</details>
+
 ### AI Reading Companion & Fallback Sequence
+
+![Bookify v2.0.3 Jawa AI Companion and Fallback Pipeline](./assets/jawa-ai-pipeline.svg)
+
+<details>
+<summary>View editable Mermaid diagram (AI Companion & Fallback Sequence)</summary>
 
 ```mermaid
 sequenceDiagram
@@ -193,6 +251,8 @@ sequenceDiagram
         end
     end
 ```
+
+</details>
 
 ---
 

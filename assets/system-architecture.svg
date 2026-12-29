@@ -25,8 +25,8 @@
   <rect width="1440" height="900" fill="#0D1017" />
 
   <!-- Header -->
-  <text x="44" y="54" class="sans" font-size="27" font-weight="700" fill="#F0F6FC" letter-spacing="-0.4">Bookify - System Architecture</text>
-  <text x="44" y="80" class="sans" font-size="13.5" fill="#8B949E">Next.js 14 Pages Router editorial web app paired with Firebase real-time cloud sync, Google Books cover pipeline, and a 3-tier AI cascade.</text>
+  <text x="44" y="54" class="sans" font-size="27" font-weight="700" fill="#F0F6FC" letter-spacing="-0.4">Bookify v2.0.3 - System Architecture</text>
+  <text x="44" y="80" class="sans" font-size="13.5" fill="#8B949E">Next.js 14 Pages Router editorial web app with Firebase cloud sync, AI reading companion (recap/match/vibe), and 3-tier AI cascade.</text>
 
   <!-- ==================== LEFT ACTOR COLUMN ==================== -->
   <!-- Guest & Signed-In Reader Card -->
@@ -77,9 +77,9 @@
   <rect x="676" y="218" width="336" height="72" rx="10" fill="#161B22" stroke="#3B2E45" stroke-width="1.3" />
   <rect x="690" y="236" width="36" height="36" rx="9" fill="#422922" />
   <path d="M708 244 L710.5 251 L717.5 253.5 L710.5 256 L708 263 L705.5 256 L698.5 253.5 L705.5 251 Z" fill="#E0A679" />
-  <text x="738" y="249" class="sans" font-size="13.5" font-weight="600" fill="#F0F6FC">Motion, Mascots &amp; Covers</text>
-  <text x="738" y="266" class="sans" font-size="11.2" fill="#8B949E">Framer Motion 10 · Bookify Owl &amp; Jawa</text>
-  <text x="738" y="281" class="sans" font-size="11.2" fill="#8B949E">Quick Preview Drawer · Cloth Cover Fallback</text>
+  <text x="738" y="249" class="sans" font-size="13.5" font-weight="600" fill="#F0F6FC">Companion, Mascots &amp; Covers</text>
+  <text x="738" y="266" class="sans" font-size="11.2" fill="#8B949E">Jawa Recap · Match · Shelf Vibe · Source Pill</text>
+  <text x="738" y="281" class="sans" font-size="11.2" fill="#8B949E">Owl &amp; Jawa · Portaled Actions · Reduced Motion</text>
 
   <!-- Frontend Card 3: Client Hooks & Caching -->
   <rect x="316" y="304" width="696" height="68" rx="10" fill="#161B22" stroke="#3B2E45" stroke-width="1.3" />
@@ -112,11 +112,11 @@
   <rect x="568" y="492" width="34" height="34" rx="8" fill="#3B2147" />
   <path d="M585 500 L587.2 506.3 L593.5 508.5 L587.2 510.7 L585 517 L582.8 510.7 L576.5 508.5 L582.8 506.3 Z" fill="#D2A8FF" />
   <text x="612" y="507" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">AI Route Handlers</text>
-  <text x="612" y="523" class="mono" font-size="10.5" fill="#D2A8FF">lib/ai.ts</text>
-  <text x="568" y="546" class="mono" font-size="10.8" fill="#8B949E">/api/ai/vibe-search</text>
-  <text x="568" y="563" class="mono" font-size="10.8" fill="#8B949E">/api/ai/book-insights</text>
-  <text x="568" y="580" class="sans" font-size="11.2" fill="#8B949E">· LRU Cache (300 entries)</text>
-  <text x="568" y="596" class="sans" font-size="10.8" fill="#6E7681">12s timeout · Provider cooldowns</text>
+  <text x="612" y="523" class="mono" font-size="10.5" fill="#D2A8FF">lib/ai.ts · lib/aiCache.ts</text>
+  <text x="568" y="544" class="mono" font-size="10.5" fill="#8B949E">/api/ai/companion (recap|match|vibe)</text>
+  <text x="568" y="560" class="mono" font-size="10.5" fill="#8B949E">/api/ai/vibe-search · book-insights</text>
+  <text x="568" y="577" class="sans" font-size="11" fill="#8B949E">· LRU + Firestore REST (no-store err)</text>
+  <text x="568" y="594" class="sans" font-size="10.6" fill="#6E7681">12s timeout · Reco fallback · Cooldowns</text>
 
   <!-- API Card 3: Book Catalog Proxy -->
   <rect x="796" y="476" width="216" height="128" rx="10" fill="#161B22" stroke="#254C3C" stroke-width="1.3" />
@@ -152,18 +152,19 @@
   <path d="M589 736 H605 M589 743 H605 M589 750 H601" stroke="#E0A679" stroke-width="1.8" stroke-linecap="round" />
   <text x="624" y="741" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">User Cloud Sync</text>
   <text x="624" y="757" class="mono" font-size="10.2" fill="#E0A679">users/{uid}/*</text>
-  <text x="580" y="780" class="mono" font-size="10.5" fill="#8B949E">library/{bookId} · notes[]</text>
-  <text x="580" y="796" class="mono" font-size="10.5" fill="#8B949E">readingLog/{YYYY-MM-DD}</text>
-  <text x="580" y="811" class="mono" font-size="10.5" fill="#8B949E">bookshelves/{shelfId}</text>
+  <text x="580" y="780" class="mono" font-size="10.2" fill="#8B949E">library/{bookId} · notes[]</text>
+  <text x="580" y="796" class="mono" font-size="10.2" fill="#8B949E">readingLog · insights/shelfVibe</text>
+  <text x="580" y="811" class="mono" font-size="10.2" fill="#8B949E">bookshelves/{shelfId}</text>
 
-  <!-- Shared Book Insights Cache Card -->
+  <!-- Shared Book Insights & AI Cache Card -->
   <rect x="828" y="710" width="184" height="110" rx="10" fill="#161B22" stroke="#4D3724" stroke-width="1.3" />
   <rect x="842" y="726" width="34" height="34" rx="8" fill="#3B2147" />
   <path d="M859 734 L861 739.5 L866.5 741.5 L861 743.5 L859 749 L857 743.5 L851.5 741.5 L857 739.5 Z" fill="#D2A8FF" />
   <text x="884" y="741" class="sans" font-size="12.5" font-weight="600" fill="#F0F6FC">Shared Cache</text>
-  <text x="884" y="756" class="mono" font-size="10" fill="#D2A8FF">bookInsights</text>
-  <text x="842" y="780" class="sans" font-size="11" fill="#8B949E">· Public read (0 tokens)</text>
-  <text x="842" y="797" class="sans" font-size="11" fill="#8B949E">· Auth write-once rules</text>
+  <text x="884" y="756" class="mono" font-size="9.6" fill="#D2A8FF">bookInsights · aiCache</text>
+  <text x="842" y="780" class="sans" font-size="10.8" fill="#8B949E">· recap_id_bucket (0-100)</text>
+  <text x="842" y="796" class="sans" font-size="10.8" fill="#8B949E">· match_id_tasteHash</text>
+  <text x="842" y="811" class="sans" font-size="10.4" fill="#6E7681">Public read · Auth write-once</text>
 
   <!-- ==================== RIGHT EXTERNAL SERVICES COLUMN ==================== -->
   <rect x="1096" y="108" width="304" height="752" rx="16" fill="#10131B" stroke="#30363D" stroke-width="1.4" stroke-dasharray="6 5" />

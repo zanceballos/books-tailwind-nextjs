@@ -16,8 +16,8 @@
   <rect width="1440" height="880" fill="#0D1017" />
 
   <!-- Header -->
-  <text x="44" y="54" class="sans" font-size="27" font-weight="700" fill="#F0F6FC" letter-spacing="-0.4">Bookify - Use Case Diagram</text>
-  <text x="44" y="80" class="sans" font-size="13.5" fill="#8B949E">Actor interactions across public editorial discovery, Jawa AI mood search, and Firebase-synced personal reading libraries.</text>
+  <text x="44" y="54" class="sans" font-size="27" font-weight="700" fill="#F0F6FC" letter-spacing="-0.4">Bookify v2.0.3 - Use Case Diagram</text>
+  <text x="44" y="80" class="sans" font-size="13.5" fill="#8B949E">Public discovery, cross-media Jawa search, AI reading companion (recap/match/vibe), and Firebase-synced libraries.</text>
 
   <!-- ==================== SYSTEM BOUNDARY ==================== -->
   <rect x="234" y="108" width="956" height="726" rx="16" fill="#10131B" stroke="#30363D" stroke-width="1.4" stroke-dasharray="6 5" />
@@ -45,8 +45,8 @@
 
   <!-- UC3 -->
   <ellipse cx="478" cy="416" rx="184" ry="31" fill="#161B22" stroke="#7A4C73" stroke-width="1.5" />
-  <text x="478" y="412" text-anchor="middle" class="sans" font-size="13.5" font-weight="600" fill="#F0F6FC">Ask Jawa AI Mood Search</text>
-  <text x="478" y="430" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Natural-Language Vibe · 3-Tier AI Cascade</text>
+  <text x="478" y="412" text-anchor="middle" class="sans" font-size="13.5" font-weight="600" fill="#F0F6FC">Ask Jawa Mood &amp; Cross-Media</text>
+  <text x="478" y="430" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Movies · Anime · Games · 3-Tier Cascade</text>
 
   <!-- Right Column Use Cases (Public) -->
   <!-- UC4 -->
@@ -61,8 +61,8 @@
 
   <!-- UC6 -->
   <ellipse cx="954" cy="416" rx="178" ry="30" fill="#161B22" stroke="#7A4C73" stroke-width="1.5" />
-  <text x="954" y="412" text-anchor="middle" class="sans" font-size="13.2" font-weight="600" fill="#F0F6FC">View Spoiler-Free Book Insights</text>
-  <text x="954" y="430" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Shared 0-Token Firestore Cache</text>
+  <text x="954" y="412" text-anchor="middle" class="sans" font-size="13.2" font-weight="600" fill="#F0F6FC">Recap, Match &amp; Book Insights</text>
+  <text x="954" y="430" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Spoiler-Safe · Shared aiCache &amp; Source Pill</text>
 
   <!-- Internal UML Relationships (Public) -->
   <path d="M776 252 H667" stroke="#8B949E" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#uc-arrow)" />
@@ -102,8 +102,8 @@
   <!-- Right Column Use Cases (Signed-In) -->
   <!-- UC10 -->
   <ellipse cx="954" cy="590" rx="178" ry="30" fill="#161B22" stroke="#5C4026" stroke-width="1.4" />
-  <text x="954" y="586" text-anchor="middle" class="sans" font-size="13.2" font-weight="600" fill="#F0F6FC">Unlock Higher AI Daily Quotas</text>
-  <text x="954" y="604" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Verified JWT · 25 Vibe / 50 Insights per Day</text>
+  <text x="954" y="586" text-anchor="middle" class="sans" font-size="13.2" font-weight="600" fill="#F0F6FC">Run Shelf Vibe Check &amp; Gaps</text>
+  <text x="954" y="604" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">users/{uid}/insights/shelfVibe · 1-Click Shelf</text>
 
   <!-- UC11 -->
   <ellipse cx="954" cy="672" rx="178" ry="30" fill="#161B22" stroke="#4D668E" stroke-width="1.4" />

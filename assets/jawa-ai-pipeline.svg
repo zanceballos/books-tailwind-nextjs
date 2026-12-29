@@ -28,8 +28,8 @@
   <rect width="1440" height="780" fill="#0D1017" />
 
   <!-- Header -->
-  <text x="44" y="54" class="sans" font-size="27" font-weight="700" fill="#F0F6FC" letter-spacing="-0.4">Bookify - Jawa AI Curation &amp; Fallback Pipeline</text>
-  <text x="44" y="80" class="sans" font-size="13.5" fill="#8B949E">End-to-end mood search flow across rate limiting, LRU caching, 3-tier AI failover, and strict Google Books verification.</text>
+  <text x="44" y="54" class="sans" font-size="27" font-weight="700" fill="#F0F6FC" letter-spacing="-0.4">Bookify v2.0.3 - Jawa AI Companion &amp; Fallback Pipeline</text>
+  <text x="44" y="80" class="sans" font-size="13.5" fill="#8B949E">Mood &amp; cross-media search, recap/match/vibe companion modes, shared LRU + Firestore REST caching, and 3-tier AI failover.</text>
 
   <!-- ==================== STAGE 1: INGRESS & RATE LIMIT ==================== -->
   <rect x="44" y="122" width="276" height="444" rx="14" fill="#0F1E1A" stroke="#245340" stroke-width="1.4" />
@@ -39,25 +39,25 @@
 
   <!-- Step 1A: Reader Mood Prompt -->
   <rect x="62" y="182" width="240" height="96" rx="10" fill="#161B22" stroke="#2D4A3E" stroke-width="1.3" />
-  <text x="78" y="206" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">Reader Mood Request</text>
-  <text x="78" y="224" class="mono" font-size="10.8" fill="#7AC09A">POST /api/ai/vibe-search</text>
-  <text x="78" y="244" class="sans" font-size="11.2" fill="#8B949E">· JSON body &lt;= 16KB</text>
-  <text x="78" y="261" class="sans" font-size="11.2" fill="#8B949E">· Prompt cap &lt;= 240 chars</text>
+  <text x="78" y="206" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">Mood, Seed &amp; Companion</text>
+  <text x="78" y="224" class="mono" font-size="10.2" fill="#7AC09A">vibe-search · companion</text>
+  <text x="78" y="244" class="sans" font-size="11.2" fill="#8B949E">· Cross-media seeds (games/film)</text>
+  <text x="78" y="261" class="sans" font-size="11.2" fill="#8B949E">· recap / match / vibe · no-store err</text>
 
   <!-- Step 1B: Rate Limiter -->
   <rect x="62" y="308" width="240" height="126" rx="10" fill="#161B22" stroke="#2D4A3E" stroke-width="1.3" />
   <text x="78" y="332" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">Sliding-Window Limiter</text>
   <text x="78" y="350" class="mono" font-size="10.5" fill="#E0A679">lib/rateLimit.ts</text>
-  <text x="78" y="372" class="sans" font-size="11.2" fill="#8B949E">· Burst: 3 req / min</text>
-  <text x="78" y="390" class="sans" font-size="11.2" fill="#8B949E">· Guest IP: 15 / day</text>
-  <text x="78" y="408" class="sans" font-size="11.2" fill="#8B949E">· Verified JWT: 25 / day</text>
+  <text x="78" y="372" class="sans" font-size="11.2" fill="#8B949E">· Vibe: 3/m · Companion: 5/m</text>
+  <text x="78" y="390" class="sans" font-size="11.2" fill="#8B949E">· Guest IP: 15–30 / day</text>
+  <text x="78" y="408" class="sans" font-size="11.2" fill="#8B949E">· Verified JWT: 25–50 / day</text>
   <text x="78" y="424" class="sans" font-size="10.5" fill="#6E7681">Token lookup cached 10m</text>
 
   <!-- Step 1C: Server Cache Check -->
   <rect x="62" y="464" width="240" height="82" rx="10" fill="#161B22" stroke="#4D2F59" stroke-width="1.3" />
-  <text x="78" y="488" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">Server LRU Cache</text>
-  <text x="78" y="506" class="mono" font-size="10.5" fill="#D2A8FF">300 entries · 6h vibe TTL</text>
-  <text x="78" y="526" class="sans" font-size="11" fill="#8B949E">Normalized key skips LLM</text>
+  <text x="78" y="488" class="sans" font-size="13" font-weight="600" fill="#F0F6FC">LRU + Firestore Cache</text>
+  <text x="78" y="506" class="mono" font-size="10.1" fill="#D2A8FF">lib/aiCache.ts · 300 entries</text>
+  <text x="78" y="526" class="sans" font-size="10.6" fill="#8B949E">recap/match/shelfVibe (0 tokens)</text>
 
   <!-- Internal Stage 1 Arrows -->
   <path d="M182 278 V305" stroke="#7AC09A" stroke-width="1.6" marker-end="url(#p-arrow-sage)" />
@@ -210,5 +210,5 @@
   <text x="1114" y="368" text-anchor="middle" class="mono" font-size="9.5" fill="#E0A679">Books</text>
 
   <!-- Bottom Legend Footer -->
-  <text x="44" y="764" class="mono" font-size="10.8" fill="#6E7681">Note: /api/ai/book-insights follows the same 3-tier cascade after checking client memory and the shared public bookInsights Firestore cache.</text>
+  <text x="44" y="764" class="mono" font-size="10.6" fill="#6E7681">Note: /api/ai/companion (recap/match/vibe) &amp; book-insights share the 3-tier cascade, no-store error headers, and deterministic fallbacks on 429/503.</text>
 </svg>
