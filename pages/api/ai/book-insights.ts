@@ -29,6 +29,7 @@ export default async function handler(
   if (req.method === "GET") {
     const rawId = Array.isArray(req.query.id) ? req.query.id[0] : req.query.id;
     if (!isValidBookId(rawId)) {
+      res.setHeader("Cache-Control", "no-store");
       return res.status(400).json({ insights: null, message: "Invalid book ID" });
     }
 
@@ -47,6 +48,7 @@ export default async function handler(
 
   if (req.method !== "POST") {
     res.setHeader("Allow", "GET, POST");
+    res.setHeader("Cache-Control", "no-store");
     return res.status(405).json({ message: "Method not allowed" });
   }
 
@@ -55,6 +57,7 @@ export default async function handler(
 
   const titleCheck = validateAiPrompt(body.title, "book title", 180);
   if (!titleCheck.ok) {
+    res.setHeader("Cache-Control", "no-store");
     return res.status(400).json({ message: titleCheck.message });
   }
 
@@ -81,6 +84,7 @@ export default async function handler(
   }
 
   if (!hasAnyAiKey()) {
+    res.setHeader("Cache-Control", "no-store");
     return res.status(503).json({
       message: "Jawa Insights are currently unavailable.",
     });
@@ -101,6 +105,7 @@ export default async function handler(
     return res.status(200).json(insights);
   } catch (error) {
     console.error("[AI] Error in /api/ai/book-insights:", error);
+    res.setHeader("Cache-Control", "no-store");
     return res.status(503).json({
       message: "Jawa Insights are temporarily unavailable. Please try again shortly.",
     });

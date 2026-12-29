@@ -21,6 +21,11 @@ import { FiArrowRight, FiPlus } from "react-icons/fi";
 import { useReaderStore } from "../../hooks/useReaderStore";
 import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
 import { BookCover } from "../BookUI/BookCover";
+import {
+  JawaRecapButton,
+  JawaRecapPanel,
+  useJawaRecap,
+} from "../JawaRecapControl";
 import { BookifyOwl } from "../mascots/BookifyOwl";
 import {
   CurrentlyReadingSkeleton,
@@ -31,7 +36,7 @@ import { useEditorialToast } from "../ui/ToastProvider";
 
 /**
  * Compact Currently Reading companion card displaying active book progress,
- * finish-date estimate, and inline "Update Page" control.
+ * finish-date estimate, spoiler-free Jawa recap, and inline "Update Page" control.
  */
 export function CurrentlyReadingCard() {
   const {
@@ -51,6 +56,28 @@ export function CurrentlyReadingCard() {
 
   const [draftPage, setDraftPage] = useState<string>("");
   const [draftTotal, setDraftTotal] = useState<string>("");
+
+  const activeBook = activeEntry?.book ?? null;
+  const activeCurrentPage =
+    progress?.currentPage ?? activeEntry?.progress.currentPage ?? 0;
+  const activeTotalPages = progress?.totalPages ?? activeBook?.pageCount ?? null;
+  const activePercentage = progress?.percentage ?? 0;
+
+  const {
+    recap,
+    cooldownSeconds,
+    trigger: handleCatchMeUp,
+    dismiss: handleDismissRecap,
+  } = useJawaRecap({
+    volumeId: activeBook?.id ?? null,
+    title: activeBook?.title ?? "",
+    authors: activeBook?.authors ?? [],
+    categories: activeBook?.categories ?? [],
+    description: activeBook?.subtitle ?? "",
+    pagesRead: activeCurrentPage,
+    totalPages: activeTotalPages,
+    progressPercent: activeTotalPages ? activePercentage : 0,
+  });
 
   const libraryHydration = hydration.library;
   if (
@@ -271,9 +298,13 @@ export function CurrentlyReadingCard() {
         </Box>
       </Flex>
 
+      <JawaRecapPanel recap={recap} onDismiss={handleDismissRecap} />
+
       <Flex
         align="center"
         justify="space-between"
+        flexWrap="wrap"
+        gap={2}
         mt={4}
         pt={3}
         borderTop="1px solid"
@@ -291,170 +322,178 @@ export function CurrentlyReadingCard() {
           Open Notes &amp; Details
         </Button>
 
-        <Popover
-          placement="top-end"
-          onOpen={() => {
-            setDraftPage(String(currentPage));
-            setDraftTotal(totalPages ? String(totalPages) : "");
-          }}
-        >
-          {({ onClose }) => (
-            <>
-              <PopoverTrigger>
-                <Button
-                  size="xs"
-                  variant="editorialSoft"
-                  leftIcon={<Icon as={FiPlus} boxSize={3} />}
-                >
-                  Update Page
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent
-                bg={EDITORIAL_TOKENS.colors.surfaceElevated}
-                borderColor={EDITORIAL_TOKENS.colors.border}
-                boxShadow={EDITORIAL_TOKENS.shadows.card}
-                w="240px"
-              >
-                <PopoverArrow bg={EDITORIAL_TOKENS.colors.surfaceElevated} />
-                <PopoverBody
-                  as="form"
-                  p={3.5}
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    handleSavePage(onClose);
-                  }}
-                >
-                  <Text fontSize="xs" fontWeight={600} mb={1.5}>
-                    Pages Read
-                    {draftTotal && Number.parseInt(draftTotal, 10) > 0
-                      ? ` (of ${Number.parseInt(draftTotal, 10)})`
-                      : ""}
-                  </Text>
-                  <NumberInput
-                    size="sm"
-                    min={0}
-                    max={
-                      draftTotal && Number.parseInt(draftTotal, 10) > 0
-                        ? Number.parseInt(draftTotal, 10)
-                        : 99999
-                    }
-                    value={draftPage}
-                    onChange={(val) => setDraftPage(val)}
-                    mb={2.5}
-                  >
-                    <NumberInputField borderRadius="md" />
-                  </NumberInput>
-                  <Text
-                    fontSize="xs"
-                    fontWeight={500}
-                    color={EDITORIAL_TOKENS.colors.inkMuted}
-                    mb={1.5}
-                  >
-                    Total Pages {totalPages ? "(optional edit)" : "(set total)"}
-                  </Text>
-                  <NumberInput
-                    size="sm"
-                    min={1}
-                    max={99999}
-                    value={draftTotal}
-                    onChange={(val) => setDraftTotal(val)}
-                    mb={3}
-                  >
-                    <NumberInputField
-                      borderRadius="md"
-                      placeholder={totalPages ? String(totalPages) : "e.g. 320"}
-                    />
-                  </NumberInput>
-                  <HStack spacing={1.5} mb={2.5}>
-                    <Button
-                      size="xs"
-                      variant="editorialOutline"
-                      flex={1}
-                      onClick={() => {
-                        const base = Number.parseInt(draftPage, 10) || 0;
-                        const tot =
-                          Number.parseInt(draftTotal, 10) || totalPages || null;
-                        const next = tot ? Math.min(base + 10, tot) : base + 10;
-                        if (updateProgress(book.id, next, tot, book)) {
-                          markTodayRead(Math.max(0, next - currentPage));
-                          toast({
-                            title:
-                              tot && next >= tot
-                                ? "Book finished!"
-                                : "Progress updated",
-                            description: `Page ${next}${tot ? ` of ${tot}` : ""} logged.`,
-                            status: "success",
-                            duration: 2200,
-                          });
-                        }
-                        onClose();
-                      }}
-                    >
-                      +10
-                    </Button>
-                    <Button
-                      size="xs"
-                      variant="editorialOutline"
-                      flex={1}
-                      onClick={() => {
-                        const base = Number.parseInt(draftPage, 10) || 0;
-                        const tot =
-                          Number.parseInt(draftTotal, 10) || totalPages || null;
-                        const next = tot ? Math.min(base + 25, tot) : base + 25;
-                        if (updateProgress(book.id, next, tot, book)) {
-                          markTodayRead(Math.max(0, next - currentPage));
-                          toast({
-                            title:
-                              tot && next >= tot
-                                ? "Book finished!"
-                                : "Progress updated",
-                            description: `Page ${next}${tot ? ` of ${tot}` : ""} logged.`,
-                            status: "success",
-                            duration: 2200,
-                          });
-                        }
-                        onClose();
-                      }}
-                    >
-                      +25
-                    </Button>
-                    <Button
-                      size="xs"
-                      variant="editorialSoft"
-                      flex={1}
-                      onClick={() => {
-                        const tot =
-                          Number.parseInt(draftTotal, 10) ||
-                          totalPages ||
-                          Math.max(1, currentPage);
-                        if (updateProgress(book.id, tot, tot, book)) {
-                          markTodayRead(Math.max(0, tot - currentPage));
-                          toast({
-                            title: "Book finished!",
-                            description: `Moved "${book.title}" to Finished.`,
-                            status: "success",
-                            duration: 2400,
-                          });
-                        }
-                        onClose();
-                      }}
-                    >
-                      Done
-                    </Button>
-                  </HStack>
+        <HStack spacing={2}>
+          <JawaRecapButton
+            isLoading={recap.status === "searching"}
+            cooldownSeconds={cooldownSeconds}
+            onClick={handleCatchMeUp}
+          />
+
+          <Popover
+            placement="top-end"
+            onOpen={() => {
+              setDraftPage(String(currentPage));
+              setDraftTotal(totalPages ? String(totalPages) : "");
+            }}
+          >
+            {({ onClose }) => (
+              <>
+                <PopoverTrigger>
                   <Button
-                    type="submit"
                     size="xs"
-                    w="100%"
-                    variant="editorial"
+                    variant="editorialSoft"
+                    leftIcon={<Icon as={FiPlus} boxSize={3} />}
                   >
-                    Save Progress
+                    Update Page
                   </Button>
-                </PopoverBody>
-              </PopoverContent>
-            </>
-          )}
-        </Popover>
+                </PopoverTrigger>
+                <PopoverContent
+                  bg={EDITORIAL_TOKENS.colors.surfaceElevated}
+                  borderColor={EDITORIAL_TOKENS.colors.border}
+                  boxShadow={EDITORIAL_TOKENS.shadows.card}
+                  w="240px"
+                >
+                  <PopoverArrow bg={EDITORIAL_TOKENS.colors.surfaceElevated} />
+                  <PopoverBody
+                    as="form"
+                    p={3.5}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleSavePage(onClose);
+                    }}
+                  >
+                    <Text fontSize="xs" fontWeight={600} mb={1.5}>
+                      Pages Read
+                      {draftTotal && Number.parseInt(draftTotal, 10) > 0
+                        ? ` (of ${Number.parseInt(draftTotal, 10)})`
+                        : ""}
+                    </Text>
+                    <NumberInput
+                      size="sm"
+                      min={0}
+                      max={
+                        draftTotal && Number.parseInt(draftTotal, 10) > 0
+                          ? Number.parseInt(draftTotal, 10)
+                          : 99999
+                      }
+                      value={draftPage}
+                      onChange={(val) => setDraftPage(val)}
+                      mb={2.5}
+                    >
+                      <NumberInputField borderRadius="md" />
+                    </NumberInput>
+                    <Text
+                      fontSize="xs"
+                      fontWeight={500}
+                      color={EDITORIAL_TOKENS.colors.inkMuted}
+                      mb={1.5}
+                    >
+                      Total Pages {totalPages ? "(optional edit)" : "(set total)"}
+                    </Text>
+                    <NumberInput
+                      size="sm"
+                      min={1}
+                      max={99999}
+                      value={draftTotal}
+                      onChange={(val) => setDraftTotal(val)}
+                      mb={3}
+                    >
+                      <NumberInputField
+                        borderRadius="md"
+                        placeholder={totalPages ? String(totalPages) : "e.g. 320"}
+                      />
+                    </NumberInput>
+                    <HStack spacing={1.5} mb={2.5}>
+                      <Button
+                        size="xs"
+                        variant="editorialOutline"
+                        flex={1}
+                        onClick={() => {
+                          const base = Number.parseInt(draftPage, 10) || 0;
+                          const tot =
+                            Number.parseInt(draftTotal, 10) || totalPages || null;
+                          const next = tot ? Math.min(base + 10, tot) : base + 10;
+                          if (updateProgress(book.id, next, tot, book)) {
+                            markTodayRead(Math.max(0, next - currentPage));
+                            toast({
+                              title:
+                                tot && next >= tot
+                                  ? "Book finished!"
+                                  : "Progress updated",
+                              description: `Page ${next}${tot ? ` of ${tot}` : ""} logged.`,
+                              status: "success",
+                              duration: 2200,
+                            });
+                          }
+                          onClose();
+                        }}
+                      >
+                        +10
+                      </Button>
+                      <Button
+                        size="xs"
+                        variant="editorialOutline"
+                        flex={1}
+                        onClick={() => {
+                          const base = Number.parseInt(draftPage, 10) || 0;
+                          const tot =
+                            Number.parseInt(draftTotal, 10) || totalPages || null;
+                          const next = tot ? Math.min(base + 25, tot) : base + 25;
+                          if (updateProgress(book.id, next, tot, book)) {
+                            markTodayRead(Math.max(0, next - currentPage));
+                            toast({
+                              title:
+                                tot && next >= tot
+                                  ? "Book finished!"
+                                  : "Progress updated",
+                              description: `Page ${next}${tot ? ` of ${tot}` : ""} logged.`,
+                              status: "success",
+                              duration: 2200,
+                            });
+                          }
+                          onClose();
+                        }}
+                      >
+                        +25
+                      </Button>
+                      <Button
+                        size="xs"
+                        variant="editorialSoft"
+                        flex={1}
+                        onClick={() => {
+                          const tot =
+                            Number.parseInt(draftTotal, 10) ||
+                            totalPages ||
+                            Math.max(1, currentPage);
+                          if (updateProgress(book.id, tot, tot, book)) {
+                            markTodayRead(Math.max(0, tot - currentPage));
+                            toast({
+                              title: "Book finished!",
+                              description: `Moved "${book.title}" to Finished.`,
+                              status: "success",
+                              duration: 2400,
+                            });
+                          }
+                          onClose();
+                        }}
+                      >
+                        Done
+                      </Button>
+                    </HStack>
+                    <Button
+                      type="submit"
+                      size="xs"
+                      w="100%"
+                      variant="editorial"
+                    >
+                      Save Progress
+                    </Button>
+                  </PopoverBody>
+                </PopoverContent>
+              </>
+            )}
+          </Popover>
+        </HStack>
       </Flex>
     </Box>
   );

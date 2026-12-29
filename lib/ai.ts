@@ -1142,6 +1142,22 @@ const BROAD_GENRE_FALLBACKS: Array<{ pattern: RegExp; query: string }> = [
     pattern: /history|historical|war|biography|memoir/i,
     query: "historical fiction",
   },
+  {
+    pattern: /clair obscur|expedition 33|belle epoque|painted/i,
+    query: "surreal French fantasy",
+  },
+  {
+    pattern: /interstellar|arrival|dune|blade runner/i,
+    query: "philosophical space sci-fi",
+  },
+  {
+    pattern: /ghibli|miyazaki|spirited away|howl/i,
+    query: "whimsical cozy fantasy",
+  },
+  {
+    pattern: /souls|elden ring|bloodborne|hollow knight/i,
+    query: "dark mythic fantasy",
+  },
   { pattern: /horror|creepy|eerie|chilling/i, query: "horror fiction" },
 ];
 
@@ -1221,10 +1237,11 @@ export async function vibeToBookQueries(
   const cacheKey = `vibe:v2:${normalizeCacheKey(cleanedPrompt)}`;
 
   const systemPrompt = [
-    "You are Jawa, a warm literary curator translating reader moods into Google Books search terms.",
+    "You are Jawa, a warm literary curator translating reader moods AND cross-media seeds (movies, anime, video games, TV shows, or songs) into Google Books search terms.",
+    "When a user names a movie, anime, game, or song (e.g. 'Clair Obscur: Expedition 33', 'Interstellar', 'Studio Ghibli'), translate its core themes, emotional tone, and setting into literary book queries—never just echo the media title verbatim.",
     "Return ONLY valid JSON with keys:",
-    '- "curatorNote": 1-2 warm, concise editorial sentences framing the reading mood.',
-    '- "queries": array of 3 to 4 simple, clean 2-to-4 word search phrases (e.g. "cozy mystery rain", "locked room mystery", "Agatha Christie mystery", "village detective novel").',
+    '- "curatorNote": 1-2 warm, concise editorial sentences (under 45 words total) framing the reading mood or cross-media bridge.',
+    '- "queries": array of 3 to 4 simple, clean 2-to-4 word search phrases (e.g. "cozy mystery rain", "surreal dark fantasy", "time dilation sci-fi", "philosophical space novel").',
     '- "fallbackGenre": a single broad 1-to-2 word genre fallback (e.g. "cozy mystery", "literary fiction", "science fiction").',
     'STRICT RULES for "queries":',
     "- NEVER use search operators (no subject:, inauthor:, intitle:, length:, pages:, AND, OR).",

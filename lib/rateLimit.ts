@@ -2,7 +2,7 @@ import crypto from "crypto";
 import type { IncomingMessage } from "http";
 import type { NextApiRequest, NextApiResponse } from "next";
 
-export type RateLimitBucket = "vibe-search" | "book-insights";
+export type RateLimitBucket = "vibe-search" | "book-insights" | "companion";
 
 export const MAX_AI_PROMPT_CHARS = 240;
 export const JAWA_RATE_LIMIT_MESSAGE =
@@ -25,6 +25,13 @@ const BUCKET_POLICIES: Record<RateLimitBucket, BucketPolicy> = {
     dailyWindowMs: 24 * 60 * 60 * 1000, // 24 hours
   },
   "book-insights": {
+    burstLimit: 5,
+    burstWindowMs: 60 * 1000, // 1 minute
+    dailyLimitGuest: 30,
+    dailyLimitAuth: 50,
+    dailyWindowMs: 24 * 60 * 60 * 1000, // 24 hours
+  },
+  companion: {
     burstLimit: 5,
     burstWindowMs: 60 * 1000, // 1 minute
     dailyLimitGuest: 30,
@@ -150,7 +157,7 @@ export function getClientIp(req: IncomingMessage | NextApiRequest): string {
  * Verifies an optional Firebase ID token via Identity Toolkit REST lookup (cached 10m)
  * so only genuinely authenticated users receive the higher daily quota.
  */
-async function verifyFirebaseBearerToken(
+export async function verifyFirebaseBearerToken(
   req: IncomingMessage | NextApiRequest
 ): Promise<string | null> {
   const authHeader = readHeader(req, "authorization");
@@ -336,6 +343,7 @@ export async function enforceApiRateLimit(
 
   if (!result.allowed) {
     res.setHeader("Retry-After", String(result.retryAfterSeconds));
+    res.setHeader("Cache-Control", "no-store");
     const message =
       result.reason === "daily"
         ? "Uttini! You've reached today's Sandcrawler AI limit. Sign in for more daily searches or check back tomorrow."
@@ -381,6 +389,7 @@ export function requireJsonBody(
 ): Record<string, unknown> | null {
   const contentType = readHeader(req, "content-type") || "";
   if (contentType && !contentType.toLowerCase().includes("application/json")) {
+    res.setHeader("Cache-Control", "no-store");
     res.status(415).json({
       message: "Content-Type must be application/json",
     });
@@ -388,6 +397,7 @@ export function requireJsonBody(
   }
 
   if (!isPlainJsonObject(req.body)) {
+    res.setHeader("Cache-Control", "no-store");
     res.status(400).json({
       message: "Invalid JSON request body",
     });

@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 920" width="1560" height="920" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif">
+<defs>
+    <pattern id="dotgrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#E3DFE9"/>
+    </pattern>
+    <filter id="paperShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="1.5" dy="2.5" stdDeviation="2" flood-color="#2D2438" flood-opacity="0.06"/>
+    </filter>
+    <style>
+      .sketch-title { font-family: 'Georgia', 'Fraunces', serif; font-weight: 700; fill: #23192D; }
+      .sketch-sub { font-size: 12.5px; fill: #635870; }
+      .zone-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+      .card-title { font-size: 12.5px; font-weight: 700; }
+      .card-desc { font-size: 10.2px; }
+      .edge-label { font-size: 9.8px; font-weight: 600; fill: #3E334B; }
+      .callout-title { font-family: 'Comic Sans MS', 'Bradley Hand', 'Chalkboard SE', cursive; font-size: 11px; font-weight: 700; fill: #4A3808; }
+      .callout-body { font-family: 'Comic Sans MS', 'Bradley Hand', 'Chalkboard SE', cursive; font-size: 10px; fill: #5E4A16; }
+    </style>
+  </defs>
+<rect width="1560" height="920" fill="#FCFBFE"/>
+<rect width="1560" height="920" fill="url(#dotgrid)"/>
+<text x="34" y="42" class="sketch-title" font-size="25">Bookify — Screen, UI &amp; Dialog Map Flow</text>
+<text x="34" y="64" class="sketch-sub">Global AppShell &amp; Providers · Public Discovery Routes · Protected Library Screens · Client Auth Gates · Modals, Drawers &amp; Error Views</text>
+<path d="M 33.7 76.4 Q 108.6 75.8 183.2 76.0 Q 257.8 75.6 332.4 75.8 Q 407.0 76.2 481.6 76.3 Q 556.2 76.5 630.8 76.0 Q 705.4 75.6 780.0 75.5 Q 854.6 75.6 929.2 75.9 Q 1003.8 76.4 1078.4 76.5 Q 1153.0 76.5 1227.6 76.1 Q 1302.2 76.5 1376.8 75.7 Q 1451.4 76.0 1526.0 76.1" fill="none" stroke="#D7D0DF" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 43.6 95.4 L 1516.2 96.1 Q 1530.6 96.5 1529.5 110.5 L 1529.4 200.6 Q 1530.1 213.8 1516.1 214.6 L 44.7 214.4 Q 30.1 213.7 29.9 200.4 L 29.9 110.5 Q 29.9 96.5 44.2 96.4 Z" fill="#F6F2FC" stroke="#B9A4DB" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="44" y="116" class="zone-label" fill="#3B2660">Global Shell (pages/_app.js + AppShell.tsx)</text>
+<path d="M 44.4 234.2 L 736.5 234.3 Q 750.2 233.4 750.0 248.2 L 750.6 420.0 Q 750.7 433.7 736.3 434.7 L 44.4 433.7 Q 30.3 433.4 29.6 419.6 L 29.5 247.9 Q 30.2 234.6 43.6 234.2 Z" fill="#F4F7FE" stroke="#9BB1DB" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="44" y="254" class="zone-label" fill="#1E355E">Discovery &amp; Search Screens (Public)</text>
+<path d="M 793.8 233.9 L 1130.3 233.6 Q 1145.1 234.2 1144.8 248.3 L 1144.8 420.0 Q 1144.7 434.1 1130.7 434.0 L 794.2 433.8 Q 779.3 434.5 779.9 420.3 L 779.9 247.4 Q 779.4 234.1 793.4 233.6 Z" fill="#F4F7FE" stroke="#9BB1DB" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="794" y="254" class="zone-label" fill="#1E355E">Book Detail Surface</text>
+<path d="M 1188.7 233.6 L 1516.2 233.9 Q 1530.0 233.6 1530.6 248.1 L 1530.3 420.1 Q 1530.5 434.5 1516.3 434.1 L 1188.4 434.1 Q 1175.2 434.2 1174.4 420.1 L 1175.7 248.6 Q 1175.6 233.8 1189.2 233.8 Z" fill="#FFFBF0" stroke="#D9B86C" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1189" y="254" class="zone-label" fill="#5C3E08">Client Auth Gates</text>
+<path d="M 43.4 453.8 L 776.3 454.0 Q 790.5 454.7 790.6 468.7 L 790.7 661.4 Q 790.3 675.3 775.9 675.5 L 44.2 676.1 Q 29.6 676.3 29.7 661.8 L 30.6 468.2 Q 30.3 453.4 44.7 453.6 Z" fill="#F2F8F3" stroke="#9AC4A1" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="44" y="474" class="zone-label" fill="#1A4522">Personal Library &amp; Account Screens</text>
+<path d="M 833.5 454.4 L 1516.3 454.3 Q 1530.0 453.8 1529.8 468.4 L 1529.9 662.2 Q 1529.8 675.9 1515.5 676.3 L 833.4 676.4 Q 819.5 676.7 820.5 662.3 L 819.9 467.7 Q 819.4 454.1 834.2 453.6 Z" fill="#F2FAF8" stroke="#8AC4B8" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="834" y="474" class="zone-label" fill="#184A41">Dialogs, Drawers &amp; Error Surfaces</text>
+<path d="M 332.0 161.0 C 360.0 161.0, 330.0 161.0, 358.0 161.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 351.7 165.0 L 358.0 161.0 L 351.7 157.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 628.0 161.0 C 656.0 161.0, 626.0 161.0, 654.0 161.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 647.7 165.0 L 654.0 161.0 L 647.7 157.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 192.0 128.0 C 192.1 33.4, 1065.6 41.4, 1065.5 136.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 1061.5 129.7 L 1065.5 136.0 L 1069.5 129.7" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 493.0 194.0 C 502.0 298.0, 166.0 288.0, 157.0 354.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 153.9 347.2 L 157.0 354.0 L 161.8 348.3" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 493.0 194.0 C 482.9 244.6, 379.4 290.3, 389.5 354.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 384.5 348.4 L 389.5 354.0 L 392.5 347.1" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 493.0 194.0 C 471.7 290.1, 626.7 418.1, 648.0 492.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 642.4 487.0 L 648.0 492.0 L 650.1 484.8" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 786.5 194.0 C 758.7 301.9, 1062.2 499.9, 1090.0 562.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 1083.7 557.9 L 1090.0 562.0 L 1091.1 554.6" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 157.0 334.0 C 154.3 431.9, 890.3 417.9, 893.0 490.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 888.7 483.8 L 893.0 490.0 L 896.8 483.5" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 927.0 490.0 C 918.4 444.3, 870.4 387.1, 879.0 336.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 881.9 342.9 L 879.0 336.0 L 874.0 341.6" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 972.0 305.0 C 944.0 305.0, 988.0 305.0, 960.0 305.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 966.3 301.0 L 960.0 305.0 L 966.3 309.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 879.0 336.0 C 879.0 364.0, 879.0 326.0, 879.0 354.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 875.0 347.7 L 879.0 354.0 L 883.0 347.7" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1049.0 336.0 C 1049.0 364.0, 1049.0 326.0, 1049.0 354.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 1045.0 347.7 L 1049.0 354.0 L 1053.0 347.7" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 879.0 336.0 C 870.5 429.6, 1093.5 421.0, 1102.0 490.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 1097.2 484.2 L 1102.0 490.0 L 1105.2 483.2" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 282.0 525.0 C 366.6 513.0, 1237.2 393.0, 1237.6 490.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 1233.6 483.7 L 1237.6 490.0 L 1241.6 483.6" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 167.0 492.0 C 169.2 427.9, 1109.2 405.9, 1192.0 385.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 1186.8 390.4 L 1192.0 385.0 L 1184.9 382.7" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1436.0 338.0 C 1422.7 367.6, 353.7 559.6, 282.0 615.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 284.6 607.9 L 282.0 615.0 L 289.5 614.3" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1271.0 338.0 C 1262.3 391.2, 365.3 465.2, 374.0 582.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 369.5 576.0 L 374.0 582.0 L 377.5 575.4" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1126.0 384.0 C 1195.6 384.0, 1288.4 385.0, 1358.0 385.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 1351.6 388.9 L 1358.0 385.0 L 1351.7 380.9" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 167.0 648.0 C 169.1 759.9, 1435.1 659.9, 1433.0 548.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 1437.1 554.3 L 1433.0 548.0 L 1429.1 554.4" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 167.0 558.0 C 165.9 667.0, 755.9 613.0, 842.0 589.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 837.0 594.6 L 842.0 589.0 L 834.8 586.8" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 960.0 305.0 C 1026.4 339.3, 1414.4 511.3, 1433.0 562.0" fill="none" stroke="#9C2F49" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 1427.0 557.4 L 1433.0 562.0 L 1434.6 554.7" fill="none" stroke="#9C2F49" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 879.0 336.0 C 871.1 430.1, 1205.1 550.1, 1213.0 626.0" fill="none" stroke="#9C2F49" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 1208.4 620.1 L 1213.0 626.0 L 1216.3 619.3" fill="none" stroke="#9C2F49" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#paperShadow)">
+<path d="M 62.1 128.2 L 322.4 128.4 Q 332.5 128.5 332.5 138.4 L 331.7 184.5 Q 331.8 194.2 321.9 194.2 L 62.1 194.4 Q 52.0 193.7 51.8 184.3 L 51.4 138.6 Q 52.2 127.7 61.6 127.7 Z" fill="#EFE9FA" stroke="#5B3D8C" stroke-width="1.65"/>
+</g>
+<text x="192" y="151.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#231638">Root Providers (_app.js)</text>
+<text x="192" y="165.0" text-anchor="middle" class="card-desc" fill="#52416E">Theme · Chakra · Toast · Confirm</text>
+<text x="192" y="179.0" text-anchor="middle" class="card-desc" fill="#52416E">Auth · ReaderStore · QuickPreview</text>
+<g filter="url(#paperShadow)">
+<path d="M 368.3 128.6 L 618.6 127.7 Q 627.9 127.6 627.6 137.6 L 627.5 184.5 Q 628.3 194.4 618.3 193.6 L 368.4 193.8 Q 358.2 194.2 358.2 183.8 L 357.9 137.6 Q 358.3 128.0 367.7 128.0 Z" fill="#EFE9FA" stroke="#5B3D8C" stroke-width="1.65"/>
+</g>
+<text x="493" y="151.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#231638">Sticky Top Bar</text>
+<text x="493" y="165.0" text-anchor="middle" class="card-desc" fill="#52416E">⌘K Search + Jawa Toggle</text>
+<text x="493" y="179.0" text-anchor="middle" class="card-desc" fill="#52416E">Streak Pill · Theme · Account Menu</text>
+<g filter="url(#paperShadow)">
+<path d="M 664.0 128.1 L 909.1 127.5 Q 919.3 127.6 918.5 138.2 L 919.1 183.5 Q 918.6 193.7 908.4 193.6 L 663.7 194.6 Q 653.6 194.2 653.7 183.8 L 654.4 137.4 Q 654.2 128.0 663.5 128.2 Z" fill="#EFE9FA" stroke="#5B3D8C" stroke-width="1.65"/>
+</g>
+<text x="786.5" y="151.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#231638">Sidebar Rail / Mobile Drawer</text>
+<text x="786.5" y="165.0" text-anchor="middle" class="card-desc" fill="#52416E">Discover · My Library · General</text>
+<text x="786.5" y="179.0" text-anchor="middle" class="card-desc" fill="#52416E">Coming Soon (WIP triggers)</text>
+<g filter="url(#paperShadow)">
+<path d="M 972.7 136.3 L 1158.4 136.0 Q 1183.4 136.1 1183.0 160.8 L 1182.9 161.1 Q 1183.0 186.2 1158.0 186.2 L 973.1 185.8 Q 948.1 186.2 948.1 160.6 L 948.0 160.7 Q 947.7 135.7 973.3 135.7 Z" fill="#F3F1F5" stroke="#6F667A" stroke-width="1.35" stroke-dasharray="4 2.5"/>
+</g>
+<text x="1065.5" y="158.5" text-anchor="middle" class="card-title" font-size="10.6" fill="#2E2836">Overlay Loader</text>
+<text x="1065.5" y="171.5" text-anchor="middle" class="card-desc" fill="#5F5769">routeChangeStart (280ms)</text>
+<g filter="url(#paperShadow)">
+<path d="M 1221.6 128.3 L 1497.4 128.2 Q 1506.7 127.7 1506.6 138.0 L 1507.0 184.3 Q 1506.6 193.6 1496.5 193.8 L 1222.1 193.8 Q 1211.4 194.4 1211.4 184.6 L 1212.0 138.6 Q 1212.2 127.6 1222.1 128.1 Z" fill="#E6F4F1" stroke="#246A5E" stroke-width="1.65"/>
+</g>
+<text x="1359.5" y="151.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#10322C">SiteWelcomeNotice</text>
+<text x="1359.5" y="165.0" text-anchor="middle" class="card-desc" fill="#36635B">UnderDevelopmentModal</text>
+<text x="1359.5" y="179.0" text-anchor="middle" class="card-desc" fill="#36635B">(1× per sessionStorage)</text>
+<g filter="url(#paperShadow)">
+<path d="M 62.4 273.7 L 251.6 274.1 Q 262.1 274.5 262.2 284.2 L 261.8 323.5 Q 261.6 334.0 251.8 334.3 L 61.6 333.9 Q 52.4 333.9 52.5 323.6 L 52.4 284.4 Q 52.5 274.6 62.2 273.4 Z" fill="#E8EFFC" stroke="#36558F" stroke-width="1.65"/>
+</g>
+<text x="157" y="301.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#182642">/ Home (SSG)</text>
+<text x="157" y="315.0" text-anchor="middle" class="card-desc" fill="#415680">Hero · Carousels · Reading</text>
+<g filter="url(#paperShadow)">
+<path d="M 292.3 274.5 L 486.5 273.5 Q 497.1 273.6 496.7 283.4 L 496.8 324.4 Q 496.6 333.6 486.8 334.4 L 291.8 334.4 Q 282.5 334.5 282.1 323.7 L 282.3 283.5 Q 282.2 273.4 292.0 273.4 Z" fill="#E8EFFC" stroke="#36558F" stroke-width="1.65"/>
+</g>
+<text x="389.5" y="301.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#182642">/explore (CSR)</text>
+<text x="389.5" y="315.0" text-anchor="middle" class="card-desc" fill="#415680">+ ?mode=vibe · /search alias</text>
+<g filter="url(#paperShadow)">
+<path d="M 527.4 274.2 L 716.6 273.4 Q 727.4 274.1 727.2 284.6 L 727.1 324.2 Q 726.6 334.3 716.8 334.5 L 526.7 333.9 Q 517.6 333.7 517.1 323.5 L 517.4 284.2 Q 517.4 273.7 526.9 273.5 Z" fill="#E8EFFC" stroke="#36558F" stroke-width="1.65"/>
+</g>
+<text x="622" y="301.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#182642">/trending (SSG)</text>
+<text x="622" y="315.0" text-anchor="middle" class="card-desc" fill="#415680">Curated Trending Shelves</text>
+<g filter="url(#paperShadow)">
+<path d="M 62.1 354.0 L 252.1 353.7 Q 262.4 353.9 261.8 364.5 L 262.5 403.5 Q 262.3 413.4 252.5 413.9 L 61.4 413.6 Q 52.3 414.1 52.3 404.4 L 51.6 363.5 Q 52.2 354.4 61.7 354.5 Z" fill="#E8EFFC" stroke="#36558F" stroke-width="1.65"/>
+</g>
+<text x="157" y="381.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#182642">/search/books/[q] (SSR)</text>
+<text x="157" y="395.0" text-anchor="middle" class="card-desc" fill="#415680">Google Books Results</text>
+<g filter="url(#paperShadow)">
+<path d="M 291.4 354.2 L 487.5 353.7 Q 496.5 353.7 497.2 364.5 L 497.6 404.4 Q 496.5 413.6 486.9 414.1 L 291.9 413.7 Q 282.1 414.4 282.2 404.1 L 282.3 364.0 Q 281.4 354.1 292.0 354.1 Z" fill="#E8EFFC" stroke="#36558F" stroke-width="1.65"/>
+</g>
+<text x="389.5" y="381.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#182642">/jawa-search/[q] (SSR)</text>
+<text x="389.5" y="395.0" text-anchor="middle" class="card-desc" fill="#415680">AI Vibe Search Results</text>
+<g filter="url(#paperShadow)">
+<path d="M 527.3 354.5 L 717.2 353.8 Q 726.9 353.6 727.3 364.5 L 726.6 403.7 Q 727.4 414.5 716.9 413.9 L 526.4 413.7 Q 517.1 414.0 517.1 404.3 L 516.8 363.9 Q 517.0 354.2 526.9 354.2 Z" fill="#E8EFFC" stroke="#36558F" stroke-width="1.65"/>
+</g>
+<text x="622" y="381.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#182642">/About (CSR)</text>
+<text x="622" y="395.0" text-anchor="middle" class="card-desc" fill="#415680">rewrite: /about → /About</text>
+<g filter="url(#paperShadow)">
+<path d="M 808.2 274.0 L 950.3 273.8 Q 959.4 274.0 960.5 283.6 L 959.7 326.5 Q 960.2 336.2 950.6 335.9 L 808.0 335.7 Q 797.4 335.7 797.6 326.1 L 798.0 284.4 Q 798.2 274.0 808.0 273.8 Z" fill="#E8EFFC" stroke="#36558F" stroke-width="1.65"/>
+</g>
+<text x="879" y="302.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#182642">/books/details/[id]</text>
+<text x="879" y="316.0" text-anchor="middle" class="card-desc" fill="#415680">SSR · Canonical · JSON-LD</text>
+<g filter="url(#paperShadow)">
+<path d="M 982.1 273.7 L 1116.3 273.5 Q 1125.4 273.9 1126.2 284.5 L 1126.5 326.0 Q 1126.2 336.4 1116.1 335.7 L 981.8 335.4 Q 972.3 336.4 972.5 325.7 L 972.0 284.6 Q 972.2 273.4 982.3 273.9 Z" fill="#E8EFFC" stroke="#36558F" stroke-width="1.65"/>
+</g>
+<text x="1049" y="302.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#182642">/book/[id]</text>
+<text x="1049" y="316.0" text-anchor="middle" class="card-desc" fill="#415680">SSR Alias → details</text>
+<g filter="url(#paperShadow)">
+<path d="M 807.8 353.6 L 950.5 354.5 Q 960.3 354.4 959.8 364.4 L 959.9 403.9 Q 959.6 414.3 949.6 414.6 L 808.1 414.5 Q 798.5 414.2 797.5 403.5 L 797.7 364.1 Q 798.4 353.8 807.9 353.8 Z" fill="#E6F4F1" stroke="#246A5E" stroke-width="1.65"/>
+</g>
+<text x="879" y="381.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#10322C">JawaInsightsCard</text>
+<text x="879" y="395.0" text-anchor="middle" class="card-desc" fill="#36635B">0-tok cache · manual gen</text>
+<g filter="url(#paperShadow)">
+<path d="M 982.3 354.0 L 1116.3 353.6 Q 1126.1 354.1 1125.7 363.9 L 1125.6 403.4 Q 1125.7 414.2 1115.6 413.5 L 982.2 414.4 Q 972.4 414.3 972.4 403.9 L 971.4 363.4 Q 972.3 353.9 982.1 354.1 Z" fill="#E6F4F1" stroke="#246A5E" stroke-width="1.65"/>
+</g>
+<text x="1049" y="381.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#10322C">ReadingTrackerNotes</text>
+<text x="1049" y="395.0" text-anchor="middle" class="card-desc" fill="#36635B">Slider · ETA · Quotes</text>
+<g filter="url(#paperShadow)">
+<path d="M 1208.0 272.5 Q 1270.8 272.4 1333.3 272.1 Q 1341.3 287.8 1349.7 304.4 Q 1341.8 321.0 1334.0 337.8 Q 1271.0 338.1 1207.7 338.5 Q 1199.8 321.5 1192.4 304.9 Q 1200.1 288.7 1208.0 272.5 Z" fill="#FFF4DC" stroke="#9A6B16" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<text x="1271" y="302.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#3B2704">withPublic</text>
+<text x="1271" y="316.0" text-anchor="middle" class="card-desc" fill="#75551D">auth → ?next or /</text>
+<g filter="url(#paperShadow)">
+<path d="M 1374.6 271.9 Q 1436.5 271.4 1498.0 271.9 Q 1506.2 288.2 1514.3 305.2 Q 1505.6 321.4 1497.3 338.3 Q 1435.6 338.2 1374.1 338.4 Q 1365.7 321.3 1357.4 305.1 Q 1366.4 288.9 1374.6 271.9 Z" fill="#FFF4DC" stroke="#9A6B16" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<text x="1436" y="302.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#3B2704">withProtected</text>
+<text x="1436" y="316.0" text-anchor="middle" class="card-desc" fill="#75551D">!auth → /account/login</text>
+<g filter="url(#paperShadow)">
+<path d="M 1270.7 353.4 Q 1310.6 369.7 1350.2 385.7 Q 1310.1 400.5 1270.7 415.4 Q 1231.1 400.1 1192.0 385.6 Q 1231.5 369.4 1270.7 353.4 Z" fill="#FFF4DC" stroke="#9A6B16" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<text x="1271" y="382.0" text-anchor="middle" class="card-title" font-size="11.2" fill="#3B2704">GuestSignInState</text>
+<text x="1271" y="396.0" text-anchor="middle" class="card-desc" fill="#75551D">Inline prompt</text>
+<g filter="url(#paperShadow)">
+<path d="M 1435.9 353.7 Q 1475.3 370.0 1514.2 385.5 Q 1474.5 400.9 1435.6 416.0 Q 1396.6 399.9 1358.1 384.4 Q 1397.0 369.1 1435.9 353.7 Z" fill="#FFF4DC" stroke="#9A6B16" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<text x="1436" y="382.0" text-anchor="middle" class="card-title" font-size="11.2" fill="#3B2704">ensureSignedIn()</text>
+<text x="1436" y="396.0" text-anchor="middle" class="card-desc" fill="#75551D">Toast CTA → login</text>
+<g filter="url(#paperShadow)">
+<path d="M 62.4 492.2 L 271.4 492.5 Q 282.3 492.3 281.9 501.9 L 281.7 548.3 Q 282.1 558.3 272.5 557.6 L 61.6 557.6 Q 51.6 558.5 52.4 547.6 L 51.8 501.9 Q 51.9 491.4 61.8 491.6 Z" fill="#E8EFFC" stroke="#36558F" stroke-width="1.65"/>
+</g>
+<text x="167" y="522.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#182642">/bookshelves &amp; /all</text>
+<text x="167" y="536.0" text-anchor="middle" class="card-desc" fill="#415680">MyLibraryView (Reading/Want/Fin)</text>
+<g filter="url(#paperShadow)">
+<path d="M 308.4 492.0 L 502.5 491.8 Q 512.8 491.5 513.3 502.5 L 513.0 547.9 Q 512.5 557.7 502.9 558.5 L 307.6 557.7 Q 298.5 558.1 298.3 548.4 L 298.3 501.8 Q 298.0 492.0 307.7 492.3 Z" fill="#E8EFFC" stroke="#36558F" stroke-width="1.65"/>
+</g>
+<text x="405.5" y="522.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#182642">/favourites</text>
+<text x="405.5" y="536.0" text-anchor="middle" class="card-desc" fill="#415680">MyLibraryView (tab=favourites)</text>
+<g filter="url(#paperShadow)">
+<path d="M 538.8 492.4 L 757.4 492.5 Q 766.6 492.6 767.2 501.8 L 766.7 547.8 Q 767.2 557.9 756.8 558.4 L 538.7 558.2 Q 528.9 557.7 529.3 548.6 L 529.6 502.5 Q 529.2 491.6 538.7 491.7 Z" fill="#E8EFFC" stroke="#36558F" stroke-width="1.65"/>
+</g>
+<text x="648" y="522.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#182642">/schedule · /reading-schedule</text>
+<text x="648" y="536.0" text-anchor="middle" class="card-desc" fill="#415680">Sun–Sat Tracker &amp; Streaks</text>
+<g filter="url(#paperShadow)">
+<path d="M 62.4 581.7 L 271.5 582.4 Q 281.6 582.2 282.3 591.6 L 282.5 637.5 Q 282.1 648.5 272.0 647.9 L 61.9 647.6 Q 52.1 647.5 52.1 638.4 L 52.0 591.8 Q 52.2 582.0 61.8 581.7 Z" fill="#E8EFFC" stroke="#36558F" stroke-width="1.65"/>
+</g>
+<text x="167" y="612.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#182642">/bookshelves/shelve/[id]</text>
+<text x="167" y="626.0" text-anchor="middle" class="card-desc" fill="#415680">Custom Cloud Shelf (Protected)</text>
+<g filter="url(#paperShadow)">
+<path d="M 307.7 582.5 L 440.5 582.2 Q 449.5 582.3 450.6 592.5 L 450.5 638.2 Q 449.6 647.8 439.8 647.9 L 307.5 648.3 Q 298.5 647.6 297.5 637.7 L 297.9 591.9 Q 298.3 581.6 308.1 582.2 Z" fill="#E8EFFC" stroke="#36558F" stroke-width="1.65"/>
+</g>
+<text x="374" y="612.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#182642">/account/login</text>
+<text x="374" y="626.0" text-anchor="middle" class="card-desc" fill="#415680">Email + Google</text>
+<g filter="url(#paperShadow)">
+<path d="M 471.6 582.4 L 596.7 582.0 Q 606.8 581.8 607.6 592.1 L 606.9 637.8 Q 606.5 648.6 596.9 648.1 L 472.3 647.6 Q 461.4 647.9 461.7 637.9 L 462.2 591.8 Q 462.6 582.4 471.8 581.4 Z" fill="#E8EFFC" stroke="#36558F" stroke-width="1.65"/>
+</g>
+<text x="534.5" y="612.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#182642">/account/register</text>
+<text x="534.5" y="626.0" text-anchor="middle" class="card-desc" fill="#415680">Create Account</text>
+<g filter="url(#paperShadow)">
+<path d="M 627.7 582.1 L 757.6 581.7 Q 766.5 581.4 766.5 592.3 L 766.8 638.6 Q 766.9 648.4 757.0 647.6 L 627.9 648.4 Q 618.2 648.5 618.2 637.5 L 617.6 592.2 Q 617.9 582.0 628.6 582.3 Z" fill="#E8EFFC" stroke="#36558F" stroke-width="1.65"/>
+</g>
+<text x="692.5" y="612.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#182642">/changepassword</text>
+<text x="692.5" y="626.0" text-anchor="middle" class="card-desc" fill="#415680">Reset Email</text>
+<g filter="url(#paperShadow)">
+<path d="M 851.9 490.1 L 1001.9 489.4 Q 1012.3 490.0 1012.5 500.3 L 1012.1 538.5 Q 1012.2 547.8 1001.4 547.5 L 852.5 548.2 Q 841.6 548.0 842.1 537.5 L 841.6 500.3 Q 841.5 490.1 852.3 489.5 Z" fill="#E6F4F1" stroke="#246A5E" stroke-width="1.65"/>
+</g>
+<text x="927" y="516.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#10322C">QuickPreviewDrawer</text>
+<text x="927" y="530.0" text-anchor="middle" class="card-desc" fill="#36635B">Right panel / Bottom sheet</text>
+<g filter="url(#paperShadow)">
+<path d="M 1034.3 489.4 L 1170.0 489.6 Q 1180.5 489.7 1180.0 500.5 L 1180.4 538.2 Q 1179.9 547.9 1170.2 548.1 L 1034.5 548.5 Q 1024.6 547.6 1024.2 538.4 L 1023.9 499.8 Q 1023.6 490.2 1033.5 490.2 Z" fill="#E6F4F1" stroke="#246A5E" stroke-width="1.65"/>
+</g>
+<text x="1102" y="516.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#10322C">AddToShelveModal</text>
+<text x="1102" y="530.0" text-anchor="middle" class="card-desc" fill="#36635B">Book → custom shelf</text>
+<g filter="url(#paperShadow)">
+<path d="M 1201.6 490.1 L 1334.5 490.4 Q 1343.7 490.1 1343.5 499.5 L 1343.5 538.2 Q 1344.5 548.1 1334.4 548.0 L 1201.8 547.7 Q 1192.4 547.4 1191.9 538.0 L 1191.5 500.0 Q 1192.2 489.5 1202.5 489.5 Z" fill="#E6F4F1" stroke="#246A5E" stroke-width="1.65"/>
+</g>
+<text x="1268" y="516.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#10322C">AddBookshelfModal</text>
+<text x="1268" y="530.0" text-anchor="middle" class="card-desc" fill="#36635B">Create cloud shelf</text>
+<g filter="url(#paperShadow)">
+<path d="M 1366.3 489.4 L 1500.3 490.3 Q 1510.5 489.6 1509.7 499.9 L 1510.3 538.6 Q 1509.6 548.0 1500.0 547.4 L 1365.8 548.2 Q 1355.7 547.5 1356.2 537.5 L 1356.5 500.3 Q 1356.3 490.2 1366.3 490.4 Z" fill="#E6F4F1" stroke="#246A5E" stroke-width="1.65"/>
+</g>
+<text x="1433" y="516.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#10322C">EditBookshelfModal</text>
+<text x="1433" y="530.0" text-anchor="middle" class="card-desc" fill="#36635B">Cloudinary cover</text>
+<g filter="url(#paperShadow)">
+<path d="M 851.9 562.1 L 990.3 562.5 Q 999.9 562.1 1000.4 571.5 L 1000.3 605.8 Q 1000.0 615.8 989.8 616.3 L 852.5 616.5 Q 842.2 616.2 841.6 606.1 L 842.6 572.3 Q 842.0 562.1 851.8 561.8 Z" fill="#E6F4F1" stroke="#246A5E" stroke-width="1.65"/>
+</g>
+<text x="921" y="586.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#10322C">ConfirmModal</text>
+<text x="921" y="600.0" text-anchor="middle" class="card-desc" fill="#36635B">useConfirm() deletes</text>
+<g filter="url(#paperShadow)">
+<path d="M 1021.9 561.9 L 1158.0 561.4 Q 1168.1 562.0 1168.0 571.6 L 1168.3 606.4 Q 1168.0 616.4 1157.9 615.9 L 1021.7 615.5 Q 1012.0 616.3 1012.4 606.1 L 1012.6 572.3 Q 1012.1 561.7 1021.6 562.3 Z" fill="#E6F4F1" stroke="#246A5E" stroke-width="1.65"/>
+</g>
+<text x="1090" y="586.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#10322C">UnderDevModal</text>
+<text x="1090" y="600.0" text-anchor="middle" class="card-desc" fill="#36635B">Friends · Audio WIP</text>
+<g filter="url(#paperShadow)">
+<path d="M 1204.8 564.0 L 1318.7 564.2 Q 1344.2 563.8 1343.8 589.3 L 1344.2 589.0 Q 1343.7 613.9 1319.1 613.7 L 1205.0 613.6 Q 1179.7 614.0 1180.2 589.3 L 1180.0 589.0 Q 1180.2 563.7 1205.3 564.1 Z" fill="#F3F1F5" stroke="#6F667A" stroke-width="1.35" stroke-dasharray="4 2.5"/>
+</g>
+<text x="1262" y="586.5" text-anchor="middle" class="card-title" font-size="10.6" fill="#2E2836">AccountModal</text>
+<text x="1262" y="599.5" text-anchor="middle" class="card-desc" fill="#5F5769">Legacy (MobileNav.js)</text>
+<g filter="url(#paperShadow)">
+<path d="M 1366.1 562.4 L 1499.7 562.3 Q 1510.0 562.0 1510.1 571.8 L 1509.5 605.7 Q 1510.6 615.7 1500.4 616.1 L 1365.5 615.9 Q 1355.4 615.6 1356.2 605.5 L 1355.6 571.6 Q 1355.8 561.5 1365.8 562.5 Z" fill="#FCE8EC" stroke="#9C2F49" stroke-width="1.65"/>
+</g>
+<text x="1433" y="586.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#3B0F1A">pages/404.js</text>
+<text x="1433" y="600.0" text-anchor="middle" class="card-desc" fill="#783546">Confused Jawa</text>
+<g filter="url(#paperShadow)">
+<path d="M 1107.9 626.2 L 1318.3 626.4 Q 1328.2 626.0 1327.5 636.2 L 1327.7 656.2 Q 1327.5 665.9 1317.9 666.2 L 1108.2 666.5 Q 1097.5 666.5 1097.6 656.3 L 1097.5 636.3 Q 1097.7 626.6 1108.2 626.6 Z" fill="#FCE8EC" stroke="#9C2F49" stroke-width="1.65"/>
+</g>
+<text x="1213" y="650.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#3B0F1A">ErrorBoundary · 500.js · _error.js</text>
+<g filter="url(#paperShadow)">
+<path d="M 34.1 702.5 Q 257.5 702.2 480.6 702.4 Q 487.2 709.1 494.3 715.9 Q 494.1 764.7 493.4 814.2 Q 263.4 813.5 34.0 813.5 Q 33.8 757.7 34.1 702.5 Z" fill="#FFF8DC" stroke="#B5932C" stroke-width="1.5"/>
+<path d="M 480 702 L 480 716 L 494 716" fill="#F3E6B0" stroke="#B5932C" stroke-width="1.2"/>
+</g>
+<text x="46" y="723" class="callout-title">Margin Note · Dialog Shell &amp; Accessibility</text>
+<text x="46" y="740" class="callout-body">• ConfirmModal, UnderDevelopmentModal, Add/EditBookshelf &amp; AddToShelve</text>
+<text x="46" y="754" class="callout-body">  all share EditorialModalShell (Escape close, Portal, blur overlay).</text>
+<text x="46" y="768" class="callout-body">• QuickPreviewDrawer switches from right panel (md+) to bottom sheet (base).</text>
+<g filter="url(#paperShadow)">
+<path d="M 519.4 702.1 Q 752.4 702.4 985.8 702.1 Q 992.7 709.3 999.6 716.6 Q 999.3 765.0 999.7 814.1 Q 759.5 814.0 519.7 814.0 Q 519.6 758.2 519.4 702.1 Z" fill="#FFF8DC" stroke="#B5932C" stroke-width="1.5"/>
+<path d="M 986 702 L 986 716 L 1000 716" fill="#F3E6B0" stroke="#B5932C" stroke-width="1.2"/>
+</g>
+<text x="532" y="723" class="callout-title">Margin Note · Legacy AccountModal &amp; Duplicate Routes</text>
+<text x="532" y="740" class="callout-body">• AccountModal is only imported in unused legacy MobileNav.js;</text>
+<text x="532" y="754" class="callout-body">  its 'Delete Account' button currently calls onClose() only.</text>
+<text x="532" y="768" class="callout-body">• /search re-exports /explore · /reading-schedule re-exports /schedule.</text>
+<text x="532" y="782" class="callout-body">• /book/[id] renders same SSR view with canonical URL → /books/details/[id].</text>
+<g filter="url(#paperShadow)">
+<path d="M 1025.4 702.2 Q 1269.9 701.7 1513.8 701.9 Q 1520.9 709.1 1528.1 716.5 Q 1527.8 765.7 1527.4 814.6 Q 1277.2 814.6 1026.4 814.5 Q 1025.8 758.8 1025.4 702.2 Z" fill="#FFF8DC" stroke="#B5932C" stroke-width="1.5"/>
+<path d="M 1514 702 L 1514 716 L 1528 716" fill="#F3E6B0" stroke="#B5932C" stroke-width="1.2"/>
+</g>
+<text x="1038" y="723" class="callout-title">Margin Note · Jawa Error Recovery</text>
+<text x="1038" y="740" class="callout-body">• ErrorBoundary resets automatically when router.asPath changes.</text>
+<text x="1038" y="754" class="callout-body">• JawaErrorView supports both generic error &amp; 429 rate-limited moods.</text>
+<text x="1038" y="768" class="callout-body">• SiteWelcomeNotice persists dismissal in sessionStorage (v1 key).</text>
+<g><rect x="588.2" y="52.6" width="81.2" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="628.8" y="64.6" text-anchor="middle" class="edge-label">route change</text></g>
+<g><rect x="310.8" y="279.7" width="42.0" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="331.8" y="291.7" text-anchor="middle" class="edge-label">Enter</text></g>
+<g><rect x="407.1" y="260.6" width="53.2" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="433.7" y="272.6" text-anchor="middle" class="edge-label">Jawa ON</text></g>
+<g><rect x="516.7" y="342.8" width="75.6" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="554.5" y="354.8" text-anchor="middle" class="edge-label">streak pill</text></g>
+<g><rect x="899.4" y="386.7" width="36.0" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="917.4" y="398.7" text-anchor="middle" class="edge-label">WIP</text></g>
+<g><rect x="487.9" y="413.2" width="70.0" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="522.9" y="425.2" text-anchor="middle" class="edge-label">Quick View</text></g>
+<g><rect x="856.0" y="406.5" width="81.2" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="896.6" y="418.5" text-anchor="middle" class="edge-label">Full Details</text></g>
+<g><rect x="942.2" y="296.5" width="47.6" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="966.0" y="308.5" text-anchor="middle" class="edge-label">canon.</text></g>
+<g><rect x="966.1" y="413.8" width="36.0" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="984.1" y="425.8" text-anchor="middle" class="edge-label">Add</text></g>
+<g><rect x="628.3" y="413.8" width="42.0" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="649.3" y="425.8" text-anchor="middle" class="edge-label">guest</text></g>
+<g><rect x="857.1" y="458.3" width="47.6" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="880.9" y="470.3" text-anchor="middle" class="edge-label">guards</text></g>
+<g><rect x="792.2" y="427.6" width="47.6" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="816.0" y="439.6" text-anchor="middle" class="edge-label">guards</text></g>
+<g><rect x="1221.0" y="376.0" width="42.0" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="1242.0" y="388.0" text-anchor="middle" class="edge-label">!auth</text></g>
+<g><rect x="783.4" y="673.4" width="36.4" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="801.6" y="685.4" text-anchor="middle" class="edge-label">edit</text></g>
+<g><rect x="448.0" y="614.9" width="47.6" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="471.8" y="626.9" text-anchor="middle" class="edge-label">delete</text></g>
+<g><rect x="1196.4" y="418.8" width="36.0" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="1214.4" y="430.8" text-anchor="middle" class="edge-label">404</text></g>
+<g><rect x="1013.5" y="479.3" width="53.2" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="1040.1" y="491.3" text-anchor="middle" class="edge-label">429/5xx</text></g>
+<path d="M 34.1 866.0 Q 108.6 865.9 183.2 865.8 Q 257.8 866.1 332.4 866.3 Q 407.0 865.9 481.6 865.9 Q 556.2 865.8 630.8 865.9 Q 705.4 866.3 780.0 866.3 Q 854.6 865.7 929.2 865.6 Q 1003.8 866.0 1078.4 866.1 Q 1153.0 866.1 1227.6 865.8 Q 1302.2 865.9 1376.8 866.2 Q 1451.4 866.3 1526.0 866.1" fill="none" stroke="#E0DAE8" stroke-width="1"/>
+<rect x="38" y="877" width="20" height="14" rx="4" fill="#EFE9FA" stroke="#5B3D8C" stroke-width="1.3"/>
+<text x="66" y="888" font-size="10.8" font-weight="600" fill="#463D52">Global Shell</text>
+<rect x="176" y="877" width="20" height="14" rx="4" fill="#E8EFFC" stroke="#36558F" stroke-width="1.3"/>
+<text x="204" y="888" font-size="10.8" font-weight="600" fill="#463D52">Page / Route</text>
+<polygon points="319,877 331,877 336,884 331,891 319,891 314,884" fill="#FFF4DC" stroke="#9A6B16" stroke-width="1.3"/>
+<text x="342" y="888" font-size="10.8" font-weight="600" fill="#463D52">HOC Guard</text>
+<polygon points="443.5,876 453.5,884 443.5,892 433.5,884" fill="#FFF4DC" stroke="#9A6B16" stroke-width="1.3"/>
+<text x="460.5" y="888" font-size="10.8" font-weight="600" fill="#463D52">Inline/Toast Gate</text>
+<rect x="603" y="877" width="20" height="14" rx="4" fill="#E6F4F1" stroke="#246A5E" stroke-width="1.3"/>
+<text x="631" y="888" font-size="10.8" font-weight="600" fill="#463D52">Modal / Drawer</text>
+<rect x="754" y="878" width="22" height="12" rx="6" fill="#F3F1F5" stroke="#6F667A" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="782" y="888" font-size="10.8" font-weight="600" fill="#463D52">Session / Legacy</text>
+<rect x="918" y="877" width="20" height="14" rx="4" fill="#FCE8EC" stroke="#9C2F49" stroke-width="1.3"/>
+<text x="946" y="888" font-size="10.8" font-weight="600" fill="#463D52">Error Surface</text>
+<text x="1524" y="888" text-anchor="end" font-size="10" fill="#827890">Grounded in repo code · docs/diagrams/screen-ui-dialog-map.tldr</text>
+</svg>

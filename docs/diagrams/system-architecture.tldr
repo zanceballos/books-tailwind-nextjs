@@ -1,0 +1,4648 @@
+{
+  "tldrawFileFormatVersion": 1,
+  "schema": {
+    "schemaVersion": 2,
+    "sequences": {
+      "com.tldraw.store": 4,
+      "com.tldraw.asset": 1,
+      "com.tldraw.camera": 1,
+      "com.tldraw.document": 2,
+      "com.tldraw.instance": 25,
+      "com.tldraw.instance_page_state": 5,
+      "com.tldraw.page": 1,
+      "com.tldraw.instance_presence": 6,
+      "com.tldraw.pointer": 1,
+      "com.tldraw.shape": 4,
+      "com.tldraw.shape.arrow": 8,
+      "com.tldraw.shape.geo": 11,
+      "com.tldraw.shape.note": 9,
+      "com.tldraw.shape.text": 3,
+      "com.tldraw.binding.arrow": 1
+    }
+  },
+  "records": [
+    {
+      "id": "document:document",
+      "typeName": "document",
+      "gridSize": 10,
+      "name": "Bookify — System Architecture",
+      "meta": {}
+    },
+    {
+      "id": "page:page",
+      "typeName": "page",
+      "name": "Bookify — System Architecture",
+      "index": "a0",
+      "meta": {}
+    },
+    {
+      "id": "camera:page:page",
+      "typeName": "camera",
+      "x": 0,
+      "y": 0,
+      "z": 0.9,
+      "meta": {}
+    },
+    {
+      "id": "shape:system-architecture_title",
+      "typeName": "shape",
+      "type": "text",
+      "x": 34,
+      "y": 16,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "a0",
+      "props": {
+        "color": "black",
+        "size": "xl",
+        "w": 1480,
+        "font": "draw",
+        "textAlign": "start",
+        "autoSize": true,
+        "scale": 0.85,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Bookify — System Architecture"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:system-architecture_subtitle",
+      "typeName": "shape",
+      "type": "text",
+      "x": 34,
+      "y": 50,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "a1",
+      "props": {
+        "color": "grey",
+        "size": "s",
+        "w": 1480,
+        "font": "sans",
+        "textAlign": "start",
+        "autoSize": false,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Next.js 14 Pages Router · Auth & Rate-Limit Gates · Multi-Provider AI Cascade · Tiered Cache · Firebase / Google Books / Cloudinary"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:zone_client",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 30,
+      "y": 96,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 0.65,
+      "meta": {
+        "role": "zone"
+      },
+      "parentId": "page:page",
+      "index": "a2",
+      "props": {
+        "geo": "rectangle",
+        "w": 280,
+        "h": 525,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "light-blue",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "dashed",
+        "size": "s",
+        "font": "sans",
+        "align": "start",
+        "verticalAlign": "start",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "1 · CLIENT & NEXT.JS 14 PAGES ROUTER"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:zone_gates",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 340,
+      "y": 96,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 0.65,
+      "meta": {
+        "role": "zone"
+      },
+      "parentId": "page:page",
+      "index": "a3",
+      "props": {
+        "geo": "rectangle",
+        "w": 255,
+        "h": 525,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "yellow",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "dashed",
+        "size": "s",
+        "font": "sans",
+        "align": "start",
+        "verticalAlign": "start",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "2 · AUTH, VALIDATION & RATE GATES"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:zone_api",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 625,
+      "y": 96,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 0.65,
+      "meta": {
+        "role": "zone"
+      },
+      "parentId": "page:page",
+      "index": "a4",
+      "props": {
+        "geo": "rectangle",
+        "w": 245,
+        "h": 350,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "light-green",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "dashed",
+        "size": "s",
+        "font": "sans",
+        "align": "start",
+        "verticalAlign": "start",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "3 · NEXT.JS API ROUTES"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:zone_core",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 900,
+      "y": 96,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 0.65,
+      "meta": {
+        "role": "zone"
+      },
+      "parentId": "page:page",
+      "index": "a5",
+      "props": {
+        "geo": "rectangle",
+        "w": 290,
+        "h": 525,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "light-violet",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "dashed",
+        "size": "s",
+        "font": "sans",
+        "align": "start",
+        "verticalAlign": "start",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "4 · DATA, CACHE & AI CASCADE"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:zone_ext",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 1220,
+      "y": 96,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 0.65,
+      "meta": {
+        "role": "zone"
+      },
+      "parentId": "page:page",
+      "index": "a6",
+      "props": {
+        "geo": "rectangle",
+        "w": 310,
+        "h": 525,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "orange",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "dashed",
+        "size": "s",
+        "font": "sans",
+        "align": "start",
+        "verticalAlign": "start",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "5 · EXTERNAL SERVICES & DB"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:zone_obs",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 625,
+      "y": 472,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 0.65,
+      "meta": {
+        "role": "zone"
+      },
+      "parentId": "page:page",
+      "index": "a7",
+      "props": {
+        "geo": "rectangle",
+        "w": 245,
+        "h": 149,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "light-red",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "dashed",
+        "size": "s",
+        "font": "sans",
+        "align": "start",
+        "verticalAlign": "start",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "6 · ERROR SURFACES & LOGGING (NO SENTRY)"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_ssg",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 50,
+      "y": 132,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "view",
+        "mermaidId": "ssg"
+      },
+      "parentId": "page:page",
+      "index": "a8",
+      "props": {
+        "geo": "rectangle",
+        "w": 240,
+        "h": 54,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "blue",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "SSG Pages"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/ , /trending (getStaticProps)"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_ssr",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 50,
+      "y": 198,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "view",
+        "mermaidId": "ssr"
+      },
+      "parentId": "page:page",
+      "index": "a9",
+      "props": {
+        "geo": "rectangle",
+        "w": 240,
+        "h": 66,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "blue",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "SSR Pages"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/books/details/[id] · /book/[id]"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/search/books · /jawa-search · sitemap"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_csr",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 50,
+      "y": 276,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "view",
+        "mermaidId": "csr"
+      },
+      "parentId": "page:page",
+      "index": "aA",
+      "props": {
+        "geo": "rectangle",
+        "w": 240,
+        "h": 66,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "blue",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "CSR Pages"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/explore · /bookshelves/** · /favourites"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/schedule · /account/** · /About"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_aiclient",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 50,
+      "y": 358,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "service",
+        "mermaidId": "aiclient"
+      },
+      "parentId": "page:page",
+      "index": "aB",
+      "props": {
+        "geo": "rectangle",
+        "w": 240,
+        "h": 58,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "violet",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "lib/aiClient.ts"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Mem Map (24h/6h) · Bearer token"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_store",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 50,
+      "y": 428,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "service",
+        "mermaidId": "store"
+      },
+      "parentId": "page:page",
+      "index": "aC",
+      "props": {
+        "geo": "rectangle",
+        "w": 240,
+        "h": 58,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "violet",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "hooks/useReaderStore.ts"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Live Firestore onSnapshot store"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_hdr",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 50,
+      "y": 508,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "pill",
+        "mermaidId": "hdr"
+      },
+      "parentId": "page:page",
+      "index": "aD",
+      "props": {
+        "geo": "oval",
+        "w": 240,
+        "h": 52,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "grey",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "dashed",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "next.config.js Headers"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "nosniff · DENY · /about → /About"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_hoc",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 358,
+      "y": 145,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "gate",
+        "mermaidId": "hoc"
+      },
+      "parentId": "page:page",
+      "index": "aE",
+      "props": {
+        "geo": "hexagon",
+        "w": 220,
+        "h": 64,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "yellow",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "hook/route.js"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "withPublic / withProtected"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_appchk",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 358,
+      "y": 240,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "gate",
+        "mermaidId": "appchk"
+      },
+      "parentId": "page:page",
+      "index": "aF",
+      "props": {
+        "geo": "hexagon",
+        "w": 220,
+        "h": 64,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "yellow",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Firebase App Check"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ReCaptchaV3Provider (client)"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_val",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 358,
+      "y": 336,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "gate",
+        "mermaidId": "val"
+      },
+      "parentId": "page:page",
+      "index": "aG",
+      "props": {
+        "geo": "hexagon",
+        "w": 220,
+        "h": 64,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "yellow",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "lib/rateLimit.ts Guards"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "JSON · 240ch · bookId regex"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_rl",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 358,
+      "y": 426,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "gate",
+        "mermaidId": "rl"
+      },
+      "parentId": "page:page",
+      "index": "aH",
+      "props": {
+        "geo": "hexagon",
+        "w": 220,
+        "h": 68,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "yellow",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Sliding-Window Limiter"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Vibe 3/m · Insights 5/m (24h cap)"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_idtok",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 358,
+      "y": 518,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "gate",
+        "mermaidId": "idtok"
+      },
+      "parentId": "page:page",
+      "index": "aI",
+      "props": {
+        "geo": "diamond",
+        "w": 220,
+        "h": 64,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "yellow",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ID Token Verify"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Identity Toolkit · 10m cache"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_catapi",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 645,
+      "y": 136,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "api",
+        "mermaidId": "catapi"
+      },
+      "parentId": "page:page",
+      "index": "aJ",
+      "props": {
+        "geo": "rectangle",
+        "w": 205,
+        "h": 74,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "light-green",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Catalog APIs"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/api/books/discover · details"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "search/[q] · volumes/**"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_aiv2",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 645,
+      "y": 230,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "api",
+        "mermaidId": "aiv2"
+      },
+      "parentId": "page:page",
+      "index": "aK",
+      "props": {
+        "geo": "rectangle",
+        "w": 205,
+        "h": 72,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "light-green",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Jawa AI APIs (v2)"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/api/ai/book-insights (G/P)"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/api/ai/vibe-search (POST)"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_aiv1",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 645,
+      "y": 322,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "api",
+        "mermaidId": "aiv1"
+      },
+      "parentId": "page:page",
+      "index": "aL",
+      "props": {
+        "geo": "rectangle",
+        "w": 205,
+        "h": 74,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "light-green",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Legacy AI APIs (v1)"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "GroqBookAnalyze · PreciseSearch"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "SearchResults · Recommendation"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_gbsvc",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 920,
+      "y": 132,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "service",
+        "mermaidId": "gbsvc"
+      },
+      "parentId": "page:page",
+      "index": "aM",
+      "props": {
+        "geo": "rectangle",
+        "w": 250,
+        "h": 66,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "violet",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "lib/googleBooks.ts"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Normalizer · HTML sanitize"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Cover upgrade · 8s timeout"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_gbcache",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 920,
+      "y": 210,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "store",
+        "mermaidId": "gbcache"
+      },
+      "parentId": "page:page",
+      "index": "aN",
+      "props": {
+        "geo": "rectangle",
+        "w": 250,
+        "h": 64,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "green",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[DB] Catalog LRU + In-Flight"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "300 max · 15m search · 1h detail"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_reco",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 920,
+      "y": 288,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "service",
+        "mermaidId": "reco"
+      },
+      "parentId": "page:page",
+      "index": "aO",
+      "props": {
+        "geo": "rectangle",
+        "w": 250,
+        "h": 52,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "violet",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "lib/recommendations.ts"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "0-quota deterministic ranker"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_aisvc",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 920,
+      "y": 356,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "service",
+        "mermaidId": "aisvc"
+      },
+      "parentId": "page:page",
+      "index": "aP",
+      "props": {
+        "geo": "rectangle",
+        "w": 250,
+        "h": 66,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "violet",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "lib/ai.ts Cascade"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "1. Groq → 2. OpenRouter"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "→ 3. Cloudflare Workers AI"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_aicache",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 920,
+      "y": 436,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "store",
+        "mermaidId": "aicache"
+      },
+      "parentId": "page:page",
+      "index": "aQ",
+      "props": {
+        "geo": "rectangle",
+        "w": 250,
+        "h": 64,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "green",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[DB] AI Server Map LRU"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "300 max · 24h ins · 6h vibe"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_cb",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 920,
+      "y": 516,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "pill",
+        "mermaidId": "cb"
+      },
+      "parentId": "page:page",
+      "index": "aR",
+      "props": {
+        "geo": "oval",
+        "w": 250,
+        "h": 50,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "grey",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "dashed",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Circuit Breaker"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "429→60s · 401/3→5m · 12s TO"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_fs",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 1242,
+      "y": 132,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "store",
+        "mermaidId": "fs"
+      },
+      "parentId": "page:page",
+      "index": "aS",
+      "props": {
+        "geo": "rectangle",
+        "w": 266,
+        "h": 68,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "green",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[DB] Cloud Firestore"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "users/{uid}/** + bookInsights/{id}"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_fauth",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 1242,
+      "y": 216,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "external",
+        "mermaidId": "fauth"
+      },
+      "parentId": "page:page",
+      "index": "aT",
+      "props": {
+        "geo": "rectangle",
+        "w": 266,
+        "h": 56,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "orange",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Firebase Auth"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Email/Password + Google OAuth"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_gbapi",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 1242,
+      "y": 288,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "external",
+        "mermaidId": "gbapi"
+      },
+      "parentId": "page:page",
+      "index": "aU",
+      "props": {
+        "geo": "rectangle",
+        "w": 266,
+        "h": 58,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "orange",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Google Books API v1"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "key redacted in structured logs"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_ol",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 1242,
+      "y": 362,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "external",
+        "mermaidId": "ol"
+      },
+      "parentId": "page:page",
+      "index": "aV",
+      "props": {
+        "geo": "rectangle",
+        "w": 266,
+        "h": 54,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "orange",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Open Library Covers"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "covers.openlibrary.org ISBN fallback"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_cloud",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 1242,
+      "y": 432,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "external",
+        "mermaidId": "cloud"
+      },
+      "parentId": "page:page",
+      "index": "aW",
+      "props": {
+        "geo": "rectangle",
+        "w": 266,
+        "h": 58,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "orange",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Cloudinary Upload"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Unsigned · JPG/PNG/WebP ≤5 MB"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_llms",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 1242,
+      "y": 506,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "external",
+        "mermaidId": "llms"
+      },
+      "parentId": "page:page",
+      "index": "aX",
+      "props": {
+        "geo": "rectangle",
+        "w": 266,
+        "h": 58,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "orange",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "LLM Providers"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Groq · OpenRouter · CF Workers AI"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_errui",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 642,
+      "y": 500,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "err",
+        "mermaidId": "errui"
+      },
+      "parentId": "page:page",
+      "index": "aY",
+      "props": {
+        "geo": "rectangle",
+        "w": 210,
+        "h": 50,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "red",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ErrorBoundary / JawaError"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "500.js · _error.js · 404.js"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:node_logs",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 642,
+      "y": 558,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "err",
+        "mermaidId": "logs"
+      },
+      "parentId": "page:page",
+      "index": "aZ",
+      "props": {
+        "geo": "rectangle",
+        "w": 210,
+        "h": 50,
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "color": "red",
+        "labelColor": "black",
+        "fill": "semi",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "align": "middle",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "JSON console.error Logs"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "requestId + redactSecrets()"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:callout_c1",
+      "typeName": "shape",
+      "type": "note",
+      "x": 34,
+      "y": 650,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "callout"
+      },
+      "parentId": "page:page",
+      "index": "aa",
+      "props": {
+        "color": "yellow",
+        "labelColor": "black",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "growY": 0,
+        "fontSizeAdjustment": 0,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Margin Note · Observed Repo Gaps"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• No Sentry SDK / APM integration found."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• No Next.js middleware.ts; guards are client HOCs."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• Security headers live in next.config.js only."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• Rate limiter is in-memory per server instance."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:callout_c2",
+      "typeName": "shape",
+      "type": "note",
+      "x": 400,
+      "y": 650,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "callout"
+      },
+      "parentId": "page:page",
+      "index": "ab",
+      "props": {
+        "color": "yellow",
+        "labelColor": "black",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "growY": 0,
+        "fontSizeAdjustment": 0,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Margin Note · Secret Redaction & Quotas"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• GOOGLE_BOOKS_API_KEY stripped via redactSecrets()."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• AI keys live strictly server-side (lib/ai.ts)."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• Vibe quotas: 3/min · 15 guest / 25 auth per 24h."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• Insights quotas: 5/min · 30 guest / 50 auth per 24h."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:callout_c3",
+      "typeName": "shape",
+      "type": "note",
+      "x": 796,
+      "y": 650,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "callout"
+      },
+      "parentId": "page:page",
+      "index": "ac",
+      "props": {
+        "color": "yellow",
+        "labelColor": "black",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "growY": 0,
+        "fontSizeAdjustment": 0,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Margin Note · Legacy vs v2 API Paths"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• v2 (/api/ai/*) uses shared Firestore bookInsights."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• v1 (/api/GroqSearch/*, /api/BookSummary/*) kept"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "  for legacy components; both share lib/ai.ts."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• /api/books/details returns raw + normalized book."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:callout_c4",
+      "typeName": "shape",
+      "type": "note",
+      "x": 1192,
+      "y": 650,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {
+        "role": "callout"
+      },
+      "parentId": "page:page",
+      "index": "ad",
+      "props": {
+        "color": "yellow",
+        "labelColor": "black",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "growY": 0,
+        "fontSizeAdjustment": 0,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Margin Note · Firebase Dual SDK"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• config/firebase.js initializes compat (auth, db)"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "  AND modular (firestore, appCheck) instances."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• App Check only activates if reCAPTCHA v3 key"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "  is set (debug token allowed in dev)."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:arrow_0",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 170,
+      "y": 132,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "ae",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "black",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 875,
+          "y": 0
+        },
+        "bend": -55,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "build-time"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_0_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_0",
+      "toId": "shape:node_ssg",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_0_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_0",
+      "toId": "shape:node_gbsvc",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_1",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 170,
+      "y": 198,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "af",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "black",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 825,
+          "y": -66
+        },
+        "bend": -35,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "SSR fetch"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_1_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_1",
+      "toId": "shape:node_ssr",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_1_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_1",
+      "toId": "shape:node_gbsvc",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0.3,
+          "y": 0
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_2",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 290,
+      "y": 309,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "ag",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "black",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 68,
+          "y": -132
+        },
+        "bend": 0,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "guard"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_2_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_2",
+      "toId": "shape:node_csr",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_2_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_2",
+      "toId": "shape:node_hoc",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_3",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 218,
+      "y": 276,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "ah",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "black",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 427,
+          "y": -103
+        },
+        "bend": -18,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "GET"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_3_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_3",
+      "toId": "shape:node_csr",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0.7,
+          "y": 0
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_3_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_3",
+      "toId": "shape:node_catapi",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_4",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 170,
+      "y": 342,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "ai",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "grey",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "dashed",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 1072,
+          "y": 119
+        },
+        "bend": 85,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "cover upload"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_4_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_4",
+      "toId": "shape:node_csr",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_4_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_4",
+      "toId": "shape:node_cloud",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_5",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 290,
+      "y": 387,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "aj",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "black",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 355,
+          "y": -121
+        },
+        "bend": -30,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "GET/POST"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_5_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_5",
+      "toId": "shape:node_aiclient",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_5_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_5",
+      "toId": "shape:node_aiv2",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_6",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 170,
+      "y": 416,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "ak",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "grey",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "dashed",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 1151.8,
+          "y": -216
+        },
+        "bend": 120,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "FS cache read"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_6_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_6",
+      "toId": "shape:node_aiclient",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_6_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_6",
+      "toId": "shape:node_fs",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0.3,
+          "y": 1
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_7",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 290,
+      "y": 457,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "al",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "black",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 68,
+          "y": -185
+        },
+        "bend": -20,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "token"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_7_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_7",
+      "toId": "shape:node_store",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_7_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_7",
+      "toId": "shape:node_appchk",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_8",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 578,
+      "y": 272,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "am",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "grey",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "dashed",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 664,
+          "y": -106
+        },
+        "bend": -55,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "onSnapshot"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_8_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_8",
+      "toId": "shape:node_appchk",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_8_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_8",
+      "toId": "shape:node_fs",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_9",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 578,
+      "y": 177,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "an",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "black",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 664,
+          "y": 67
+        },
+        "bend": -42,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "session"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_9_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_9",
+      "toId": "shape:node_hoc",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_9_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_9",
+      "toId": "shape:node_fauth",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_10",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 850,
+      "y": 173,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "ao",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "black",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 70,
+          "y": -8
+        },
+        "bend": 0,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "search/detail"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_10_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_10",
+      "toId": "shape:node_catapi",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_10_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_10",
+      "toId": "shape:node_gbsvc",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_11",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 645,
+      "y": 266,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "ap",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "black",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": -67,
+          "y": 102
+        },
+        "bend": 0,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "validate"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_11_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_11",
+      "toId": "shape:node_aiv2",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_11_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_11",
+      "toId": "shape:node_val",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_12",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 645,
+      "y": 359,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "aq",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "black",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": -67,
+          "y": 9
+        },
+        "bend": 10,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": []
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_12_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_12",
+      "toId": "shape:node_aiv1",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_12_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_12",
+      "toId": "shape:node_val",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_13",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 468,
+      "y": 400,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "ar",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "black",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 0,
+          "y": 26
+        },
+        "bend": 0,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "clean"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_13_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_13",
+      "toId": "shape:node_val",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_13_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_13",
+      "toId": "shape:node_rl",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_14",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 468,
+      "y": 494,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "as",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "grey",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "dashed",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 0,
+          "y": 24
+        },
+        "bend": 0,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Bearer?"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_14_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_14",
+      "toId": "shape:node_rl",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_14_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_14",
+      "toId": "shape:node_idtok",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_15",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 578,
+      "y": 550,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "at",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "grey",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "dashed",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 743.8,
+          "y": -278
+        },
+        "bend": 45,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "verify"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_15_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_15",
+      "toId": "shape:node_idtok",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_15_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_15",
+      "toId": "shape:node_fauth",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0.3,
+          "y": 1
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_16",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 578,
+      "y": 460,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "au",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "black",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 342,
+          "y": -71
+        },
+        "bend": 20,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "pass"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_16_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_16",
+      "toId": "shape:node_rl",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_16_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_16",
+      "toId": "shape:node_aisvc",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_17",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 850,
+      "y": 266,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "av",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "grey",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "dashed",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 70,
+          "y": 202
+        },
+        "bend": 22,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "0-tok hit"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_17_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_17",
+      "toId": "shape:node_aiv2",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_17_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_17",
+      "toId": "shape:node_aicache",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_18",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 1045,
+      "y": 198,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "aw",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "black",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 0,
+          "y": 12
+        },
+        "bend": 0,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": []
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_18_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_18",
+      "toId": "shape:node_gbsvc",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_18_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_18",
+      "toId": "shape:node_gbcache",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_19",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 1170,
+      "y": 165,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "ax",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "black",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 72,
+          "y": 152
+        },
+        "bend": -10,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "deduped"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_19_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_19",
+      "toId": "shape:node_gbsvc",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_19_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_19",
+      "toId": "shape:node_gbapi",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_20",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 1045,
+      "y": 198,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "ay",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "grey",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "dashed",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 0,
+          "y": 90
+        },
+        "bend": 0,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": []
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_20_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_20",
+      "toId": "shape:node_gbsvc",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_20_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_20",
+      "toId": "shape:node_reco",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_21",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 1045,
+      "y": 422,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "az",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "black",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 0,
+          "y": 14
+        },
+        "bend": 0,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": []
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_21_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_21",
+      "toId": "shape:node_aisvc",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_21_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_21",
+      "toId": "shape:node_aicache",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_22",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 1170,
+      "y": 389,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "b00",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "black",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 72,
+          "y": 146
+        },
+        "bend": 22,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "cascade"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_22_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_22",
+      "toId": "shape:node_aisvc",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_22_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_22",
+      "toId": "shape:node_llms",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_23",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 1045,
+      "y": 422,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "b01",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "grey",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "dashed",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 0,
+          "y": 94
+        },
+        "bend": 0,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": []
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_23_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_23",
+      "toId": "shape:node_aisvc",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_23_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_23",
+      "toId": "shape:node_cb",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_24",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 920,
+      "y": 389,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "b02",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "grey",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "dashed",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 0,
+          "y": -224
+        },
+        "bend": -26,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "verify books"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_24_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_24",
+      "toId": "shape:node_aisvc",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_24_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_24",
+      "toId": "shape:node_gbsvc",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_25",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 170,
+      "y": 342,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "b03",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "grey",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "dashed",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 1072,
+          "y": 47
+        },
+        "bend": 100,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ISBN fallback"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_25_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_25",
+      "toId": "shape:node_csr",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_25_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_25",
+      "toId": "shape:node_ol",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_26",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 747.5,
+      "y": 210,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "b04",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "grey",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "dashed",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": -0.5,
+          "y": 348
+        },
+        "bend": 0,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": []
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_26_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_26",
+      "toId": "shape:node_catapi",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_26_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_26",
+      "toId": "shape:node_logs",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "shape:arrow_27",
+      "typeName": "shape",
+      "type": "arrow",
+      "x": 170,
+      "y": 264,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "parentId": "page:page",
+      "index": "b05",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "grey",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "dashed",
+        "size": "s",
+        "font": "draw",
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 472,
+          "y": 261
+        },
+        "bend": 60,
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "SSR fail"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binding:arrow_27_s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_27",
+      "toId": "shape:node_ssr",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    {
+      "id": "binding:arrow_27_e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow_27",
+      "toId": "shape:node_errui",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "isPrecise": true,
+        "isExact": false,
+        "snap": "none"
+      },
+      "meta": {}
+    }
+  ]
+}

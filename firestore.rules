@@ -120,6 +120,18 @@ service cloud.firestore {
         && isOptionalTimestamp(data, 'createdAt');
     }
 
+    function isValidAiCacheDoc(data) {
+      return data.keys().hasOnly(['mode', 'text', 'tags', 'badge', 'suggestedShelves', 'shelfHash', 'progressBucket', 'updatedAt'])
+        && data.mode in ['recap', 'match', 'vibe']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 600
+        && (!('tags' in data) || (data.tags is list && data.tags.size() <= 6))
+        && (!('badge' in data) || (data.badge is string && data.badge.size() <= 32))
+        && (!('shelfHash' in data) || (data.shelfHash is string && data.shelfHash.size() <= 32))
+        && (!('suggestedShelves' in data) || (data.suggestedShelves is list && data.suggestedShelves.size() <= 2))
+        && (!('progressBucket' in data) || (data.progressBucket is int && data.progressBucket >= 0 && data.progressBucket <= 100))
+        && isOptionalTimestamp(data, 'updatedAt');
+    }
+
     // Shared global Jawa AI insights cache: public read-only for 0-token reuse;
     // write-once creation for signed-in users with strict schema & size bounds.
     match /bookInsights/{bookId} {
@@ -127,6 +139,15 @@ service cloud.firestore {
       allow create: if request.auth != null
         && bookId.matches('^[A-Za-z0-9_-]{1,64}$')
         && isValidBookInsight(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // Shared AI companion cache: recap_${volumeId}_${progressBucket} & match_${volumeId}_${userTasteHash}
+    match /aiCache/{cacheId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && cacheId.matches('^(recap|match)_[A-Za-z0-9_-]{1,100}$')
+        && isValidAiCacheDoc(request.resource.data);
       allow update, delete: if false;
     }
 
@@ -160,6 +181,15 @@ service cloud.firestore {
           allow read, delete: if isOwner(userId);
           allow create, update: if isOwner(userId) && request.resource.data.keys().size() <= 25;
         }
+      }
+
+      // Per-user AI companion insights (e.g. users/{uid}/insights/shelfVibe)
+      match /insights/{insightId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && insightId == 'shelfVibe'
+          && isValidAiCacheDoc(request.resource.data);
+        allow delete: if isOwner(userId);
       }
 
       // Legacy favourites collection (owner read/delete for compatibility cleanup)

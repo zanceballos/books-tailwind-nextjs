@@ -1,0 +1,134 @@
+%% Bookify — System Architecture (Grounded in repository code)
+%% Caption: Next.js 14 Pages Router, client auth/validation gates, multi-provider AI cascade,
+%% tiered caching, and Firebase/Google Books/Cloudinary integrations.
+%% Gaps: No Sentry SDK and no Next.js middleware.ts found in repo.
+
+flowchart LR
+    %% ===== LEGEND =====
+    subgraph Legend["Legend"]
+        direction LR
+        L1["Service / View / API"]:::view
+        L2{{"Gate / Check / Limit"}}:::gate
+        L3[("Database / Cache")]:::store
+        L4(["Tag / Policy / Meta"]):::pill
+        L5["External Provider"]:::external
+    end
+
+    %% ===== CLIENT & RENDERING TIER =====
+    subgraph Client["1 · Client & Next.js 14 Pages Router"]
+        direction TB
+        SSG["SSG Pages<br/>/, /trending"]:::view
+        SSR["SSR Pages<br/>/books/details/[bookid], /book/[id]<br/>/search/books/[query], /jawa-search/[query], /sitemap.xml"]:::view
+        CSR["CSR Pages<br/>/explore, /search, /bookshelves/**<br/>/favourites, /schedule, /account/**, /About"]:::view
+        AI_CLIENT["lib/aiClient.ts<br/>In-memory Map + Auth header attach"]:::service
+        STORE["hooks/useReaderStore.ts<br/>Real-time onSnapshot store"]:::service
+        HDR(["next.config.js Headers<br/>nosniff · DENY · strict-origin · /about→/About"]):::pill
+    end
+
+    %% ===== GATES & GUARDRAILS =====
+    subgraph Gates["2 · Auth, Validation & Rate-Limit Gates"]
+        direction TB
+        HOC{{"hook/route.js<br/>withPublic / withProtected"}}:::gate
+        APPCHECK{{"Firebase App Check<br/>ReCaptchaV3Provider (client)"}}:::gate
+        VAL{{"lib/rateLimit.ts Guards<br/>JSON body · 240ch prompt · bookId regex"}}:::gate
+        RL{{"Sliding-Window Limiter<br/>Vibe 3/m · Insights 5/m · Companion 5/m"}}:::gate
+        IDTOKEN{{"Identity Toolkit Verify<br/>Bearer ID token (10m cache)"}}:::gate
+    end
+
+    %% ===== API ROUTES =====
+    subgraph Api["3 · Next.js API Routes (pages/api/**)"]
+        direction TB
+        CAT_API["Catalog APIs<br/>/api/books/discover · details/[bookid]<br/>search/[query] · volumes/**"]:::api
+        AI_V2["Jawa AI APIs (v2)<br/>/api/ai/companion (recap/match/vibe)<br/>/api/ai/book-insights · /api/ai/vibe-search"]:::api
+        AI_V1["Legacy AI APIs (v1)<br/>GroqBookAnalyze · PreciseSearch<br/>SearchResults · SearchRecommendation"]:::api
+    end
+
+    %% ===== DATA, CACHE & RESILIENCE =====
+    subgraph Core["4 · Server Data, Cache & AI Cascade"]
+        direction TB
+        GB_SVC["lib/googleBooks.ts<br/>Normalizer · HTML sanitize · Cover upgrade"]:::service
+        GB_CACHE[("Server Map LRU + In-Flight<br/>300 max · 15m search · 1h detail")]:::store
+        RECO["lib/recommendations.ts<br/>0-quota ranker & match fallback"]:::service
+        AI_SVC["lib/ai.ts Cascade<br/>1. Groq → 2. OpenRouter → 3. Cloudflare"]:::service
+        AI_CACHE[("lib/aiCache.ts + Server LRU<br/>300 max · recap/match/shelfVibe")]:::store
+        CB(["Circuit Breaker<br/>429→60s · 401/403→5m · 12s timeout"]):::pill
+    end
+
+    %% ===== EXTERNAL SERVICES & STORAGE =====
+    subgraph External["5 · External Services & Persistence"]
+        direction TB
+        FS[("Cloud Firestore<br/>users/{uid}/** · insights/shelfVibe<br/>bookInsights · aiCache")]:::store
+        FAUTH["Firebase Auth<br/>Email/Password + Google OAuth"]:::external
+        GBAPI["Google Books API v1<br/>8s timeout · API key redacted in logs"]:::external
+        OL["Open Library Covers<br/>covers.openlibrary.org ISBN fallback"]:::external
+        CLOUD["Cloudinary Upload<br/>JPG/PNG/WebP ≤5 MB unsigned"]:::external
+        LLMS["LLM APIs<br/>Groq · OpenRouter · CF Workers AI"]:::external
+    end
+
+    %% ===== ERROR & OBSERVABILITY =====
+    subgraph Obs["6 · Error Surfaces & Logging (No Sentry)"]
+        direction TB
+        ERR_UI["ErrorBoundary + JawaErrorView<br/>pages/500.js · _error.js · 404.js"]:::err
+        LOGS["Structured JSON console.error<br/>requestId + redactSecrets()"]:::err
+        NOTE(["Gap: No Sentry SDK<br/>No Next.js middleware.ts"]):::pill
+    end
+
+    %% ===== FLOWS =====
+    SSG --> GB_SVC
+    SSR --> GB_SVC
+    CSR --> HOC
+    CSR --> CAT_API
+    CSR --> AI_CLIENT
+    CSR --> STORE
+    CSR --> CLOUD
+    HDR -.applies.-> Client
+
+    AI_CLIENT -- "1. mem → 2. FS read" --> FS
+    AI_CLIENT -- "3. GET/POST + Bearer" --> AI_V2
+    STORE --> APPCHECK
+    APPCHECK --> FS
+    HOC --> FAUTH
+    STORE --> FAUTH
+
+    CAT_API --> GB_SVC
+    AI_V2 --> VAL
+    AI_V1 --> VAL
+    VAL --> RL
+    RL -.optional auth.-> IDTOKEN
+    IDTOKEN --> FAUTH
+    RL -- "pass" --> AI_SVC
+    AI_V2 -- "0-tok cache hit" --> AI_CACHE
+    AI_V2 -- "REST FS read" --> FS
+
+    GB_SVC <--> GB_CACHE
+    GB_SVC -- "deduped fetch" --> GBAPI
+    GB_SVC --> RECO
+    CSR -.ISBN fallback.-> OL
+    AI_SVC <--> AI_CACHE
+    AI_SVC -- "cascade" --> LLMS
+    AI_SVC -.tracks cooldown.-> CB
+    AI_SVC -- "verify books" --> GB_SVC
+
+    GB_SVC -.errors.-> LOGS
+    CAT_API -.errors.-> LOGS
+    AI_SVC -.warns/errors.-> LOGS
+    SSR -.SSR error.-> ERR_UI
+    CSR -.render crash.-> ERR_UI
+
+    %% ===== STYLES =====
+    classDef view fill:#E8EFFC,stroke:#36558F,stroke-width:1.6px,color:#182642
+    classDef service fill:#EFE9FA,stroke:#5B3D8C,stroke-width:1.6px,color:#231638
+    classDef api fill:#E6F4F1,stroke:#246A5E,stroke-width:1.6px,color:#10322C
+    classDef gate fill:#FFF4DC,stroke:#9A6B16,stroke-width:1.8px,color:#3B2704
+    classDef store fill:#E8F5E9,stroke:#2E6F40,stroke-width:1.8px,color:#112F19
+    classDef external fill:#FBEAE5,stroke:#9E4530,stroke-width:1.6px,color:#3D180F
+    classDef pill fill:#F3F1F5,stroke:#6F667A,stroke-width:1.2px,color:#2E2836,stroke-dasharray:3 2
+    classDef err fill:#FCE8EC,stroke:#9C2F49,stroke-width:1.6px,color:#3B0F1A
+
+    style Legend fill:#FAF9FC,stroke:#CFCAD6,stroke-width:1px,color:#4E4658
+    style Client fill:#F4F7FE,stroke:#9BB1DB,stroke-width:1.4px,color:#1E355E
+    style Gates fill:#FFFBF0,stroke:#D9B86C,stroke-width:1.4px,color:#5C3E08
+    style Api fill:#F2FAF8,stroke:#8AC4B8,stroke-width:1.4px,color:#184A41
+    style Core fill:#F6F2FC,stroke:#B9A4DB,stroke-width:1.4px,color:#3B2660
+    style External fill:#FDF4F1,stroke:#D9A091,stroke-width:1.4px,color:#5C2719
+    style Obs fill:#FDF2F5,stroke:#D99AA9,stroke-width:1.4px,color:#5C1A29

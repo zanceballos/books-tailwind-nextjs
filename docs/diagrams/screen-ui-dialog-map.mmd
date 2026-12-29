@@ -1,0 +1,151 @@
+%% Bookify — Screen, UI & Dialog Map Flow (Grounded in repository code)
+%% Caption: Global providers & AppShell navigation across public discovery routes,
+%% protected library screens, auth gates, modals, drawers, and error fallbacks.
+
+flowchart TB
+    %% ===== LEGEND =====
+    subgraph Legend["Legend"]
+        direction LR
+        LS["Page / Route"]:::screen
+        LG{{"Route / Auth Gate"}}:::gate
+        LD["Modal / Drawer / UI"]:::dialog
+        LP(["Session / Guard Tag"]):::pill
+        LE["Error Surface"]:::err
+    end
+
+    %% ===== GLOBAL SHELL =====
+    subgraph Shell["Global App Shell (pages/_app.js + components/Navigation/AppShell.tsx)"]
+        direction LR
+        PROV["Providers<br/>Theme · Chakra · Toast · Confirm<br/>Auth · ReaderStore · QuickPreview"]:::shell
+        TOP["Sticky Top Bar<br/>⌘K Search + Jawa Toggle<br/>Streak Pill · Theme · Account Menu"]:::shell
+        RAIL["Sidebar Rail / Mobile Drawer<br/>Discover · My Library · General<br/>Coming Soon (WIP)"]:::shell
+        OVERLAY(["Overlay Loader<br/>routeChangeStart (280ms)"]):::pill
+        WELCOME["SiteWelcomeNotice<br/>UnderDevelopmentModal (1x/session)"]:::dialog
+    end
+
+    %% ===== PUBLIC DISCOVERY SCREENS =====
+    subgraph Discovery["Discovery & Search Screens (Public)"]
+        direction LR
+        HOME["/ Home (SSG)<br/>EditorialHero · Carousels · CurrentlyReading"]:::screen
+        EXPLORE["/explore (CSR)<br/>+ ?mode=vibe · /search alias"]:::screen
+        TREND["/trending (SSG)<br/>Curated Trending Shelves"]:::screen
+        SEARCH_Q["/search/books/[query] (SSR)<br/>Catalog Search Results"]:::screen
+        JAWA_Q["/jawa-search/[query] (SSR)<br/>AI Mood Search Results"]:::screen
+        ABOUT["/About (CSR)<br/>rewrite: /about → /About"]:::screen
+    end
+
+    %% ===== BOOK DETAIL =====
+    subgraph Detail["Book Detail Surface"]
+        direction LR
+        DETAIL_P["/books/details/[bookid] (SSR)<br/>Canonical · JSON-LD Book"]:::screen
+        DETAIL_A["/book/[id] (SSR)<br/>Alias (canonicalizes to details)"]:::screen
+        JAWA_CARD["JawaInsightsCard<br/>0-tok cache check · manual Generate"]:::dialog
+        NOTES_UI["ReadingTrackerNotes<br/>Slider · Finish Date · Quotes/Notes"]:::dialog
+    end
+
+    %% ===== AUTH & GUARD GATES =====
+    subgraph Guards["Client Auth Gates (No Next.js middleware.ts)"]
+        direction LR
+        WPUBLIC{{"withPublic HOC<br/>signed in → ?next or /"}}:::gate
+        WPROT{{"withProtected HOC<br/>!user → /account/login"}}:::gate
+        GUEST_GATE{{"GuestSignInState<br/>Inline Sign-In Prompt"}}:::gate
+        TOAST_GATE{{"ensureSignedIn()<br/>Toast CTA → /account/login?next=..."}}:::gate
+    end
+
+    %% ===== LIBRARY & ACCOUNT SCREENS =====
+    subgraph Library["Personal Library & Account Screens"]
+        direction LR
+        SHELVES_ALL["/bookshelves · /bookshelves/all<br/>MyLibraryView (Reading/Want/Finished)"]:::screen
+        FAVS["/favourites<br/>MyLibraryView (initialTab=favourites)"]:::screen
+        SCHED["/schedule · /reading-schedule<br/>Sun–Sat Tracker & Streaks"]:::screen
+        SHELVE_ID["/bookshelves/shelve/[shelveid]<br/>Custom Cloud Shelf Detail"]:::screen
+        LOGIN["/account/login<br/>Email + Google OAuth"]:::screen
+        REG["/account/register<br/>Create Account"]:::screen
+        CHG["/account/changepassword<br/>Reset Password Email"]:::screen
+    end
+
+    %% ===== DIALOGS, DRAWERS & ERRORS =====
+    subgraph Dialogs["Dialogs, Drawers & Error Surfaces"]
+        direction TB
+        QP["QuickPreviewDrawer<br/>Desktop right · Mobile bottom sheet"]:::dialog
+        ADD_TO["AddToShelveModal<br/>Assign book → custom cloud shelf"]:::dialog
+        ADD_SH["AddBookshelfModal<br/>Create custom shelf"]:::dialog
+        EDIT_SH["EditBookshelfModal<br/>Rename · Cloudinary cover upload"]:::dialog
+        CONFIRM["ConfirmModal (useConfirm)<br/>Destructive delete confirm"]:::dialog
+        WIP["UnderDevelopmentModal<br/>Reading Friends · Audio Previews"]:::dialog
+        LEGACY_ACC(["AccountModal (Legacy)<br/>Only in unused MobileNav.js"]):::pill
+        ERR404["pages/404.js<br/>Confused Jawa + Empty Pedestal"]:::err
+        ERR500["ErrorBoundary / 500.js / _error.js<br/>JawaErrorView (error or 429)"]:::err
+    end
+
+    %% ===== NAVIGATION & TRIGGER EDGES =====
+    PROV --> TOP
+    PROV --> RAIL
+    PROV --> WELCOME
+    PROV -.route change.-> OVERLAY
+
+    TOP -- "Enter" --> SEARCH_Q
+    TOP -- "Jawa ON" --> JAWA_Q
+    TOP -- "Streak pill" --> SCHED
+    RAIL --> HOME
+    RAIL --> EXPLORE
+    RAIL --> TREND
+    RAIL --> SHELVES_ALL
+    RAIL --> FAVS
+    RAIL --> SCHED
+    RAIL --> ABOUT
+    RAIL -- "WIP trigger" --> WIP
+    ABOUT -- "WIP trigger" --> WIP
+
+    HOME --> QP
+    EXPLORE --> QP
+    TREND --> QP
+    SEARCH_Q --> QP
+    JAWA_Q --> QP
+    SHELVES_ALL --> QP
+
+    QP -- "Full Details" --> DETAIL_P
+    DETAIL_A -.canonical.-> DETAIL_P
+    DETAIL_P --> JAWA_CARD
+    DETAIL_P --> NOTES_UI
+    DETAIL_P -- "Add to Shelf" --> ADD_TO
+
+    SHELVES_ALL --> GUEST_GATE
+    FAVS --> GUEST_GATE
+    SCHED --> GUEST_GATE
+    NOTES_UI --> TOAST_GATE
+    QP -- "Shelve/Fav" --> TOAST_GATE
+    GUEST_GATE --> LOGIN
+    TOAST_GATE --> LOGIN
+
+    WPUBLIC --> LOGIN
+    WPUBLIC --> REG
+    WPUBLIC --> CHG
+    WPROT --> SHELVE_ID
+
+    SHELVES_ALL --> ADD_SH
+    SHELVES_ALL --> EDIT_SH
+    SHELVE_ID --> EDIT_SH
+    SHELVES_ALL --> CONFIRM
+    SHELVE_ID --> CONFIRM
+    NOTES_UI --> CONFIRM
+
+    PROV -.uncaught error.-> ERR500
+    DETAIL_P -.404/invalid id.-> ERR404
+    DETAIL_P -.429/5xx SSR.-> ERR500
+
+    %% ===== STYLES =====
+    classDef shell fill:#EFE9FA,stroke:#5B3D8C,stroke-width:1.6px,color:#231638
+    classDef screen fill:#E8EFFC,stroke:#36558F,stroke-width:1.6px,color:#182642
+    classDef gate fill:#FFF4DC,stroke:#9A6B16,stroke-width:1.8px,color:#3B2704
+    classDef dialog fill:#E6F4F1,stroke:#246A5E,stroke-width:1.6px,color:#10322C
+    classDef pill fill:#F3F1F5,stroke:#6F667A,stroke-width:1.2px,color:#2E2836,stroke-dasharray:3 2
+    classDef err fill:#FCE8EC,stroke:#9C2F49,stroke-width:1.6px,color:#3B0F1A
+
+    style Legend fill:#FAF9FC,stroke:#CFCAD6,stroke-width:1px,color:#4E4658
+    style Shell fill:#F6F2FC,stroke:#B9A4DB,stroke-width:1.4px,color:#3B2660
+    style Discovery fill:#F4F7FE,stroke:#9BB1DB,stroke-width:1.4px,color:#1E355E
+    style Detail fill:#EEF4FC,stroke:#9BB1DB,stroke-width:1.4px,color:#1E355E
+    style Guards fill:#FFFBF0,stroke:#D9B86C,stroke-width:1.4px,color:#5C3E08
+    style Library fill:#F2F8F3,stroke:#9AC4A1,stroke-width:1.4px,color:#1A4522
+    style Dialogs fill:#F2FAF8,stroke:#8AC4B8,stroke-width:1.4px,color:#184A41

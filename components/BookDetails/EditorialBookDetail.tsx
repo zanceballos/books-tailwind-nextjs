@@ -46,6 +46,7 @@ import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
 import { BookCover } from "../BookUI/BookCover";
 import BookCarousel from "../Home/BookCarousel";
 import JawaInsightsCard from "./JawaInsightsCard";
+import JawaMatchCard from "./JawaMatchCard";
 import ReadingTrackerNotes from "./ReadingTrackerNotes";
 import AddToShelveModal from "./AddToShelveModal";
 import { useEditorialToast } from "../ui/ToastProvider";
@@ -682,6 +683,9 @@ export function EditorialBookDetail({
                 </SimpleGrid>
               </Box>
             )}
+
+            {/* Why You'll Like This (mode: "match") */}
+            <JawaMatchCard book={book} />
 
             {/* Jawa AI Literary Insights */}
             <JawaInsightsCard book={book} />

@@ -25,6 +25,7 @@ export default async function handler(
 ) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
+    res.setHeader("Cache-Control", "no-store");
     return res.status(405).json({ message: "Method not allowed" });
   }
 
@@ -33,6 +34,7 @@ export default async function handler(
 
   const promptCheck = validateAiPrompt(body.prompt, "reader mood");
   if (!promptCheck.ok) {
+    res.setHeader("Cache-Control", "no-store");
     return res
       .status(400)
       .json({ books: [], queries: [], message: promptCheck.message });
@@ -42,6 +44,7 @@ export default async function handler(
   const langRestrict = sanitizeLangRestrict(body.langRestrict) ?? "en";
 
   if (!hasAnyAiKey()) {
+    res.setHeader("Cache-Control", "no-store");
     return res.status(503).json({
       books: [],
       queries: [],
@@ -65,6 +68,7 @@ export default async function handler(
     return res.status(200).json(result);
   } catch (error) {
     console.error("[AI] Error in /api/ai/vibe-search:", error);
+    res.setHeader("Cache-Control", "no-store");
     return res.status(503).json({
       books: [],
       queries: [],

@@ -47,6 +47,7 @@ import { useReaderStore } from "../../hooks/useReaderStore";
 import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
 import { BookCover } from "./BookCover";
 import { BookQuickActions } from "./BookQuickActions";
+import JawaMatchCard from "../BookDetails/JawaMatchCard";
 import { useEditorialToast } from "../ui/ToastProvider";
 
 export interface QuickPreviewDrawerProps {
@@ -377,6 +378,9 @@ export function QuickPreviewDrawer({
               </Text>
             )}
           </Box>
+
+          {/* Compact Why You'll Like This match */}
+          <JawaMatchCard book={book} compact />
         </DrawerBody>
 
         <DrawerFooter

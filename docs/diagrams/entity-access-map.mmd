@@ -1,0 +1,106 @@
+%% Bookify — Entity, Lifecycle & Access Map (Grounded in firestore.rules + code)
+%% Caption: Cloud Firestore collections, embedded schemas, ownership/validation rules,
+%% write-once global AI cache, legacy cleanup paths, and external Cloudinary media.
+
+flowchart LR
+    %% ===== LEGEND =====
+    subgraph Legend["Legend"]
+        direction LR
+        ENT[("Firestore Entity / Subcol")]:::store
+        ACC{{"Access / Rule Gate"}}:::gate
+        LIF(["Lifecycle / Retention Tag"]):::pill
+        EXT["External Asset"]:::external
+        DENY["Default Deny Rule"]:::err
+    end
+
+    %% ===== ACTORS & ACCESS GATES =====
+    subgraph Actors["Actors & Security Boundaries (firestore.rules v2)"]
+        direction TB
+        ANON["Guest / Unauthenticated<br/>No request.auth"]:::actor
+        OWNER{{"isOwner(userId)<br/>auth.uid == userId"}}:::gate
+        APPCHK(["App Check Note<br/>Configured in Firebase Console"]):::pill
+        DEFAULT_DENY["/{document=**}<br/>allow read, write: if false"]:::err
+    end
+
+    %% ===== PUBLIC GLOBAL CACHE =====
+    subgraph Global["Global Shared AI Cache (Top-level)"]
+        direction TB
+        INSIGHTS[("bookInsights/{bookId}<br/>hook(10-600) · pacing(1-100)<br/>bestFor≤5 · vibes≤6 · similarQueries≤5<br/>createdAt (timestamp)")]:::store
+        AICACHE[("aiCache/{cacheId}<br/>recap_{id}_{0|25|50|75|100}<br/>match_{id}_{tasteHash}<br/>mode · text≤600 · badge≤32")]:::store
+        I_GATE{{"Strict Create Rule<br/>Regex ID + keys().hasOnly([...])"}}:::gate
+        I_LIFE(["Write-once immutable<br/>update/delete: false · 0-tok reuse"]):::pill
+    end
+
+    %% ===== PRIVATE USER SUBTREE =====
+    subgraph UserTree["Private User Subtree (users/{userId}/**)"]
+        direction TB
+        USER[("users/{userId}<br/>displayName · username · email · photoURL<br/>role · AuthProvider · dateRegistered<br/>goalType ∈ pages|minutes · dailyTarget 1..2000<br/>weeklyTargetDays 1..7 · keys≤20")]:::store
+
+        LIB[("library/{bookId}<br/>BookSnapshot + shelf ∈ reading|want-to-read|finished|null<br/>isFavourite · currentPage/totalPages 0..50000<br/>notes[] ≤100 {id,text,type,page,createdAt}<br/>keys≤30 · authors≤20 · categories≤10")]:::store
+        LIB_LIFE(["Retained while shelf != null<br/>OR isFavourite OR notes.length > 0"]):::pill
+
+        RLOG[("readingLog/{dateKey}<br/>dateKey ^\\d{4}-\\d{2}-\\d{2}$<br/>completed · pagesLogged ≤10000<br/>minutesLogged ≤1440 · keys≤8")]:::store
+
+        SHELF_VIBE[("insights/shelfVibe<br/>mode='vibe' · text≤600 · tags≤6<br/>suggestedShelves≤2 · shelfHash")]:::store
+
+        SHELF[("bookshelves/{shelfId}<br/>name(1-120) · desc≤500 · bookCount≤5000<br/>coverImage · previewImages≤10 · keys≤12")]:::store
+        SBOOK[("bookshelves/{shelfId}/books/{bookId}<br/>Raw/Snapshot volumeInfo + addedAt<br/>keys≤25")]:::store
+        S_LIFE(["Batch-delete child books<br/>on deleteCustomShelf()"]):::pill
+
+        LEGFAV[("favourites/{favId} (Legacy)<br/>Raw volume docs · keys≤25")]:::store
+        L_LIFE(["Compat read + auto-delete<br/>on unfavourite"]):::pill
+    end
+
+    %% ===== EXTERNAL MEDIA =====
+    subgraph Media["External Media Storage"]
+        direction TB
+        CLD["Cloudinary Bucket<br/>Unsigned preset upload<br/>JPG/PNG/WebP · max 5 MB<br/>Returns HTTPS secure_url"]:::external
+    end
+
+    %% ===== RELATIONSHIPS & ACCESS =====
+    ANON -- "read only" --> INSIGHTS
+    ANON -- "read only" --> AICACHE
+    AUTH -- "read" --> INSIGHTS
+    AUTH -- "read" --> AICACHE
+    AUTH -- "create once" --> I_GATE
+    I_GATE --> INSIGHTS
+    I_GATE --> AICACHE
+    INSIGHTS -.lifecycle.-> I_LIFE
+    AICACHE -.lifecycle.-> I_LIFE
+
+    AUTH --> OWNER
+    OWNER -- "R / C / U / D" --> USER
+    OWNER -- "R / C / U / D" --> LIB
+    OWNER -- "R / C / U / D" --> RLOG
+    OWNER -- "R / C / U / D" --> SHELF_VIBE
+    OWNER -- "R / C / U / D" --> SHELF
+    OWNER -- "R / C / U / D" --> SBOOK
+    OWNER -- "R / C / U / D" --> LEGFAV
+
+    USER -- "1 : N" --> LIB
+    USER -- "1 : N" --> RLOG
+    USER -- "1 : 1" --> SHELF_VIBE
+    USER -- "1 : N" --> SHELF
+    SHELF -- "1 : N" --> SBOOK
+    USER -- "1 : N (legacy)" --> LEGFAV
+
+    LIB -.retention.-> LIB_LIFE
+    SBOOK -.cascade.-> S_LIFE
+    LEGFAV -.cleanup.-> L_LIFE
+    CLD -- "coverImage URL" --> SHELF
+    ANON -.blocked.-> DEFAULT_DENY
+    AUTH -.other paths.-> DEFAULT_DENY
+
+    %% ===== STYLES =====
+    classDef actor fill:#E8EFFC,stroke:#36558F,stroke-width:1.6px,color:#182642
+    classDef gate fill:#FFF4DC,stroke:#9A6B16,stroke-width:1.8px,color:#3B2704
+    classDef store fill:#E8F5E9,stroke:#2E6F40,stroke-width:1.8px,color:#112F19
+    classDef external fill:#FBEAE5,stroke:#9E4530,stroke-width:1.6px,color:#3D180F
+    classDef pill fill:#F3F1F5,stroke:#6F667A,stroke-width:1.2px,color:#2E2836,stroke-dasharray:3 2
+    classDef err fill:#FCE8EC,stroke:#9C2F49,stroke-width:1.6px,color:#3B0F1A
+
+    style Legend fill:#FAF9FC,stroke:#CFCAD6,stroke-width:1px,color:#4E4658
+    style Actors fill:#F4F7FE,stroke:#9BB1DB,stroke-width:1.4px,color:#1E355E
+    style Global fill:#F6F2FC,stroke:#B9A4DB,stroke-width:1.4px,color:#3B2660
+    style UserTree fill:#F2F8F3,stroke:#9AC4A1,stroke-width:1.4px,color:#1A4522
+    style Media fill:#FDF4F1,stroke:#D9A091,stroke-width:1.4px,color:#5C2719

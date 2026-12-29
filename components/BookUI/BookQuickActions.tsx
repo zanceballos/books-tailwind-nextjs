@@ -15,6 +15,7 @@ import {
   PopoverBody,
   PopoverContent,
   PopoverTrigger,
+  Portal,
   Stack,
   Text,
   Tooltip,
@@ -335,16 +336,18 @@ export function BookQuickActions({
               </Box>
             </Tooltip>
 
-            <PopoverContent
-              bg={EDITORIAL_TOKENS.colors.surfaceElevated}
-              borderColor={EDITORIAL_TOKENS.colors.border}
-              boxShadow={EDITORIAL_TOKENS.shadows.card}
-              w="250px"
-              zIndex={40}
-              onClick={stop}
-            >
-              <PopoverArrow bg={EDITORIAL_TOKENS.colors.surfaceElevated} />
-              <PopoverBody p={3}>
+            <Portal>
+              <PopoverContent
+                bg={EDITORIAL_TOKENS.colors.surfaceElevated}
+                borderColor={EDITORIAL_TOKENS.colors.border}
+                boxShadow={EDITORIAL_TOKENS.shadows.card}
+                w="250px"
+                maxW="calc(100vw - 24px)"
+                zIndex={1500}
+                onClick={stop}
+              >
+                <PopoverArrow bg={EDITORIAL_TOKENS.colors.surfaceElevated} />
+                <PopoverBody p={3}>
                 <Text
                   fontSize="11px"
                   fontWeight={700}
@@ -463,8 +466,9 @@ export function BookQuickActions({
                     </Box>
                   </>
                 )}
-              </PopoverBody>
-            </PopoverContent>
+                </PopoverBody>
+              </PopoverContent>
+            </Portal>
           </>
         )}
       </Popover>
@@ -502,19 +506,21 @@ export function BookQuickActions({
                 </Box>
               </Tooltip>
 
-              <PopoverContent
-                bg={EDITORIAL_TOKENS.colors.surfaceElevated}
-                borderColor={EDITORIAL_TOKENS.colors.border}
-                boxShadow={EDITORIAL_TOKENS.shadows.card}
-                w="236px"
-                zIndex={40}
-                onClick={stop}
-              >
-                <PopoverArrow bg={EDITORIAL_TOKENS.colors.surfaceElevated} />
-                <PopoverBody
-                  as="form"
-                  p={3}
-                  onSubmit={(e) => {
+              <Portal>
+                <PopoverContent
+                  bg={EDITORIAL_TOKENS.colors.surfaceElevated}
+                  borderColor={EDITORIAL_TOKENS.colors.border}
+                  boxShadow={EDITORIAL_TOKENS.shadows.card}
+                  w="236px"
+                  maxW="calc(100vw - 24px)"
+                  zIndex={1500}
+                  onClick={stop}
+                >
+                  <PopoverArrow bg={EDITORIAL_TOKENS.colors.surfaceElevated} />
+                  <PopoverBody
+                    as="form"
+                    p={3}
+                    onSubmit={(e) => {
                     e.preventDefault();
                     const parsedPage = Number.parseInt(draftPage, 10);
                     const parsedTotal = draftTotal.trim()
@@ -594,11 +600,12 @@ export function BookQuickActions({
                     </Button>
                   </HStack>
 
-                  <Button type="submit" size="xs" w="100%" variant="editorial">
-                    Save Progress
-                  </Button>
-                </PopoverBody>
-              </PopoverContent>
+                    <Button type="submit" size="xs" w="100%" variant="editorial">
+                      Save Progress
+                    </Button>
+                  </PopoverBody>
+                </PopoverContent>
+              </Portal>
             </>
           )}
         </Popover>

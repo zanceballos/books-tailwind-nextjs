@@ -33,6 +33,7 @@ import { BookCard, BookCardSkeleton } from "../components/BookUI/BookCard";
 import { JawaScavengingLoader } from "../components/JawaScavengingLoader";
 import { JawaMascot, type JawaMood } from "../components/mascots/JawaMascot";
 import { SeoHead } from "../components/Global/SeoHead";
+import { SourceTransparencyPill } from "../components/ui/SourceTransparencyPill";
 import { useEditorialToast } from "../components/ui/ToastProvider";
 import {
   StaggerGrid,
@@ -56,10 +57,10 @@ const CATEGORY_OPTIONS = [
 ];
 
 const VIBE_STARTERS = [
+  "Books that feel like Clair Obscur: Expedition 33 or Interstellar",
   "Cozy rainy-day mystery under 250 pages",
   "Atmospheric autumn campus mystery",
-  "Hopeful sci-fi about found family",
-  "Short philosophical novels",
+  "Studio Ghibli quiet fantasy vibes",
 ];
 
 type SearchStatus =
@@ -91,6 +92,7 @@ export default function ExplorePage() {
   const [retryTick, setRetryTick] = useState(0);
 
   const [curatorNote, setCuratorNote] = useState<string | null>(null);
+  const [curatorCached, setCuratorCached] = useState(false);
   const [jawaMood, setJawaMood] = useState<JawaMood>("idle");
   const [revealKey, setRevealKey] = useState(0);
   const activeVibeRequestRef = useRef(0);
@@ -256,6 +258,7 @@ export default function ExplorePage() {
 
       const foundBooks = Array.isArray(result.books) ? result.books : [];
       setCuratorNote(result.curatorNote || null);
+      setCuratorCached(Boolean(result.cached));
       setBooks(foundBooks);
       setRevealKey((k) => k + 1);
       setStatus(foundBooks.length > 0 ? "loaded" : "empty");
@@ -358,28 +361,37 @@ export default function ExplorePage() {
                 />
               </Box>
               <Box>
-                <Heading
-                  as="h1"
-                  fontFamily={EDITORIAL_TOKENS.fonts.display}
-                  fontSize={{ base: "2xl", md: "4xl" }}
-                  color={EDITORIAL_TOKENS.colors.ink}
-                  lineHeight="1.1"
-                >
-                  Describe Your Reading Mood
-                </Heading>
+                <HStack spacing={2} flexWrap="wrap">
+                  <Heading
+                    as="h1"
+                    fontFamily={EDITORIAL_TOKENS.fonts.display}
+                    fontSize={{ base: "2xl", md: "4xl" }}
+                    color={EDITORIAL_TOKENS.colors.ink}
+                    lineHeight="1.1"
+                  >
+                    Describe Your Reading Mood
+                  </Heading>
+                  <SourceTransparencyPill
+                    source={
+                      curatorNote && curatorCached
+                        ? "AI summary / cached"
+                        : "AI summary"
+                    }
+                  />
+                </HStack>
                 <Text
                   fontFamily={EDITORIAL_TOKENS.fonts.serif}
                   fontSize="sm"
                   color={EDITORIAL_TOKENS.colors.inkMuted}
                   mt={1}
                 >
-                  Tell Jawa the setting, pace, or feeling you want to read
-                  tonight.
+                  Enter a mood, movie, anime, game, or song vibe—Jawa translates
+                  it into verified book queries.
                 </Text>
               </Box>
             </HStack>
           ) : (
-            <Box>
+            <HStack spacing={2.5} flexWrap="wrap">
               <Heading
                 as="h1"
                 fontFamily={EDITORIAL_TOKENS.fonts.display}
@@ -392,7 +404,8 @@ export default function ExplorePage() {
                   ? `Explore ${subject.charAt(0).toUpperCase() + subject.slice(1)}`
                   : "Explore the Library"}
               </Heading>
-            </Box>
+              <SourceTransparencyPill source="Live catalog" />
+            </HStack>
           )}
 
           {/* Mode Toggle: Catalog vs Ask Jawa */}
@@ -450,7 +463,7 @@ export default function ExplorePage() {
                 maxLength={mode === "vibe" ? MAX_AI_PROMPT_CHARS : 200}
                 placeholder={
                   mode === "vibe"
-                    ? "e.g. Cozy rainy-day mystery under 250 pages..."
+                    ? "e.g. Like Clair Obscur: Expedition 33, Interstellar, or a rainy cozy mystery..."
                     : "Filter by keyword, title, author, or ISBN..."
                 }
                 borderRadius="12px"

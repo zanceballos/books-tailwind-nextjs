@@ -1,4 +1,4 @@
-# Bookify
+# Bookify (v2.0.3)
 
 A calm, editorial book discovery and cloud-synced reading tracker powered by Next.js, Firebase, Google Books, and a 3-tier resilient AI cascade.
 
@@ -20,8 +20,7 @@ A calm, editorial book discovery and cloud-synced reading tracker powered by Nex
 - [Key Features](#key-features)
 - [Architecture and Diagrams](#architecture-and-diagrams)
   - [System Architecture](#system-architecture)
-  - [Use Case Diagram](#use-case-diagram)
-  - [Jawa AI Curation and Fallback Sequence](#jawa-ai-curation-and-fallback-sequence)
+  - [AI Reading Companion & Fallback Sequence](#ai-reading-companion--fallback-sequence)
 - [Firestore Data Model](#firestore-data-model)
 - [Getting Started](#getting-started)
 - [Deployment Checklist](#deployment-checklist)
@@ -32,55 +31,73 @@ A calm, editorial book discovery and cloud-synced reading tracker powered by Nex
 
 Bookify reimagines online book discovery as a quiet reading room instead of a cluttered storefront. Built with Next.js (Pages Router), TypeScript, Chakra UI, and Framer Motion, it pairs literary typography (`Fraunces`, `Literata`, and `Plus Jakarta Sans`) with a custom **Warm Fig and Plum** light palette and a flash-free **Deep Aubergine** dark mode.
 
-Two original animated SVG mascots guide the experience:
+Two original animated SVG mascots guide the experience (both honoring `prefers-reduced-motion` via hydration-safe hooks):
 
-- **Bookify Owl (`components/mascots/BookifyOwl.tsx`):** The calm library custodian appearing in the sidebar emblem, authentication views, reading schedule, and library states.
-- **Jawa (`components/mascots/JawaMascot.tsx`):** The playful AI archivist powering natural-language mood search, spoiler-free book insights, scavenging loaders, and friendly rate-limit or empty states.
+- **Bookify Owl (`components/mascots/BookifyOwl.tsx`):** The calm library custodian appearing in the sidebar emblem, authentication views, reading schedule, and empty shelf states (`idle`, `searching`, `success`, `empty`, `error`).
+- **Jawa (`components/mascots/JawaMascot.tsx`):** The playful AI archivist powering mood search, cross-media discovery, spoiler-free recaps, match badges, shelf vibe checks, and friendly `"Uttini!"` rate-limit states (`idle`, `searching`, `excited`, `success`, `confused`, `empty`, `error`, `rate_limited`).
 
 ---
 
 ## Key Features
 
-### Editorial Discovery and Quick Preview
-- Curated home rails, `/trending` shelves, and `/explore` filtering by subject, language, sort order, and free sample availability.
-- Responsive **Quick Preview Drawer** (right-hand panel on desktop, bottom sheet on mobile) with synopsis expansion, reading-time estimates, direct Google Books sample links, and one-click shelf actions.
-- Hydration-safe Framer Motion transitions, staggered book reveals, and `prefers-reduced-motion` support.
+### Editorial Discovery, Recency-First Search & Quick Preview
+- Curated home rails, `/trending` shelves, and `/explore` filtering by subject, author, language, sort order, and free sample availability.
+- **Recency-first discovery** (`lib/googleBooks.ts`, `pages/api/books/discover.ts`) defaults to `orderBy=newest` for general browsing and falls back to `orderBy=relevance` when upstream returns 0 items for quoted `inauthor:`/`isbn:` searches, preserving local publication-date sorting.
+- Responsive **Quick Preview Drawer** (`components/BookUI/QuickPreviewDrawer.tsx`) with synopsis expansion, reading-time estimates, direct Google Books sample links, compact match badge, and one-click shelf actions (with portaled `BookQuickActions` popovers to prevent mobile clipping).
 
-### Jawa AI Mood Search and Book Insights
-- Natural-language **Mood Search** (`/explore?mode=vibe`, `POST /api/ai/vibe-search`) translates prompts like *"cozy rainy-day mystery"* into clean Google Books queries, verifies real editions, and guarantees populated shelves via broad-genre fallback when fewer than 6 editions match.
-- Spoiler-free **Jawa Book Insights** (`GET`/`POST /api/ai/book-insights`) generate a hook, best-for audience list, vibe tags, pacing note, and similar-book queries, backed by a shared Firestore `bookInsights/{bookId}` cache for zero-token reuse.
-- Automatic **3-tier AI cascade** (**Groq** -> **OpenRouter** -> **Cloudflare Workers AI**) with per-provider cooldowns (60s on HTTP 429, 5m on auth/billing errors), 12s request timeouts, strict JSON parsing, and an in-memory LRU cache (300 entries).
+### AI Reading Companion (`pages/api/ai/companion.ts`, `lib/aiCache.ts`)
+- **Spoiler-Safe "Previously On…" Recap (`mode: "recap"`):**
+  - On-demand **"Jawa, catch me up"** button inside `CurrentlyReadingCard.tsx` and `ReadingTrackerNotes.tsx` (never auto-fires on page load).
+  - Caches under `aiCache/recap_${volumeId}_${progressBucket}` with progress rounded **down** to the nearest `25%` (`0 | 25 | 50 | 75 | 100`) while displaying the reader's exact `p. X · Y%` (or `p. X` when total pages is unknown).
+  - Capped at ≤ 45 words, strictly spoiler-safe, gracefully noting uncertainty rather than inventing twists.
+- **"Why You'll Like This" Match Explanation (`mode: "match"`):**
+  - Caches under `aiCache/match_${volumeId}_${userTasteHash}` (short SHA-256 hash of up to 3 favourite/finished IDs).
+  - Surfaced on `EditorialBookDetail.tsx` and `QuickPreviewDrawer.tsx` with zero-token cached reads on mount and an on-demand **Check Match** trigger.
+  - Returns 1 crisp sentence + a 2-word mood badge (< 30 words total), falling back deterministically to `buildDeterministicMatchExplanation` in `lib/recommendations.ts` on `429`/upstream error.
+- **Shelf "Vibe Check" & Gap Analysis (`mode: "vibe"`):**
+  - Caches under `users/${uid}/insights/shelfVibe` (owner-only Firestore doc, invalidated by **Refresh** or `shelfHash` changes when books are added/removed).
+  - Reads only existing titles, authors, and categories from `useReaderStore` (**zero Google Books API quota**).
+  - Surfaced in `MyLibraryView.tsx` (`/bookshelves` and `/favourites`) with a 2-sentence reading profile (≤ 58 words), mood tags, and 1–2 suggested custom shelves with one-click **Create Shelf** buttons.
+- **Cross-Media Seed Search (`/explore?mode=vibe`, `POST /api/ai/vibe-search`):**
+  - Translates moods and cross-media references (movies, anime, games, or songs such as *"Clair Obscur: Expedition 33"* or *"Interstellar"*) into clean Google Books search phrases and verifies real editions with broad-genre fallback when fewer than 6 editions match.
+- **AI Guardrails & Capability Transparency:**
+  - All mascot messages stay under ~60 words on mobile.
+  - `SourceTransparencyPill` (`components/ui/SourceTransparencyPill.tsx`) marks the active source (`"Live catalog"`, `"Your Firestore shelf"`, `"AI summary / cached"`, or `"AI summary"`).
+  - Consistent **`"Uttini!"`** + `JawaMascot` `mood="rate_limited"` cooldown UX on HTTP `429`.
 
 ### Zero-"Image Not Available" Cover Pipeline
 - Server-side `strictQuality` over-fetching filters out editions missing valid artwork or real authors.
-- `BookCover` (`components/BookUI/BookCover.tsx`) upgrades Google Books cover URLs safely, checks rendered dimensions (`< 80px` placeholder detection), automatically falls back to **Open Library Covers** by ISBN-13/ISBN-10, and finally renders a deterministic **Bespoke Cloth Hardcover** in six muted literary palettes.
+- `BookCover` (`components/BookUI/BookCover.tsx`) upgrades Google Books artwork safely, detects `< 80px` placeholders, falls back to **Open Library Covers** by ISBN-13/ISBN-10, and finally renders a bespoke cloth hardcover in six muted literary palettes.
 
-### Cloud-Synced Reading Tracker, Shelves, and Schedule
-- Real-time Cloud Firestore synchronization (`onSnapshot` in `hooks/useReaderStore.ts`) across devices when signed in with Email/Password or Google OAuth.
-- Unified bookshelves (`reading`, `want-to-read`, `finished`), custom cloud bookshelves, and synced favourites.
-- Page progress tracking with live completion percentage and automatic finish-date estimation based on your daily pace.
-- Weekly Sun-Sat reading session logger (`/schedule`) tracking daily goals (pages or minutes), current day streak, longest day streak, and weekly streaks, plus per-book margin notes and saved quotes.
+### Cloud-Synced Reading Tracker, Hydration Hygiene & SEO
+- Real-time Cloud Firestore synchronization (`onSnapshot` in `hooks/useReaderStore.ts`) across devices for Email/Password and Google OAuth sessions.
+- Strict **sign-out and account-switch hygiene**: unsubscribes all listeners, guards callbacks with isolated generation refs (`listenerGenRef`, `customShelvesGenRef`), and clears all user-scoped state on sign-out or UID switch.
+- Domain hydration status pills (`SyncStatusPill`) surface syncing, stale, or quota/permission-paused states with a one-click **Retry sync** action.
+- Unified bookshelves (`reading`, `want-to-read`, `finished`), custom cloud shelves, synced favourites, page progress with finish-date estimation, Sun–Sat reading streak logger (`/schedule`), and per-book quotes & margin notes.
+- SEO infrastructure via `components/Global/SeoHead.tsx` (canonical URLs, Open Graph, Book JSON-LD structured data), `public/robots.txt`, and dynamic `pages/sitemap.xml.ts`.
 
-### Warm Fig and Plum Light/Dark Mode
-- CSS custom properties (`styles/globals.css` and `theme/editorialTheme.ts`) power instant, flash-free switching between **Warm Fig and Plum** (light) and **Deep Aubergine** (dark).
-
-### Security and Rate Limiting
-- Server-side sliding-window rate limiter (`lib/rateLimit.ts`) with verified Firebase Bearer ID token lookup for higher signed-in daily quotas:
-  - `vibe-search`: 3 requests/minute burst; 15/day (guest) or 25/day (signed-in).
-  - `book-insights`: 5 requests/minute burst; 30/day (guest) or 50/day (signed-in); shared cache hits consume zero quota.
-- Strict 16KB JSON payload limits, 240-character AI prompt caps, control-character stripping, and `sanitizeBookHtml()` stripping `<script>`, `<iframe>`, `<object>`, `<embed>`, `<svg>`, and `javascript:` URIs.
-- Hardened HTTP response headers in `next.config.js` (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and `poweredByHeader: false`).
+### Quota, Caching & Security Hardening
+- **3-tier AI cascade** (`lib/ai.ts`): **Groq** → **OpenRouter** → **Cloudflare Workers AI** with per-provider cooldowns (60s on `429`, 5m on auth/billing), 12s timeouts, strict JSON validation, and bounded in-memory LRU caching.
+- **Dual-layer companion cache** (`lib/aiCache.ts`): bounded server LRU `Map` (300 entries, 24h TTL) + Firestore REST persistence (no Admin SDK required; gracefully degrades to in-memory cache when unconfigured).
+- **Sliding-window rate limiter** (`lib/rateLimit.ts`) with verified Firebase Bearer ID token lookup (10m cache) for higher signed-in daily quotas:
+  - `vibe-search`: 3/min burst; 15/day guest, 25/day signed-in.
+  - `book-insights`: 5/min burst; 30/day guest, 50/day signed-in.
+  - `companion`: 5/min burst; 30/day guest, 50/day signed-in (zero quota on cache hits and `cacheOnly` probes).
+- **API safety:** upstream `400`/`401`/`403`/`404`/`429` status passthrough (no `502` masking), `AbortController` timeouts, `Cache-Control: no-store` on **all** non-200 responses, `private, max-age=300` on user-scoped `vibe` responses, 16KB–32KB JSON body limits, and `sanitizeBookHtml()`.
+- Security headers configured in `next.config.js` (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `poweredByHeader: false`).
 
 ---
 
 ## Architecture and Diagrams
 
+Standalone editable Mermaid sources and rendered SVGs live in `docs/diagrams/`:
+
+- `docs/diagrams/system-architecture.mmd` (`.svg` / `.tldr`)
+- `docs/diagrams/entity-access-map.mmd` (`.svg` / `.tldr`)
+- `docs/diagrams/state-machine-lifecycle.mmd` (`.svg` / `.tldr`)
+- `docs/diagrams/screen-ui-dialog-map.mmd` (`.svg` / `.tldr`)
+
 ### System Architecture
-
-![Bookify System Architecture](./assets/system-architecture.svg)
-
-<details>
-<summary>View editable Mermaid diagram (System Architecture)</summary>
 
 ```mermaid
 flowchart TB
@@ -88,222 +105,124 @@ flowchart TB
 
     subgraph Frontend["Frontend Layer (Next.js 14 Pages Router)"]
         direction LR
-        Pages["Pages & Editorial UI<br/>Home · Explore · Trending · Book Detail · Schedule · Bookshelves"]
-        Design["Chakra UI 2.8 + CSS Tokens<br/>Warm Fig & Plum Light / Deep Aubergine Dark"]
-        Motion["Framer Motion + Mascots<br/>Bookify Owl · Jawa · Quick Preview Drawer"]
-        Store["useReaderStore & aiClient<br/>Real-time Firestore Hooks · Client Memory Cache"]
+        Pages["Pages & Editorial UI<br/>/, /trending, /explore, /books/details/[bookid], /bookshelves, /favourites, /schedule"]
+        CompanionUI["AI Companion UI<br/>JawaRecapControl · JawaMatchCard · ShelfVibeCheckCard · SourceTransparencyPill"]
+        Mascots["Mascots & Motion<br/>BookifyOwl · JawaMascot · QuickPreviewDrawer · prefers-reduced-motion"]
+        Store["useReaderStore & aiClient<br/>onSnapshot Sync · Sign-Out Hygiene · Client Cache"]
     end
 
     subgraph ApiSecurity["API & Security Layer (Next.js API Routes)"]
         direction LR
-        Guards["Input Validation & HTML Sanitizer<br/>16KB Limit · 240-Char Cap · sanitizeBookHtml"]
-        RateLimit["Sliding-Window Rate Limiter<br/>IP / Verified Firebase ID Token Quotas"]
-        BookRoutes["Catalog API Routes<br/>/api/books/discover · search · details · volumes"]
-        AiRoutes["AI API Routes + LRU Cache<br/>/api/ai/vibe-search · /api/ai/book-insights"]
+        Guards["Validation & Sanitizer<br/>lib/rateLimit.ts · sanitizeBookHtml · no-store on Errors"]
+        BookRoutes["Catalog APIs<br/>/api/books/discover · search · details · volumes"]
+        AiRoutes["AI APIs<br/>/api/ai/companion · book-insights · vibe-search"]
     end
 
-    subgraph DataAuth["Data & Auth Layer (Firebase)"]
+    subgraph DataCache["Data, Auth & Cache Layer"]
         direction LR
-        Auth["Firebase Authentication<br/>Email/Password · Google OAuth"]
-        Firestore["Cloud Firestore (onSnapshot + Rules)<br/>users/{uid}/library · readingLog · bookshelves<br/>Shared bookInsights/{bookId} Cache"]
+        Auth["Firebase Auth<br/>Email/Password · Google OAuth"]
+        Firestore["Cloud Firestore<br/>users/{uid}/** · bookInsights · aiCache · users/{uid}/insights/shelfVibe"]
+        AiCache["lib/aiCache.ts + Server LRU<br/>In-Memory Map + Firestore REST"]
+        Reco["lib/recommendations.ts<br/>0-Quota Ranker & Match Fallback"]
     end
 
-    subgraph ExternalServices["External Services"]
-        direction TB
-        subgraph CatalogExt["Book Catalog & Cover Fallback"]
-            GBooks["Google Books API v1<br/>Strict Cover & Author Filtering"]
-            OpenLib["Open Library Covers API<br/>ISBN-13 / ISBN-10 Cover Fallback"]
-        end
-        subgraph AiCascade["3-Tier AI Provider Cascade"]
-            Groq["Tier 1: Groq<br/>gpt-oss-120b · qwen3.8-27b · gpt-oss-20b"]
-            OpenRouter["Tier 2: OpenRouter<br/>openrouter/free"]
-            Cloudflare["Tier 3: Cloudflare Workers AI<br/>@cf/openai/gpt-oss-120b · gpt-oss-20b"]
-            Groq -.->|"429 / 5xx / Timeout"| OpenRouter
-            OpenRouter -.->|"Fallback"| Cloudflare
-        end
+    subgraph External["External Services"]
+        direction LR
+        GBooks["Google Books API v1<br/>8s Timeout · Status Passthrough"]
+        OpenLib["Open Library Covers<br/>ISBN-13/10 Fallback"]
+        AiCascade["3-Tier AI Cascade (lib/ai.ts)<br/>Groq → OpenRouter → Cloudflare Workers AI"]
     end
 
     Reader --> Pages
-    Pages --> Design
-    Pages --> Motion
+    Pages --> CompanionUI
+    Pages --> Mascots
     Pages --> Store
 
-    Pages -->|"Catalog & AI Requests"| Guards
-    Store -->|"Sign-In & ID Token"| Auth
-    Store <-->|"Real-Time Sync & Shared Cache"| Firestore
+    Pages --> Guards
+    CompanionUI -->|"POST + Optional Bearer Token"| Guards
+    Store --> Auth
+    Store <-->|"onSnapshot + Rules"| Firestore
 
-    Guards --> RateLimit
     Guards --> BookRoutes
-    RateLimit -->|"Verify Bearer Token"| Auth
-    RateLimit --> AiRoutes
+    Guards --> AiRoutes
+    Guards -.->|"Verify ID Token"| Auth
 
     BookRoutes --> GBooks
-    Pages -.->|"Broken / Missing Cover Fallback"| OpenLib
-    AiRoutes <-->|"Shared Insights Read"| Firestore
-    AiRoutes --> Groq
-    AiRoutes -->|"Verify Suggested Editions"| GBooks
+    Pages -.->|"Cover Fallback"| OpenLib
+    AiRoutes <--> AiCache
+    AiCache <-->|"REST Read/Write"| Firestore
+    AiRoutes --> Reco
+    AiRoutes --> AiCascade
+    AiRoutes -->|"Verify Editions"| GBooks
 ```
 
-</details>
-
-### Use Case Diagram
-
-![Bookify Use Case Diagram](./assets/use-case-diagram.svg)
-
-<details>
-<summary>View editable Mermaid diagram (Use Case Diagram)</summary>
-
-```mermaid
-flowchart LR
-    Guest(["Guest Reader"])
-    SignedIn(["Signed-In Reader"])
-
-    subgraph SystemBoundary["System Boundary: Bookify Platform"]
-        subgraph GuestScope["Public Discovery (No Sign-In Required)"]
-            UC1(["Browse Editorial Home & Trending"])
-            UC2(["Search & Filter Book Catalog"])
-            UC3(["Open Quick Preview Drawer"])
-            UC4(["Read Free Google Books Samples"])
-            UC5(["Ask Jawa AI Mood Search & Insights"])
-            UC6(["Toggle Light / Dark Editorial Mode"])
-        end
-
-        subgraph AuthScope["Cloud-Synced Reader Library (Firebase Auth)"]
-            UC7(["Sign In via Email or Google OAuth"])
-            UC8(["Manage Bookshelves: Reading, Want to Read, Finished"])
-            UC9(["Create Custom Bookshelves & Toggle Favourites"])
-            UC10(["Track Page Progress & Finish-Date Estimator"])
-            UC11(["Log Sun-Sat Reading Schedule & Streaks"])
-            UC12(["Save Per-Book Quotes & Margin Notes"])
-        end
-    end
-
-    GBooksExt(["Google Books &<br/>Open Library"])
-    AiExt(["3-Tier AI Cascade<br/>Groq · OpenRouter · Cloudflare"])
-    FirebaseExt(["Firebase Auth &<br/>Cloud Firestore"])
-
-    Guest --> UC1
-    Guest --> UC2
-    Guest --> UC3
-    Guest --> UC4
-    Guest --> UC5
-    Guest --> UC6
-    Guest -.->|"Upgrade Session"| UC7
-
-    SignedIn -.->|"Inherits All Guest Actions"| Guest
-    SignedIn --> UC7
-    SignedIn --> UC8
-    SignedIn --> UC9
-    SignedIn --> UC10
-    SignedIn --> UC11
-    SignedIn --> UC12
-
-    UC1 --> GBooksExt
-    UC2 --> GBooksExt
-    UC3 -.->|"include"| UC4
-    UC5 --> AiExt
-    UC5 --> GBooksExt
-    UC7 --> FirebaseExt
-    UC8 --> FirebaseExt
-    UC9 --> FirebaseExt
-    UC10 --> FirebaseExt
-    UC11 --> FirebaseExt
-    UC12 --> FirebaseExt
-```
-
-</details>
-
-### Jawa AI Curation and Fallback Sequence
-
-![Bookify Jawa AI Curation and Fallback Pipeline](./assets/jawa-ai-pipeline.svg)
-
-<details>
-<summary>View editable Mermaid diagram (Jawa AI Fallback Sequence)</summary>
+### AI Reading Companion & Fallback Sequence
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor User as Reader
-    participant UI as Next.js UI (/explore)
-    participant API as POST /api/ai/vibe-search
-    participant RL as Rate Limiter & Auth Check
-    participant Cache as Server LRU Cache (6h)
-    participant Groq as Tier 1 (Groq)
-    participant OR as Tier 2 (OpenRouter)
-    participant CF as Tier 3 (Cloudflare AI)
-    participant GB as Google Books API v1
+    participant UI as Card / Drawer / Library UI
+    participant API as POST /api/ai/companion
+    participant Cache as lib/aiCache.ts (LRU + Firestore REST)
+    participant RL as lib/rateLimit.ts
+    participant AI as lib/ai.ts (Groq → OpenRouter → CF)
 
-    User->>UI: Enter reading mood prompt
-    UI->>API: POST { prompt, langRestrict } + optional Bearer token
-    API->>API: Validate JSON body (<=16KB) & prompt (<=240 chars)
-    API->>RL: Check burst (3/min) & daily quota (15 guest / 25 auth)
+    User->>UI: Click "Jawa, catch me up" / "Check Match" / "Run Vibe Check"
+    UI->>API: POST { mode, metadata, progress / tasteBooks / shelfBooks } + Bearer token
+    API->>Cache: Lookup deterministic key (recap_id_bucket / match_id_hash / users/uid/insights/shelfVibe)
 
-    alt Quota exceeded
-        RL-->>API: Blocked + Retry-After seconds
-        API-->>UI: HTTP 429 ("Uttini! The Sandcrawler needs a breather.")
-        UI-->>User: Show Jawa cooldown message
-    else Request allowed
-        API->>Cache: Lookup normalized vibe key
-        alt Cache hit
-            Cache-->>API: Cached { curatorNote, queries, fallbackGenre }
-        else Cache miss
-            API->>Groq: Request JSON (gpt-oss-120b -> qwen3.8-27b -> gpt-oss-20b)
-            alt Groq succeeds with valid JSON
-                Groq-->>API: Structured queries & curator note
-            else Groq 429 / 5xx / timeout (12s) / invalid JSON
-                Groq-->>API: Failover (provider enters cooldown)
-                API->>OR: Fallback request (openrouter/free)
-                alt OpenRouter succeeds
-                    OR-->>API: Structured queries & curator note
-                else OpenRouter unavailable
-                    OR-->>API: Failover (provider enters cooldown)
-                    API->>CF: Final fallback (@cf/openai/gpt-oss-120b -> gpt-oss-20b)
-                    CF-->>API: Structured queries & curator note
-                end
+    alt Cache hit (and shelfHash matches)
+        Cache-->>API: Cached insight
+        API-->>UI: 200 { text, badge/tags/suggestedShelves, cached: true }
+    else Cache miss
+        API->>RL: Check companion quota (5/min · 30 guest / 50 auth)
+        alt Rate limited (429)
+            RL-->>API: Blocked + Retry-After
+            API-->>UI: 429 (Cache-Control: no-store) + deterministic fallback
+            UI-->>User: JawaMascot mood="rate_limited" ("Uttini!") + fallback note
+        else Allowed
+            API->>AI: Generate strict capped JSON
+            alt Provider succeeds
+                AI-->>API: Validated text + optional badge / tags / suggestedShelves
+                API->>Cache: Store in LRU Map + best-effort Firestore REST
+                API-->>UI: 200 { text, cached: false, fallback: false }
+            else Upstream unavailable / missing keys
+                API-->>UI: 503 (Cache-Control: no-store) + deterministic fallback
             end
-            API->>Cache: Store AI output (6h TTL)
         end
-
-        API->>GB: Parallel search per query (strictQuality cover & author filter)
-        GB-->>API: Verified book editions
-        opt Fewer than 6 verified books returned
-            API->>GB: Broad-genre fallback queries
-            GB-->>API: Additional verified editions
-        end
-
-        API-->>UI: HTTP 200 { curatorNote, queries, books, provider, model }
-        UI-->>User: Render staggered Framer Motion book cards
     end
 ```
-
-</details>
 
 ---
 
 ## Firestore Data Model
 
-All personal reader state lives in Cloud Firestore under `users/{uid}` and synchronizes in real time via `onSnapshot`. Shared AI book insights live in a top-level cache collection.
-
 ```text
 firestore/
-├── users/{uid}                         # Profile & reading goals (dailyPageGoal, weeklyTargetDays, goalType)
+├── users/{uid}                         # Profile & reading goals (dailyTarget, weeklyTargetDays, goalType)
 │   ├── library/{bookId}                # Unified book record: shelf, isFavourite, currentPage, totalPages, notes[]
-│   ├── readingLog/{YYYY-MM-DD}         # Daily reading session completion (completed, pagesLogged, minutesLogged)
-│   └── bookshelves/{shelfId}           # Custom user-created bookshelves (name, description, bookCount)
-│       └── books/{bookId}              # Books assigned to a custom bookshelf
-└── bookInsights/{bookId}               # Shared Jawa AI book insights cache (hook, bestFor, vibes, pacing, similarQueries)
+│   ├── readingLog/{YYYY-MM-DD}         # Daily reading session logs (completed, pagesLogged, minutesLogged)
+│   ├── insights/shelfVibe              # Per-user Shelf Vibe Check cache (text, tags, suggestedShelves, shelfHash)
+│   ├── bookshelves/{shelfId}           # Custom user-created bookshelves (name, description, bookCount)
+│   │   └── books/{bookId}              # Books assigned to a custom bookshelf
+│   └── favourites/{favId}              # Legacy compatibility collection (auto-cleaned on unfavourite)
+├── bookInsights/{bookId}               # Shared Jawa AI literary notes cache (write-once immutable)
+└── aiCache/{cacheId}                   # Shared AI companion cache: recap_{id}_{bucket} & match_{id}_{tasteHash}
 ```
 
 ### Security Rules Summary (`firestore.rules`)
 
 | Collection Path | Read Access | Write Access | Validation Guards |
 | :--- | :--- | :--- | :--- |
-| `users/{uid}` | Owner only | Owner create/update/delete | Max 20 fields; bounded string lengths and goal ranges (`1..2000` pages, `1..7` weekly days) |
-| `users/{uid}/library/{bookId}` | Owner only | Owner create/update/delete | Allowed shelves (`reading`, `want-to-read`, `finished`), page bounds (`0..50000`), max 100 notes |
-| `users/{uid}/readingLog/{dateKey}` | Owner only | Owner create/update/delete | Enforces `YYYY-MM-DD` document IDs, max 8 fields, bounded pages/minutes |
-| `users/{uid}/bookshelves/{shelfId}` | Owner only | Owner create/update/delete | Required non-empty `name` (`<= 120` chars), bounded metadata and nested `books/{bookId}` |
-| `bookInsights/{bookId}` | Public (`true`) | Authenticated create-only (`update`/`delete` denied) | Strict key allowlist, validated `bookId` pattern, bounded hook and array sizes |
-| `/{document=**}` | Denied | Denied | Catch-all default deny rule |
+| `users/{uid}` | Owner only | Owner R/C/U/D | Max 20 fields; bounded strings and goal ranges (`1..2000`, `1..7`) |
+| `users/{uid}/library/{bookId}` | Owner only | Owner R/C/U/D | Allowed shelves, page bounds (`0..50000`), max 100 notes |
+| `users/{uid}/readingLog/{dateKey}` | Owner only | Owner R/C/U/D | Enforces `YYYY-MM-DD` IDs, max 8 fields, bounded pages/minutes |
+| `users/{uid}/insights/shelfVibe` | Owner only | Owner C/U/D | `isValidAiCacheDoc` allowlist (`mode`, `text`, `tags`, `badge`, `suggestedShelves`, `shelfHash`, `progressBucket`, `updatedAt`) |
+| `users/{uid}/bookshelves/{shelfId}` | Owner only | Owner R/C/U/D | Required `name` (`<= 120` chars), bounded nested `books/{bookId}` |
+| `bookInsights/{bookId}` | Public (`true`) | Auth create-only | Strict key allowlist, validated `bookId` pattern |
+| `aiCache/{cacheId}` | Public (`true`) | Auth create-only | Enforces `^(recap\|match)_[A-Za-z0-9_-]{1,100}$` + `isValidAiCacheDoc` |
+| `/{document=**}` | Denied | Denied | Default deny catch-all |
 
 ---
 
@@ -313,8 +232,8 @@ firestore/
 
 - **Node.js 18+** and **npm**
 - A **Firebase** project with **Authentication** (Email/Password and Google provider) and **Cloud Firestore** enabled
-- At least one AI provider key (**Groq** recommended as primary, plus **OpenRouter** and **Cloudflare Workers AI** for automatic fallback)
 - A **Google Books API** key
+- At least one AI provider key (**Groq** recommended as primary, plus **OpenRouter** and **Cloudflare Workers AI** for automatic fallback)
 
 ### 1. Clone and Install
 
@@ -326,40 +245,33 @@ npm install
 
 ### 2. Configure Environment Variables
 
-Copy `.env.example` to `.env.local` and fill in your credentials:
-
-```bash
-cp .env.example .env.local
-```
+Create `.env.local` with the required values (never commit real secrets):
 
 ```env
-# Public Site URL (used for OpenRouter HTTP-Referer header)
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
+# Public Site URL (canonical URLs, sitemap.xml, OpenRouter HTTP-Referer)
+NEXT_PUBLIC_SITE_URL=https://bookify-owl.netlify.app
 
-# Multi-Provider AI Client (cascades Groq -> OpenRouter -> Cloudflare Workers AI)
-# Tier 1: Primary (Groq)
+# Google Books API (server-only)
+GOOGLE_BOOKS_API_KEY=your_google_books_api_key
+
+# Multi-Provider AI Client (server-only; cascades Groq -> OpenRouter -> Cloudflare)
 GROQ_API_KEY=your_groq_api_key
-
-# Tier 2: Fallback 1 (OpenRouter free router)
 OPENROUTER_API_KEY=your_openrouter_api_key
-
-# Tier 3: Fallback 2 (Cloudflare Workers AI)
 CLOUDFLARE_ACCOUNT_ID=your_cloudflare_account_id
 CLOUDFLARE_API_TOKEN=your_cloudflare_api_token
-
-# Optional: override provider priority (default: groq,openrouter,cloudflare)
+# Optional override:
 # AI_PROVIDER_ORDER=groq,openrouter,cloudflare
-
-# Google Books API
-GOOGLE_BOOKS_API_KEY=your_google_books_api_key
 
 # Firebase (Authentication & Cloud Firestore)
 NEXT_PUBLIC_FIREBASE_API_KEY=your_firebase_api_key
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project.firebasestorage.app
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
 NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id
+
+# Optional: Firebase App Check (reCAPTCHA v3)
+# NEXT_PUBLIC_RECAPTCHA_V3_SITE_KEY=your_recaptcha_site_key
 ```
 
 ### 3. Run Locally
@@ -368,25 +280,22 @@ NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-### Available Scripts
-
 | Command | Description |
 | :--- | :--- |
 | `npm run dev` | Start the Next.js development server |
 | `npm run build` | Build the production application |
 | `npm run start` | Run the compiled production server |
 | `npm run lint` | Run ESLint via `next lint` |
+| `npx tsc --noEmit -p .` | Run TypeScript type checking |
 
 ---
 
 ## Deployment Checklist
 
-1. **Set Environment Variables (Netlify or Vercel):** Add every variable from `.env.local` in your hosting dashboard, setting `NEXT_PUBLIC_SITE_URL` to your production URL (for example, `https://bookify-owl.netlify.app`). Keep `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `GOOGLE_BOOKS_API_KEY` as server-side secrets.
-2. **Deploy Firestore Security Rules:** Publish `firestore.rules` to your Firebase project so owner-scoped library collections and write-once `bookInsights` caching are enforced in production:
+1. **Set Environment Variables (Netlify or Vercel):** Configure all server-only secrets (`GOOGLE_BOOKS_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`) and public Firebase/site variables (`NEXT_PUBLIC_SITE_URL=https://bookify-owl.netlify.app`).
+2. **Deploy Firestore Security Rules:** Publish `firestore.rules` so `users/{uid}`, `bookInsights`, `aiCache`, and `users/{uid}/insights/shelfVibe` rules are live:
    ```bash
    firebase deploy --only firestore:rules
    ```
-3. **Authorize Production Domain in Firebase Auth:** In the Firebase Console, go to **Authentication -> Settings -> Authorized domains** and add your production hostname (and any custom preview domains) so Google OAuth sign-in succeeds.
-4. **Verify Smoke Tests:** Test guest mood search (`/explore?mode=vibe`), Quick Preview Drawer sample links, Google sign-in, shelf persistence across reloads, and Light/Dark theme switching.
+3. **Authorize Production Domain in Firebase Auth:** Add `bookify-owl.netlify.app` (and any preview domains) under **Authentication → Settings → Authorized domains**.
+4. **Verify Smoke Tests:** Test `/explore?mode=vibe` with a cross-media seed, **"Jawa, catch me up"** on home & book details, **"Why You'll Like This"** on details & Quick Preview Drawer, **Shelf Vibe Check** + **Create Shelf** on `/bookshelves`, sign-out/switch hygiene, and Light/Dark theme switching.

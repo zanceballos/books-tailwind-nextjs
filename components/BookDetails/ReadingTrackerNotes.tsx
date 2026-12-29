@@ -25,6 +25,11 @@ import {
   type BookNoteType,
 } from "../../hooks/useReaderStore";
 import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
+import {
+  JawaRecapButton,
+  JawaRecapPanel,
+  useJawaRecap,
+} from "../JawaRecapControl";
 import { ReadingRhythmIllustration } from "../illustrations/EditorialIllustrations";
 import { useEditorialToast } from "../ui/ToastProvider";
 import { useConfirm } from "../ui/ConfirmModal";
@@ -83,6 +88,35 @@ export function ReadingTrackerNotes({ book }: ReadingTrackerNotesProps) {
     knownTotalPages,
     dailyPagesPace
   );
+
+  const parsedDraftPage = Number.parseInt(draftPageInput, 10);
+  const effectivePage =
+    Number.isFinite(parsedDraftPage) && parsedDraftPage >= 0
+      ? knownTotalPages
+        ? Math.min(parsedDraftPage, knownTotalPages)
+        : parsedDraftPage
+      : sliderPage;
+  const effectiveProgress = calculateBookProgress(
+    effectivePage,
+    knownTotalPages,
+    dailyPagesPace
+  );
+
+  const {
+    recap,
+    cooldownSeconds,
+    trigger: handleCatchMeUp,
+    dismiss: handleDismissRecap,
+  } = useJawaRecap({
+    volumeId: book.id,
+    title: book.title,
+    authors: book.authors,
+    categories: book.categories,
+    description: book.description,
+    pagesRead: effectivePage,
+    totalPages: knownTotalPages,
+    progressPercent: effectiveProgress.percentage,
+  });
 
   const commitPageChange = (nextPage: number, overrideTotal?: number | null) => {
     const resolvedTotal =
@@ -229,16 +263,25 @@ export function ReadingTrackerNotes({ book }: ReadingTrackerNotesProps) {
           </Text>
         </Box>
 
-        <Text
-          fontSize="sm"
-          fontWeight={600}
-          color={EDITORIAL_TOKENS.colors.accent}
-        >
-          {progress.percentage}% complete
-        </Text>
+        <HStack spacing={2.5} flexShrink={0}>
+          <JawaRecapButton
+            isLoading={recap.status === "searching"}
+            cooldownSeconds={cooldownSeconds}
+            onClick={handleCatchMeUp}
+          />
+          <Text
+            fontSize="sm"
+            fontWeight={600}
+            color={EDITORIAL_TOKENS.colors.accent}
+          >
+            {progress.percentage}% complete
+          </Text>
+        </HStack>
       </Flex>
 
-      <Flex align="center" gap={4} flexWrap="wrap">
+      <JawaRecapPanel recap={recap} onDismiss={handleDismissRecap} mt={0} />
+
+      <Flex align="center" gap={4} flexWrap="wrap" mt={recap.status !== "idle" ? 4 : 0}>
         <Slider
           aria-label="Current page progress"
           min={0}

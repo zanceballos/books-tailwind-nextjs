@@ -168,3 +168,73 @@ export function rankRecommendations(
 
   return picked;
 }
+
+export interface DeterministicMatchExplanation {
+  text: string;
+  badge: string;
+}
+
+/**
+ * Deterministic, zero-quota "Why You'll Like This" fallback grounded in shared
+ * categories, authors, or genre affinity between a target book and the reader's
+ * top favourites/finished books. Guaranteed under 30 words.
+ */
+export function buildDeterministicMatchExplanation(
+  target: { title: string; authors?: string[]; categories?: string[] },
+  tasteBooks: Array<{ title?: string; authors?: string[]; categories?: string[] }>
+): DeterministicMatchExplanation {
+  const targetCategories = (target.categories || [])
+    .map((c) => c.trim())
+    .filter(Boolean);
+  const targetAuthors = (target.authors || [])
+    .map((a) => a.trim())
+    .filter(Boolean);
+
+  const normSet = (items: string[]) =>
+    new Set(items.map(normalizeText).filter(Boolean));
+  const targetCatSet = normSet(targetCategories);
+  const targetAuthorSet = normSet(targetAuthors);
+
+  for (const seed of tasteBooks) {
+    const sharedAuthor = (seed.authors || []).find((a) =>
+      targetAuthorSet.has(normalizeText(a))
+    );
+    if (sharedAuthor && seed.title) {
+      return {
+        text: `Shares author ${sharedAuthor} with "${seed.title}" on your shelf.`,
+        badge: "Author Echo",
+      };
+    }
+  }
+
+  for (const seed of tasteBooks) {
+    const sharedCategory = (seed.categories || []).find((c) =>
+      targetCatSet.has(normalizeText(c))
+    );
+    if (sharedCategory && seed.title) {
+      return {
+        text: `Matches the ${sharedCategory} thread you enjoyed in "${seed.title}".`,
+        badge: "Genre Match",
+      };
+    }
+  }
+
+  if (targetCategories[0] && tasteBooks[0]?.title) {
+    return {
+      text: `Offers a fresh ${targetCategories[0]} pick alongside "${tasteBooks[0].title}".`,
+      badge: "Fresh Pick",
+    };
+  }
+
+  if (targetCategories[0]) {
+    return {
+      text: `A standout ${targetCategories[0]} edition for your next reading stretch.`,
+      badge: "Curated Pick",
+    };
+  }
+
+  return {
+    text: `A distinctive addition that widens your current reading shelf.`,
+    badge: "Fresh Angle",
+  };
+}

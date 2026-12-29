@@ -58,6 +58,7 @@ import { BookCover } from "../BookUI/BookCover";
 import { useQuickPreview } from "../BookUI/QuickPreviewDrawer";
 import { BookQuickActions } from "../BookUI/BookQuickActions";
 import { ScheduleReadingWidget } from "../BookUI/ScheduleReadingWidget";
+import ShelfVibeCheckCard from "./ShelfVibeCheckCard";
 import AddBookshelfModal from "../Bookshelves/AddBookshelfModal";
 import EditBookshelfModal from "../Bookshelves/EditBookshelfModal";
 import { BookifyOwl } from "../mascots/BookifyOwl";
@@ -843,6 +844,9 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
           </Box>
         </SimpleGrid>
 
+        {/* Shelf Vibe Check & Gap Analysis (mode: "vibe") */}
+        <ShelfVibeCheckCard />
+
         {/* Clean Underline Tabbed Shelf View */}
         <Tabs index={tabIndex} onChange={setTabIndex} variant="unstyled">
           <TabList
@@ -1129,7 +1133,7 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
                       >
                         <Box
                           as={NextLink}
-                          href={`/bookshelves/shelve/${shelf.id}`}
+                          href={`/bookshelves/shelve/${encodeURIComponent(shelf.id)}`}
                           minW={0}
                           pr={4}
                           flex={1}
@@ -1195,7 +1199,7 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
                           />
                           <IconButton
                             as={NextLink}
-                            href={`/bookshelves/shelve/${shelf.id}`}
+                            href={`/bookshelves/shelve/${encodeURIComponent(shelf.id)}`}
                             aria-label="Open shelf"
                             size="xs"
                             variant="ghost"

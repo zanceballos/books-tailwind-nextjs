@@ -1,0 +1,119 @@
+%% Bookify — State Machines & Lifecycles (Grounded in repository code)
+%% Caption: Three real state machines: (1) Firestore Domain Hydration,
+%% (2) Shelved Book Reading Lifecycle, (3) Jawa AI Insight Card & Provider Circuit Breaker.
+
+flowchart TB
+    %% ===== LEGEND =====
+    subgraph Legend["Legend"]
+        direction LR
+        ST["State Node"]:::state
+        TR{{"Guard / Trigger"}}:::gate
+        OK["Healthy / Done State"]:::ok
+        ER["Error / Cooldown State"]:::err
+        TG(["Timer / Rule Pill"]):::pill
+    end
+
+    %% ===== 1. FIRESTORE HYDRATION STATE MACHINE =====
+    subgraph Hyd["1 · Firestore Domain Hydration (hooks/useReaderStore.ts)"]
+        direction LR
+        H_IDLE["idle<br/>Signed out / unmounted"]:::state
+        H_HYD["hydrating<br/>Initial snapshot load"]:::state
+        H_SYNC["synced<br/>hasHydratedOnce = true"]:::ok
+        H_STALE["stale<br/>Cached copy · re-syncing"]:::state
+        H_ERR["error<br/>isQuotaOrPermissionError?"]:::err
+        H_PILL(["300ms delay pill<br/>avoids flash on fast hits"]):::pill
+
+        H_IDLE -- "uid set / authLoading" --> H_HYD
+        H_HYD -- "onSnapshot OK" --> H_SYNC
+        H_HYD -- "listener err" --> H_ERR
+        H_SYNC -- "retrySync()" --> H_STALE
+        H_STALE -- "onSnapshot OK" --> H_SYNC
+        H_STALE -- "listener err" --> H_ERR
+        H_ERR -- "retrySync() (hasHydratedOnce)" --> H_STALE
+        H_ERR -- "retrySync() (first load)" --> H_HYD
+        H_SYNC -- "sign out (uid=null)" --> H_IDLE
+        H_HYD -.UI pill.-> H_PILL
+        H_STALE -.UI pill.-> H_PILL
+    end
+
+    %% ===== 2. BOOK SHELF & READING LIFECYCLE =====
+    subgraph BookLC["2 · Shelved Book Reading Lifecycle (ShelfType + updateProgress)"]
+        direction LR
+        B_NONE["Unshelved<br/>shelf = null"]:::state
+        B_WTR["want-to-read<br/>Saved to TBR"]:::state
+        B_READ["reading<br/>startedAt stamped"]:::state
+        B_FIN["finished<br/>finishedAt · page = total"]:::ok
+        B_DEL{{"!isFavourite &<br/>notes.length == 0?"}}:::gate
+        B_PURGE[("Delete library doc<br/>users/{uid}/library/{id}")]:::store
+
+        B_NONE -- "addToShelf(want-to-read)" --> B_WTR
+        B_NONE -- "addToShelf(reading) / progress>0" --> B_READ
+        B_NONE -- "addToShelf(finished)" --> B_FIN
+        B_WTR -- "moveToShelf / currentPage > 0" --> B_READ
+        B_READ -- "moveToShelf / page >= total" --> B_FIN
+        B_FIN -- "moveToShelf(reading) / clears finishedAt" --> B_READ
+        B_READ -- "moveToShelf(want-to-read)" --> B_WTR
+        B_WTR -- "removeFromShelf" --> B_DEL
+        B_READ -- "removeFromShelf" --> B_DEL
+        B_FIN -- "removeFromShelf" --> B_DEL
+        B_DEL -- "Yes" --> B_PURGE
+        B_DEL -- "No (keep fav/notes)" --> B_NONE
+    end
+
+    %% ===== 3. JAWA AI INSIGHTS CARD & CIRCUIT BREAKER =====
+    subgraph AiLC["3 · Jawa AI Insight Card & Provider Circuit Breaker (JawaInsightsCard.tsx + lib/ai.ts)"]
+        direction LR
+        subgraph Card["Insight Card UI Lifecycle"]
+            direction LR
+            C_CHK["checkingCache<br/>mem → FS → GET (0-tok)"]:::state
+            C_HIT["Ready (Cached)<br/>cached = true"]:::ok
+            C_IDLE["Idle Prompt<br/>Explicit click required"]:::state
+            C_GEN["generating<br/>POST /api/ai/book-insights"]:::state
+            C_COOL["Cooldown (429)<br/>Timer 5–120s"]:::err
+            C_ERR["Error Notice<br/>Retry allowed"]:::err
+
+            C_CHK -- "cache hit" --> C_HIT
+            C_CHK -- "cache miss" --> C_IDLE
+            C_IDLE -- "user clicks Generate" --> C_GEN
+            C_HIT -- "forceRefresh" --> C_GEN
+            C_GEN -- "200 OK (+FS save)" --> C_HIT
+            C_GEN -- "HTTP 429" --> C_COOL
+            C_COOL -- "timer == 0" --> C_IDLE
+            C_GEN -- "503 / err" --> C_ERR
+            C_ERR -- "retry click" --> C_GEN
+        end
+
+        subgraph CB["Multi-Provider Circuit Breaker"]
+            direction LR
+            P_RDY["Provider Ready<br/>Groq → OpenRouter → CF"]:::ok
+            P_CHK{{"Error Class?"}}:::gate
+            P_RL["Rate-Limit Cooldown<br/>60s skip"]:::err
+            P_AUTH["Auth/Billing Cooldown<br/>5m skip"]:::err
+            P_NEXT["Cascade Next Provider<br/>5xx · 12s timeout · bad JSON"]:::state
+            P_TAG(["Reset on success or<br/>API key fingerprint change"]):::pill
+
+            P_RDY -- "model failed" --> P_CHK
+            P_CHK -- "429" --> P_RL
+            P_CHK -- "401/402/403" --> P_AUTH
+            P_CHK -- "5xx / timeout / JSON" --> P_NEXT
+            P_RL -- "TTL elapsed" --> P_RDY
+            P_AUTH -- "TTL elapsed" --> P_RDY
+            P_NEXT -.next tier.-> P_RDY
+            P_TAG -.governs.-> P_RDY
+        end
+    end
+
+    %% ===== STYLES =====
+    classDef state fill:#E8EFFC,stroke:#36558F,stroke-width:1.6px,color:#182642
+    classDef ok fill:#E8F5E9,stroke:#2E6F40,stroke-width:1.8px,color:#112F19
+    classDef err fill:#FCE8EC,stroke:#9C2F49,stroke-width:1.6px,color:#3B0F1A
+    classDef gate fill:#FFF4DC,stroke:#9A6B16,stroke-width:1.8px,color:#3B2704
+    classDef store fill:#EFE9FA,stroke:#5B3D8C,stroke-width:1.8px,color:#231638
+    classDef pill fill:#F3F1F5,stroke:#6F667A,stroke-width:1.2px,color:#2E2836,stroke-dasharray:3 2
+
+    style Legend fill:#FAF9FC,stroke:#CFCAD6,stroke-width:1px,color:#4E4658
+    style Hyd fill:#F4F7FE,stroke:#9BB1DB,stroke-width:1.4px,color:#1E355E
+    style BookLC fill:#F2F8F3,stroke:#9AC4A1,stroke-width:1.4px,color:#1A4522
+    style AiLC fill:#FDF4F1,stroke:#D9A091,stroke-width:1.4px,color:#5C2719
+    style Card fill:#FFF9F7,stroke:#DFB4A7,stroke-width:1.2px,color:#5C2719
+    style CB fill:#FFFBF0,stroke:#D9B86C,stroke-width:1.2px,color:#5C3E08

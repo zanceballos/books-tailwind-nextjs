@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 920" width="1560" height="920" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif">
+<defs>
+    <pattern id="dotgrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#E3DFE9"/>
+    </pattern>
+    <filter id="paperShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="1.5" dy="2.5" stdDeviation="2" flood-color="#2D2438" flood-opacity="0.06"/>
+    </filter>
+    <style>
+      .sketch-title { font-family: 'Georgia', 'Fraunces', serif; font-weight: 700; fill: #23192D; }
+      .sketch-sub { font-size: 12.5px; fill: #635870; }
+      .zone-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+      .card-title { font-size: 12.5px; font-weight: 700; }
+      .card-desc { font-size: 10.2px; }
+      .edge-label { font-size: 9.8px; font-weight: 600; fill: #3E334B; }
+      .callout-title { font-family: 'Comic Sans MS', 'Bradley Hand', 'Chalkboard SE', cursive; font-size: 11px; font-weight: 700; fill: #4A3808; }
+      .callout-body { font-family: 'Comic Sans MS', 'Bradley Hand', 'Chalkboard SE', cursive; font-size: 10px; fill: #5E4A16; }
+    </style>
+  </defs>
+<rect width="1560" height="920" fill="#FCFBFE"/>
+<rect width="1560" height="920" fill="url(#dotgrid)"/>
+<text x="34" y="42" class="sketch-title" font-size="25">Bookify — Entity, Lifecycle &amp; Access Map</text>
+<text x="34" y="64" class="sketch-sub">Cloud Firestore Security Rules (v2) · Collection Schemas · Ownership &amp; Size Bounds · Write-Once Global AI Cache · Legacy Cleanup &amp; Cloudinary</text>
+<path d="M 33.9 76.3 Q 108.6 76.1 183.2 75.4 Q 257.8 75.8 332.4 75.8 Q 407.0 75.8 481.6 75.2 Q 556.2 76.0 630.8 76.4 Q 705.4 76.0 780.0 76.4 Q 854.6 76.0 929.2 75.7 Q 1003.8 76.3 1078.4 76.4 Q 1153.0 75.6 1227.6 75.8 Q 1302.2 76.5 1376.8 76.5 Q 1451.4 76.3 1526.0 75.9" fill="none" stroke="#D7D0DF" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 44.7 96.3 L 316.2 95.5 Q 329.9 96.5 330.4 110.1 L 330.1 631.4 Q 329.9 646.0 316.6 645.9 L 43.7 645.9 Q 30.6 646.5 30.4 632.4 L 30.2 110.1 Q 29.5 95.3 43.8 96.6 Z" fill="#F4F7FE" stroke="#9BB1DB" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="44" y="116" class="zone-label" fill="#1E355E">Actors &amp; Security Boundaries (firestore.rules v2)</text>
+<path d="M 373.9 95.4 L 696.2 95.5 Q 709.4 96.1 709.8 110.5 L 709.4 349.3 Q 710.7 364.0 695.7 363.9 L 374.1 364.5 Q 359.4 364.5 360.2 350.7 L 360.3 110.3 Q 359.5 95.5 373.7 95.5 Z" fill="#F6F2FC" stroke="#B9A4DB" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="374" y="116" class="zone-label" fill="#3B2660">Global Shared AI Cache (Top-level)</text>
+<path d="M 373.4 386.6 L 695.3 385.5 Q 710.0 386.3 709.8 399.8 L 709.4 632.2 Q 709.5 646.0 695.5 645.8 L 374.4 645.5 Q 360.6 646.3 359.8 632.1 L 360.5 400.6 Q 360.7 386.4 373.8 386.5 Z" fill="#FDF4F1" stroke="#D9A091" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="374" y="406" class="zone-label" fill="#5C2719">External Media Storage</text>
+<path d="M 754.0 96.6 L 1515.4 95.4 Q 1529.3 96.0 1530.5 110.0 L 1530.6 631.8 Q 1529.7 646.1 1516.4 646.2 L 754.4 645.5 Q 739.3 646.0 739.9 632.1 L 739.6 110.4 Q 740.4 96.3 754.2 95.7 Z" fill="#F2F8F3" stroke="#9AC4A1" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="754" y="116" class="zone-label" fill="#1A4522">Private User Subtree (users/{userId}/**)</text>
+<path d="M 304.0 175.0 C 332.0 175.0, 358.0 181.0, 386.0 181.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 379.0 183.6 L 386.0 181.0 L 380.7 175.7" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 304.0 275.0 C 335.1 269.5, 342.2 175.5, 386.0 181.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 379.2 184.2 L 386.0 181.0 L 380.2 176.2" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 304.0 275.0 C 332.0 275.0, 358.0 269.0, 386.0 269.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 380.7 274.3 L 386.0 269.0 L 379.0 266.4" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 535.0 240.0 C 535.0 212.0, 535.0 252.0, 535.0 224.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 539.0 230.3 L 535.0 224.0 L 531.0 230.3" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 180.0 304.0 C 180.0 332.0, 180.0 326.0, 180.0 354.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 176.0 347.7 L 180.0 354.0 L 184.0 347.7" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 304.0 390.0 C 374.4 357.1, 668.4 151.1, 768.0 184.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 760.7 185.8 L 768.0 184.0 L 763.2 178.2" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 304.0 390.0 C 387.0 378.2, 681.0 300.2, 768.0 312.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 761.2 315.1 L 768.0 312.0 L 762.3 307.2" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 304.0 390.0 C 386.3 401.7, 680.3 509.7, 768.0 498.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 762.3 502.8 L 768.0 498.0 L 761.2 494.9" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1124.0 184.0 C 1152.0 184.0, 1130.0 184.0, 1158.0 184.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 1151.7 188.0 L 1158.0 184.0 L 1151.7 180.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 946.0 230.0 C 946.0 258.0, 946.0 230.0, 946.0 258.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 942.0 251.7 L 946.0 258.0 L 950.0 251.7" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1330.0 230.0 C 1330.0 258.0, 1330.0 230.0, 1330.0 258.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round"/>
+<path d="M 1326.0 251.7 L 1330.0 258.0 L 1334.0 251.7" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 946.0 366.0 C 946.0 394.0, 946.0 350.0, 946.0 378.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 942.0 371.7 L 946.0 378.0 L 950.0 371.7" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1330.0 340.0 C 1330.0 368.0, 1330.0 326.0, 1330.0 354.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 1326.0 347.7 L 1330.0 354.0 L 1334.0 347.7" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1330.0 542.0 C 1330.0 570.0, 1330.0 528.0, 1330.0 556.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 1326.0 549.7 L 1330.0 556.0 L 1334.0 549.7" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 684.0 481.0 C 779.8 505.8, 1272.0 339.8, 1261.2 230.0" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 1265.8 235.9 L 1261.2 230.0 L 1257.8 236.7" fill="none" stroke="#594D66" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 56.0 175.0 C -42.2 175.0, -42.2 580.0, 56.0 580.0" fill="none" stroke="#9C2F49" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 50.6 574.8 L 56.0 580.0 L 58.4 572.9" fill="none" stroke="#9C2F49" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#paperShadow)">
+<path d="M 66.1 146.5 L 294.0 145.6 Q 303.9 146.6 304.2 156.5 L 304.3 193.4 Q 304.5 204.4 294.2 203.9 L 66.0 203.5 Q 56.2 204.1 56.1 193.8 L 55.6 155.5 Q 56.1 146.0 66.6 146.4 Z" fill="#E8EFFC" stroke="#36558F" stroke-width="1.65"/>
+</g>
+<text x="180" y="172.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#182642">Guest / Unauthenticated</text>
+<text x="180" y="186.0" text-anchor="middle" class="card-desc" fill="#415680">request.auth == null</text>
+<g filter="url(#paperShadow)">
+<path d="M 66.5 246.4 L 294.6 246.4 Q 303.8 246.3 303.8 255.4 L 304.5 294.5 Q 304.2 304.5 294.4 303.9 L 65.8 304.2 Q 56.1 304.2 56.5 294.3 L 55.9 256.0 Q 56.1 246.0 66.0 245.8 Z" fill="#E8EFFC" stroke="#36558F" stroke-width="1.65"/>
+</g>
+<text x="180" y="272.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#182642">Signed-in Reader</text>
+<text x="180" y="286.0" text-anchor="middle" class="card-desc" fill="#415680">request.auth != null</text>
+<g filter="url(#paperShadow)">
+<path d="M 71.7 353.9 Q 180.5 353.9 288.5 354.2 Q 296.4 371.6 304.5 389.8 Q 296.5 407.8 288.6 426.4 Q 180.7 426.0 72.1 426.3 Q 64.5 408.0 56.1 389.5 Q 63.8 372.0 71.7 353.9 Z" fill="#FFF4DC" stroke="#9A6B16" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<text x="180" y="387.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#3B2704">isOwner(userId)</text>
+<text x="180" y="401.0" text-anchor="middle" class="card-desc" fill="#75551D">request.auth.uid == userId</text>
+<g filter="url(#paperShadow)">
+<path d="M 83.3 459.7 L 276.9 460.0 Q 303.6 460.5 303.7 486.7 L 303.9 487.0 Q 303.7 514.2 277.2 514.0 L 83.0 513.8 Q 55.7 514.0 56.3 486.9 L 56.3 487.1 Q 55.8 460.4 83.2 460.1 Z" fill="#F3F1F5" stroke="#6F667A" stroke-width="1.35" stroke-dasharray="4 2.5"/>
+</g>
+<text x="180" y="484.5" text-anchor="middle" class="card-title" font-size="10.6" fill="#2E2836">App Check Enforcement</text>
+<text x="180" y="497.5" text-anchor="middle" class="card-desc" fill="#5F5769">Firebase Console toggle</text>
+<g filter="url(#paperShadow)">
+<path d="M 66.5 547.8 L 293.5 548.6 Q 304.4 547.6 303.6 557.5 L 303.9 602.5 Q 303.5 612.1 294.2 612.2 L 66.2 611.5 Q 56.1 611.7 56.1 602.3 L 55.9 557.8 Q 56.2 548.0 65.6 547.7 Z" fill="#FCE8EC" stroke="#9C2F49" stroke-width="1.65"/>
+</g>
+<text x="180" y="577.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#3B0F1A">/{document=**}</text>
+<text x="180" y="591.0" text-anchor="middle" class="card-desc" fill="#783546">allow read, write: if false</text>
+<g filter="url(#paperShadow)">
+<path d="M 386 147 L 386 215 Q 535 232.1 684 215 L 684 147 Z" fill="#E8F5E9" stroke="#2E6F40" stroke-width="1.8" stroke-linejoin="round"/>
+<ellipse cx="535" cy="147" rx="149" ry="9" fill="#F1FAF2" stroke="#2E6F40" stroke-width="1.7"/>
+</g>
+<text x="535" y="176.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#112F19">bookInsights/{bookId}</text>
+<text x="535" y="190.0" text-anchor="middle" class="card-desc" fill="#3C6345">hook(10-600) · pacing(1-100)</text>
+<text x="535" y="204.0" text-anchor="middle" class="card-desc" fill="#3C6345">bestFor≤5 · vibes≤6 · similar≤5</text>
+<g filter="url(#paperShadow)">
+<path d="M 402.0 239.6 Q 535.3 240.0 668.2 240.0 Q 675.4 255.0 683.4 269.6 Q 675.2 283.3 667.3 297.7 Q 534.5 297.6 401.8 297.5 Q 394.0 283.6 386.4 269.3 Q 394.6 254.9 402.0 239.6 Z" fill="#FFF4DC" stroke="#9A6B16" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+<text x="535" y="266.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#3B2704">Strict Create Rule</text>
+<text x="535" y="280.0" text-anchor="middle" class="card-desc" fill="#75551D">id ^[A-Za-z0-9_-]{1,64}$ · hasOnly</text>
+<g filter="url(#paperShadow)">
+<path d="M 407.0 308.4 L 662.9 308.4 Q 683.9 307.6 683.8 329.1 L 684.0 329.4 Q 683.9 350.4 663.2 350.3 L 407.0 350.2 Q 385.9 350.4 386.0 329.1 L 385.8 329.2 Q 385.7 308.1 407.1 307.8 Z" fill="#F3F1F5" stroke="#6F667A" stroke-width="1.35" stroke-dasharray="4 2.5"/>
+</g>
+<text x="535" y="333.0" text-anchor="middle" class="card-title" font-size="10.6" fill="#2E2836">Write-once · update/delete: false</text>
+<g filter="url(#paperShadow)">
+<path d="M 396.3 438.3 L 673.9 438.4 Q 683.9 438.3 684.4 448.5 L 684.3 514.1 Q 684.3 523.8 674.6 523.6 L 395.8 523.9 Q 386.2 523.6 385.6 513.8 L 386.3 448.3 Q 386.1 438.2 395.5 438.0 Z" fill="#FBEAE5" stroke="#9E4530" stroke-width="1.65"/>
+</g>
+<text x="535" y="464.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#3D180F">Cloudinary Bucket</text>
+<text x="535" y="478.0" text-anchor="middle" class="card-desc" fill="#754336">Unsigned preset: bookify_uploads</text>
+<text x="535" y="492.0" text-anchor="middle" class="card-desc" fill="#754336">JPG/PNG/WebP · max 5 MB</text>
+<text x="535" y="506.0" text-anchor="middle" class="card-desc" fill="#754336">Returns HTTPS secure_url</text>
+<g filter="url(#paperShadow)">
+<path d="M 412.3 545.8 L 657.7 546.3 Q 683.9 545.7 684.2 571.8 L 683.5 572.4 Q 684.0 597.6 657.9 598.2 L 412.0 597.9 Q 385.8 598.2 385.6 571.9 L 386.2 571.8 Q 385.8 545.6 412.4 546.0 Z" fill="#F3F1F5" stroke="#6F667A" stroke-width="1.35" stroke-dasharray="4 2.5"/>
+</g>
+<text x="535" y="569.5" text-anchor="middle" class="card-title" font-size="10.6" fill="#2E2836">Client-side validation only</text>
+<text x="535" y="582.5" text-anchor="middle" class="card-desc" fill="#5F5769">No server-signed upload endpoint</text>
+<g filter="url(#paperShadow)">
+<path d="M 768 147 L 768 221 Q 946 238.1 1124 221 L 1124 147 Z" fill="#E8F5E9" stroke="#2E6F40" stroke-width="1.8" stroke-linejoin="round"/>
+<ellipse cx="946" cy="147" rx="178" ry="9" fill="#F1FAF2" stroke="#2E6F40" stroke-width="1.7"/>
+</g>
+<text x="946" y="172.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#112F19">users/{userId}</text>
+<text x="946" y="186.0" text-anchor="middle" class="card-desc" fill="#3C6345">displayName · email · photoURL · role</text>
+<text x="946" y="200.0" text-anchor="middle" class="card-desc" fill="#3C6345">goalType ∈ pages|minutes · dailyTarget 1..2000</text>
+<text x="946" y="214.0" text-anchor="middle" class="card-desc" fill="#3C6345">weeklyTargetDays 1..7 · keys ≤ 20</text>
+<g filter="url(#paperShadow)">
+<path d="M 768 267 L 768 357 Q 946 374.1 1124 357 L 1124 267 Z" fill="#E8F5E9" stroke="#2E6F40" stroke-width="1.8" stroke-linejoin="round"/>
+<ellipse cx="946" cy="267" rx="178" ry="9" fill="#F1FAF2" stroke="#2E6F40" stroke-width="1.7"/>
+</g>
+<text x="946" y="300.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#112F19">library/{bookId}</text>
+<text x="946" y="314.0" text-anchor="middle" class="card-desc" fill="#3C6345">BookSnapshot + shelf ∈ [reading|want|finished]</text>
+<text x="946" y="328.0" text-anchor="middle" class="card-desc" fill="#3C6345">isFavourite · current/totalPages 0..50000</text>
+<text x="946" y="342.0" text-anchor="middle" class="card-desc" fill="#3C6345">notes[] ≤100 {id,text,type,page} · keys ≤30</text>
+<g filter="url(#paperShadow)">
+<path d="M 791.3 378.1 L 1101.0 377.6 Q 1124.2 377.8 1124.2 401.3 L 1124.3 401.3 Q 1124.4 423.6 1101.0 423.8 L 791.4 424.3 Q 767.9 424.0 768.2 401.1 L 768.2 401.0 Q 768.3 377.5 790.6 377.7 Z" fill="#F3F1F5" stroke="#6F667A" stroke-width="1.35" stroke-dasharray="4 2.5"/>
+</g>
+<text x="946" y="405.0" text-anchor="middle" class="card-title" font-size="10.6" fill="#2E2836">Kept while shelf OR fav OR notes &gt; 0</text>
+<g filter="url(#paperShadow)">
+<path d="M 768 463 L 768 533 Q 946 550.1 1124 533 L 1124 463 Z" fill="#E8F5E9" stroke="#2E6F40" stroke-width="1.8" stroke-linejoin="round"/>
+<ellipse cx="946" cy="463" rx="178" ry="9" fill="#F1FAF2" stroke="#2E6F40" stroke-width="1.7"/>
+</g>
+<text x="946" y="486.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#112F19">readingLog/{dateKey}</text>
+<text x="946" y="500.0" text-anchor="middle" class="card-desc" fill="#3C6345">dateKey ^\d{4}-\d{2}-\d{2}$ · keys ≤ 8</text>
+<text x="946" y="514.0" text-anchor="middle" class="card-desc" fill="#3C6345">completed · pagesLogged ≤10000</text>
+<text x="946" y="528.0" text-anchor="middle" class="card-desc" fill="#3C6345">minutesLogged ≤1440</text>
+<g filter="url(#paperShadow)">
+<path d="M 1158 147 L 1158 221 Q 1330 238.1 1502 221 L 1502 147 Z" fill="#E8F5E9" stroke="#2E6F40" stroke-width="1.8" stroke-linejoin="round"/>
+<ellipse cx="1330" cy="147" rx="172" ry="9" fill="#F1FAF2" stroke="#2E6F40" stroke-width="1.7"/>
+</g>
+<text x="1330" y="179.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#112F19">bookshelves/{shelfId}</text>
+<text x="1330" y="193.0" text-anchor="middle" class="card-desc" fill="#3C6345">name(1-120) · desc≤500 · bookCount≤5000</text>
+<text x="1330" y="207.0" text-anchor="middle" class="card-desc" fill="#3C6345">coverImage · previewImages≤10 · keys≤12</text>
+<g filter="url(#paperShadow)">
+<path d="M 1158 267 L 1158 331 Q 1330 348.1 1502 331 L 1502 267 Z" fill="#E8F5E9" stroke="#2E6F40" stroke-width="1.8" stroke-linejoin="round"/>
+<ellipse cx="1330" cy="267" rx="172" ry="9" fill="#F1FAF2" stroke="#2E6F40" stroke-width="1.7"/>
+</g>
+<text x="1330" y="294.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#112F19">bookshelves/{id}/books/{bookId}</text>
+<text x="1330" y="308.0" text-anchor="middle" class="card-desc" fill="#3C6345">volumeInfo snapshot + addedAt</text>
+<text x="1330" y="322.0" text-anchor="middle" class="card-desc" fill="#3C6345">keys ≤ 25</text>
+<g filter="url(#paperShadow)">
+<path d="M 1179.9 353.8 L 1479.6 354.2 Q 1501.8 354.1 1501.8 376.4 L 1502.4 376.2 Q 1501.8 398.3 1479.7 398.3 L 1180.4 397.7 Q 1158.1 398.3 1158.5 376.3 L 1158.4 376.0 Q 1158.4 354.1 1179.6 353.9 Z" fill="#F3F1F5" stroke="#6F667A" stroke-width="1.35" stroke-dasharray="4 2.5"/>
+</g>
+<text x="1330" y="380.0" text-anchor="middle" class="card-title" font-size="10.6" fill="#2E2836">Batch-delete children on shelf delete</text>
+<g filter="url(#paperShadow)">
+<path d="M 1158 463 L 1158 533 Q 1330 550.1 1502 533 L 1502 463 Z" fill="#E8F5E9" stroke="#2E6F40" stroke-width="1.8" stroke-linejoin="round"/>
+<ellipse cx="1330" cy="463" rx="172" ry="9" fill="#F1FAF2" stroke="#2E6F40" stroke-width="1.7"/>
+</g>
+<text x="1330" y="493.0" text-anchor="middle" class="card-title" font-size="12.2" fill="#112F19">favourites/{favId} (Legacy)</text>
+<text x="1330" y="507.0" text-anchor="middle" class="card-desc" fill="#3C6345">Raw Google volume docs · keys ≤ 25</text>
+<text x="1330" y="521.0" text-anchor="middle" class="card-desc" fill="#3C6345">Compat read via onSnapshot</text>
+<g filter="url(#paperShadow)">
+<path d="M 1179.7 556.4 L 1479.7 556.1 Q 1501.8 556.2 1502.4 578.1 L 1501.7 577.6 Q 1501.9 599.9 1479.9 600.2 L 1180.5 599.7 Q 1157.7 600.3 1157.7 577.9 L 1157.9 577.6 Q 1158.4 556.3 1180.1 555.7 Z" fill="#F3F1F5" stroke="#6F667A" stroke-width="1.35" stroke-dasharray="4 2.5"/>
+</g>
+<text x="1330" y="582.0" text-anchor="middle" class="card-title" font-size="10.6" fill="#2E2836">Auto-deleted on toggleFavourite(false)</text>
+<g filter="url(#paperShadow)">
+<path d="M 33.6 676.4 Q 269.8 676.1 506.5 676.3 Q 513.7 682.5 520.1 689.4 Q 519.9 738.5 519.5 788.1 Q 276.6 788.1 33.5 788.4 Q 33.3 732.7 33.6 676.4 Z" fill="#FFF8DC" stroke="#B5932C" stroke-width="1.5"/>
+<path d="M 506 676 L 506 690 L 520 690" fill="#F3E6B0" stroke="#B5932C" stroke-width="1.2"/>
+</g>
+<text x="46" y="697" class="callout-title">Margin Note · Embedded Notes vs Subcollection</text>
+<text x="46" y="714" class="callout-body">• Reading notes &amp; quotes are embedded inside library/{bookId}.notes[]</text>
+<text x="46" y="728" class="callout-body">  (capped at 100 entries, 2,000 chars each client-side).</text>
+<text x="46" y="742" class="callout-body">• Firestore rule validates list.size() &lt;= 100 but does not inspect</text>
+<text x="46" y="756" class="callout-body">  individual note object keys or string length.</text>
+<g filter="url(#paperShadow)">
+<path d="M 543.6 675.4 Q 778.2 675.4 1012.4 675.5 Q 1018.8 683.0 1025.4 689.9 Q 1025.9 738.4 1025.8 787.4 Q 785.6 788.3 544.6 788.6 Q 543.7 732.2 543.6 675.4 Z" fill="#FFF8DC" stroke="#B5932C" stroke-width="1.5"/>
+<path d="M 1012 676 L 1012 690 L 1026 690" fill="#F3E6B0" stroke="#B5932C" stroke-width="1.2"/>
+</g>
+<text x="556" y="697" class="callout-title">Margin Note · Legacy Compatibility Path</text>
+<text x="556" y="714" class="callout-body">• Legacy users/{uid}/favourites/{favId} is still subscribed read-only</text>
+<text x="556" y="728" class="callout-body">  and merged into data.favourites for older accounts.</text>
+<text x="556" y="742" class="callout-body">• Unfavouriting deletes both the library flag and any matching</text>
+<text x="556" y="756" class="callout-body">  legacy favourites doc (by doc ID or where id == bookId).</text>
+<g filter="url(#paperShadow)">
+<path d="M 1050.4 675.5 Q 1281.8 675.1 1513.7 675.4 Q 1520.9 682.2 1528.3 689.4 Q 1528.2 739.0 1528.1 788.4 Q 1288.9 788.2 1049.8 788.0 Q 1049.8 731.5 1050.4 675.5 Z" fill="#FFF8DC" stroke="#B5932C" stroke-width="1.5"/>
+<path d="M 1514 676 L 1514 690 L 1528 690" fill="#F3E6B0" stroke="#B5932C" stroke-width="1.2"/>
+</g>
+<text x="1062" y="697" class="callout-title">Margin Note · Default-Deny &amp; App Check</text>
+<text x="1062" y="714" class="callout-body">• All unmatched paths hit /{document=**} -&gt; allow read, write: if false.</text>
+<text x="1062" y="728" class="callout-body">• Note: bookInsights/{bookId} allows public read for 0-token reuse</text>
+<text x="1062" y="742" class="callout-body">  and write-once create by any signed-in user (no update/delete).</text>
+<text x="1062" y="756" class="callout-body">• App Check enforcement is toggled in Firebase Console.</text>
+<g><rect x="326.8" y="169.5" width="36.4" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="345.0" y="181.5" text-anchor="middle" class="edge-label">read</text></g>
+<g><rect x="322.1" y="215.4" width="36.4" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="340.3" y="227.4" text-anchor="middle" class="edge-label">read</text></g>
+<g><rect x="307.2" y="263.5" width="75.6" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="345.0" y="275.5" text-anchor="middle" class="edge-label">create once</text></g>
+<g><rect x="498.4" y="253.8" width="53.2" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="525.0" y="265.8" text-anchor="middle" class="edge-label">R/C/U/D</text></g>
+<g><rect x="1120.0" y="175.5" width="42.0" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="1141.0" y="187.5" text-anchor="middle" class="edge-label">1 : N</text></g>
+<g><rect x="925.0" y="235.5" width="42.0" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="946.0" y="247.5" text-anchor="middle" class="edge-label">1 : N</text></g>
+<g><rect x="1309.0" y="235.5" width="42.0" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="1330.0" y="247.5" text-anchor="middle" class="edge-label">1 : N</text></g>
+<g><rect x="966.4" y="397.4" width="92.4" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="1012.6" y="409.4" text-anchor="middle" class="edge-label">coverImage URL</text></g>
+<g><rect x="-41.5" y="369.0" width="47.6" height="17" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#DCD6E6" stroke-width="0.9"/><text x="-17.7" y="381.0" text-anchor="middle" class="edge-label">denied</text></g>
+<path d="M 33.9 866.2 Q 108.6 866.0 183.2 865.5 Q 257.8 866.3 332.4 866.0 Q 407.0 866.3 481.6 865.6 Q 556.2 866.0 630.8 865.6 Q 705.4 866.0 780.0 865.9 Q 854.6 865.7 929.2 865.6 Q 1003.8 865.9 1078.4 866.0 Q 1153.0 865.8 1227.6 866.6 Q 1302.2 866.1 1376.8 866.1 Q 1451.4 866.1 1526.0 866.2" fill="none" stroke="#E0DAE8" stroke-width="1"/>
+<rect x="38" y="877" width="20" height="14" rx="4" fill="#E8EFFC" stroke="#36558F" stroke-width="1.3"/>
+<text x="66" y="888" font-size="10.8" font-weight="600" fill="#463D52">Actor</text>
+<polygon points="135.5,877 147.5,877 152.5,884 147.5,891 135.5,891 130.5,884" fill="#FFF4DC" stroke="#9A6B16" stroke-width="1.3"/>
+<text x="158.5" y="888" font-size="10.8" font-weight="600" fill="#463D52">Access / Rule Gate</text>
+<rect x="307.5" y="877" width="20" height="14" rx="2" fill="#E8F5E9" stroke="#2E6F40" stroke-width="1.3"/><ellipse cx="317.5" cy="879" rx="10" ry="3.5" fill="#F1FAF2" stroke="#2E6F40" stroke-width="1.1"/>
+<text x="335.5" y="888" font-size="10.8" font-weight="600" fill="#463D52">Firestore Collection</text>
+<rect x="497.5" y="878" width="22" height="12" rx="6" fill="#F3F1F5" stroke="#6F667A" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="525.5" y="888" font-size="10.8" font-weight="600" fill="#463D52">Lifecycle / Policy</text>
+<rect x="674.5" y="877" width="20" height="14" rx="4" fill="#FBEAE5" stroke="#9E4530" stroke-width="1.3"/>
+<text x="702.5" y="888" font-size="10.8" font-weight="600" fill="#463D52">External Media</text>
+<rect x="825.5" y="877" width="20" height="14" rx="4" fill="#FCE8EC" stroke="#9C2F49" stroke-width="1.3"/>
+<text x="853.5" y="888" font-size="10.8" font-weight="600" fill="#463D52">Default Deny</text>
+<text x="1524" y="888" text-anchor="end" font-size="10" fill="#827890">Grounded in repo code · docs/diagrams/entity-access-map.tldr</text>
+</svg>
