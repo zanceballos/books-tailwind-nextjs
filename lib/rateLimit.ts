@@ -359,6 +359,7 @@ export async function enforceApiRateLimit(
 
 const CONTROL_CHARS_REGEX = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 const SAFE_BOOK_ID_REGEX = /^[A-Za-z0-9_-]{1,64}$/;
+const INVALID_BOOK_ID_LITERALS = new Set(["undefined", "null", "nan"]);
 const SAFE_LANG_REGEX = /^[a-z]{2}$/i;
 
 export function stripControlChars(input: string): string {
@@ -434,7 +435,10 @@ export function validateAiPrompt(
 }
 
 export function isValidBookId(raw: unknown): raw is string {
-  return typeof raw === "string" && SAFE_BOOK_ID_REGEX.test(raw.trim());
+  if (typeof raw !== "string") return false;
+  const trimmed = raw.trim();
+  if (!SAFE_BOOK_ID_REGEX.test(trimmed)) return false;
+  return !INVALID_BOOK_ID_LITERALS.has(trimmed.toLowerCase());
 }
 
 export function sanitizeLangRestrict(raw: unknown): string | undefined {

@@ -13,6 +13,11 @@ import NextLink from "next/link";
 const BookCardCategories = ({ details }) => {
   const volumeInfo = details?.volumeInfo || {};
   const id = details?.id;
+  const rawId = typeof id === "string" ? id.trim() : "";
+  const detailHref =
+    rawId && !["undefined", "null", "nan"].includes(rawId.toLowerCase())
+      ? `/books/details/${encodeURIComponent(rawId)}`
+      : null;
   const imageLink = volumeInfo.imageLinks?.thumbnail?.replace("http:", "https:");
   const category = volumeInfo.categories?.[0];
   const author = volumeInfo.authors?.[0];
@@ -67,8 +72,9 @@ const BookCardCategories = ({ details }) => {
         </Text>
 
         <Button
-          as={NextLink}
-          href={`/books/details/${id}`}
+          as={detailHref ? NextLink : undefined}
+          href={detailHref || undefined}
+          isDisabled={!detailHref}
           width="80%"
           rounded="3xl"
           colorScheme="gray"

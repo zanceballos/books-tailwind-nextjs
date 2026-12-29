@@ -9,13 +9,18 @@ import { FadeInSection } from "./motion/MotionPrimitives";
 export interface JawaErrorViewProps {
   onReset?: () => void;
   statusCode?: number;
+  isRateLimited?: boolean;
 }
 
 /**
  * Shared Warm Fig & Plum Jawa error surface used by the React Error Boundary,
  * `pages/500.js`, and `pages/_error.js`.
  */
-export function JawaErrorView({ onReset, statusCode }: JawaErrorViewProps) {
+export function JawaErrorView({
+  onReset,
+  statusCode,
+  isRateLimited,
+}: JawaErrorViewProps) {
   const handleRetry = () => {
     if (onReset) {
       onReset();
@@ -23,6 +28,18 @@ export function JawaErrorView({ onReset, statusCode }: JawaErrorViewProps) {
       window.location.reload();
     }
   };
+
+  const eyebrow = isRateLimited
+    ? `${statusCode || 429} · Quota Breather`
+    : statusCode
+    ? `${statusCode} · Sandcrawler Snag`
+    : "Sandcrawler Snag";
+  const heading = isRateLimited
+    ? "Uttini! The Sandcrawler needs a breather."
+    : "M'um m'aloo! Something jammed in the Sandcrawler.";
+  const description = isRateLimited
+    ? "Google Books daily or burst quota was temporarily hit. Please wait a moment and try again."
+    : "Our book-scavenging droids hit a snag. Give it another try.";
 
   return (
     <FadeInSection>
@@ -55,7 +72,7 @@ export function JawaErrorView({ onReset, statusCode }: JawaErrorViewProps) {
           color={EDITORIAL_TOKENS.colors.accent}
           mb={2}
         >
-          {statusCode ? `${statusCode} · Sandcrawler Snag` : "Sandcrawler Snag"}
+          {eyebrow}
         </Text>
 
         <Heading
@@ -66,7 +83,7 @@ export function JawaErrorView({ onReset, statusCode }: JawaErrorViewProps) {
           maxW="600px"
           mb={3}
         >
-          M&apos;um m&apos;aloo! Something jammed in the Sandcrawler.
+          {heading}
         </Heading>
 
         <Text
@@ -77,7 +94,7 @@ export function JawaErrorView({ onReset, statusCode }: JawaErrorViewProps) {
           mb={7}
           lineHeight="1.75"
         >
-          Our book-scavenging droids hit a snag. Give it another try.
+          {description}
         </Text>
 
         <HStack spacing={3} flexWrap="wrap" justify="center">

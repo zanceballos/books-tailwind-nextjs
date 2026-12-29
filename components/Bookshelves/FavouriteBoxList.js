@@ -78,13 +78,20 @@ const FavouriteBoxList = ({ favourites }) => {
           position={"relative"}
         >
           {favourites.length !== 0 &&
-            favourites.map((book, index) => (
+            favourites.map((book, index) => {
+              const rawId = typeof book?.id === "string" ? book.id.trim() : "";
+              const detailHref =
+                rawId &&
+                !["undefined", "null", "nan"].includes(rawId.toLowerCase())
+                  ? `/books/details/${encodeURIComponent(rawId)}`
+                  : null;
+              return (
               <VStack
                 key={book.id || index}
                 spacing={0}
-                as={NextLink}
-                href={`/books/details/${book.id}`}
-                cursor="pointer"
+                as={detailHref ? NextLink : undefined}
+                href={detailHref || undefined}
+                cursor={detailHref ? "pointer" : "default"}
                 transition="transform 0.2s"
                 _hover={{ transform: "translateY(-8px) scale(1.02)" }}
               >
@@ -115,7 +122,8 @@ const FavouriteBoxList = ({ favourites }) => {
                   transition="all 0.3s ease"
                 />
               </VStack>
-            ))}
+              );
+            })}
         </Flex>
 
         <Box

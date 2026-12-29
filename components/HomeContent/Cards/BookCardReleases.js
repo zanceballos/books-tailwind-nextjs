@@ -118,17 +118,28 @@ const BookCardReleases = ({ details }) => {
             </Text>
           </Stack>
 
-          <Button
-            as={NextLink}
-            href={`/books/details/${details.id}`}
-            width="80%"
-            position="absolute"
-            bottom="4"
-            rounded="3xl"
-            colorScheme="gray"
-          >
-            Details
-          </Button>
+          {(() => {
+            const rawId = typeof details?.id === "string" ? details.id.trim() : "";
+            const detailHref =
+              rawId &&
+              !["undefined", "null", "nan"].includes(rawId.toLowerCase())
+                ? `/books/details/${encodeURIComponent(rawId)}`
+                : null;
+            return (
+              <Button
+                as={detailHref ? NextLink : undefined}
+                href={detailHref || undefined}
+                isDisabled={!detailHref}
+                width="80%"
+                position="absolute"
+                bottom="4"
+                rounded="3xl"
+                colorScheme="gray"
+              >
+                Details
+              </Button>
+            );
+          })()}
         </Stack>
       </Box>
     </div>

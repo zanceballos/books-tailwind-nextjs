@@ -43,13 +43,19 @@ const MoreBooks = ({ book }) => {
   const borderColor = useColorModeValue("gray.100", "gray.700");
   const iconBg = useColorModeValue("purple.50", "rgba(128, 90, 213, 0.2)");
 
+  const rawId = typeof book?.id === "string" ? book.id.trim() : "";
+  const detailHref =
+    rawId && !["undefined", "null", "nan"].includes(rawId.toLowerCase())
+      ? `/books/details/${encodeURIComponent(rawId)}`
+      : null;
+
   return (
     <Box>
       <Flex
         align="center"
         gap={3}
-        as={NextLink}
-        href={`/books/details/${book.id}`}
+        as={detailHref ? NextLink : undefined}
+        href={detailHref || undefined}
         bg={bg}
         p={4}
         rounded="xl"

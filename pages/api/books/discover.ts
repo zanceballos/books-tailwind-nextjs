@@ -1,5 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import {
+  GoogleBooksUpstreamError,
+  sanitizeRequestId,
   searchGoogleBooks,
   type GoogleBooksFilter,
   type GoogleBooksOrderBy,
@@ -39,6 +41,7 @@ export default async function handler(
 ) {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
+    res.setHeader("Cache-Control", "no-store");
     return res.status(405).json({ message: "Method not allowed" });
   }
 
@@ -49,6 +52,7 @@ export default async function handler(
   const isbn = readSingle(req.query.isbn, 32);
 
   if (!q && !subject && !inauthor && !intitle && !isbn) {
+    res.setHeader("Cache-Control", "no-store");
     return res.status(400).json({
       books: [],
       totalItems: 0,
@@ -87,7 +91,13 @@ export default async function handler(
   const strictQualityParam = readSingle(req.query.strictQuality, 10);
   const strictQuality = strictQualityParam !== "false";
 
+  const started = Date.now();
+  let requestId: string | null = null;
+
   try {
+    requestId = sanitizeRequestId(req.headers["x-request-id"]);
+    res.setHeader("X-Request-Id", requestId);
+
     const result = await searchGoogleBooks({
       query: { q, subject, inauthor, intitle, isbn },
       orderBy:
@@ -112,15 +122,32 @@ export default async function handler(
 
     res.setHeader(
       "Cache-Control",
-      "public, s-maxage=900, stale-while-revalidate=1800"
+      "public, s-maxage=3600, stale-while-revalidate=86400"
     );
     return res.status(200).json(result);
   } catch (error) {
-    console.error("Error in /api/books/discover:", error);
-    return res.status(502).json({
+    const safeRequestId = requestId || sanitizeRequestId();
+    const upstream = error instanceof GoogleBooksUpstreamError;
+    const status = upstream ? error.status : 500;
+    console.error(
+      JSON.stringify({
+        evt: "books_discover_error",
+        requestId: safeRequestId,
+        status,
+        message: error instanceof Error ? error.message : String(error),
+        latencyMs: Date.now() - started,
+        ...(upstream ? error.meta : {}),
+      })
+    );
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(status).json({
       books: [],
       totalItems: 0,
-      message: "Failed to query the book catalog. Please try again shortly.",
+      requestId: safeRequestId,
+      message:
+        status === 429
+          ? "Google Books quota reached. Please try again shortly."
+          : "Failed to query the book catalog. Please try again shortly.",
     });
   }
 }

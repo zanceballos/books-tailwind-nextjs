@@ -184,6 +184,11 @@ const MINUTES_PER_PAGE = 1.2;
 const DEFAULT_SEARCH_TTL_SECONDS = 900; // 15 minutes
 const DEFAULT_DETAIL_TTL_SECONDS = 3600; // 1 hour
 const MAX_CACHE_ENTRIES = 300;
+const UPSTREAM_TIMEOUT_MS = 8_000;
+const PASSTHROUGH_STATUSES = new Set([400, 401, 403, 404, 429]);
+const SAFE_REQUEST_ID_REGEX = /^[A-Za-z0-9._-]{1,64}$/;
+
+let hasWarnedMissingApiKey = false;
 
 interface CacheEntry<T> {
   value: T;
@@ -191,6 +196,142 @@ interface CacheEntry<T> {
 }
 
 const serverCache = new Map<string, CacheEntry<unknown>>();
+const inFlightRequests = new Map<string, Promise<unknown>>();
+
+export function sanitizeRequestId(raw?: unknown): string {
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (SAFE_REQUEST_ID_REGEX.test(trimmed)) {
+      return trimmed;
+    }
+  }
+  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+}
+
+function getGoogleBooksApiKey(): string | null {
+  const apiKey = process.env.GOOGLE_BOOKS_API_KEY?.trim() || "";
+  if (!apiKey) {
+    if (!hasWarnedMissingApiKey) {
+      hasWarnedMissingApiKey = true;
+      console.warn(
+        JSON.stringify({
+          evt: "google_books_missing_api_key",
+          message:
+            "GOOGLE_BOOKS_API_KEY is missing or empty; requests will fall back to Google's shared unauthenticated IP quota.",
+        })
+      );
+    }
+    return null;
+  }
+  return apiKey;
+}
+
+function mapUpstreamStatus(upstreamStatus: number): number {
+  if (PASSTHROUGH_STATUSES.has(upstreamStatus)) {
+    return upstreamStatus;
+  }
+  if (upstreamStatus >= 500) {
+    return 502;
+  }
+  return 502;
+}
+
+function redactSecrets(text: string, secret: string | null): string {
+  let out = text;
+  if (secret) {
+    out = out.split(secret).join("[REDACTED]");
+  }
+  return out.replace(/([?&]key=)[^&\s"']+/gi, "$1[REDACTED]");
+}
+
+async function fetchGoogleBooksJson<T extends { error?: { message?: string } }>(
+  url: string,
+  options: {
+    revalidate: number;
+    requestId: string;
+    operation: "search" | "detail";
+    bookId?: string;
+    apiKey: string | null;
+  }
+): Promise<{ status: number; json: T | null; bodyText: string; latencyMs: number }> {
+  const started = Date.now();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      signal: controller.signal,
+      next: { revalidate: options.revalidate },
+    } as RequestInit & { next?: { revalidate: number } });
+  } catch (err) {
+    const latencyMs = Date.now() - started;
+    const aborted = (err as Error)?.name === "AbortError";
+    const status = aborted ? 504 : 502;
+    const message = aborted
+      ? "Google Books request timed out"
+      : "Google Books unreachable";
+    const meta = {
+      requestId: options.requestId,
+      operation: options.operation,
+      upstreamStatus: null,
+      latencyMs,
+      ...(options.bookId ? { bookId: options.bookId } : {}),
+    };
+    console.error(
+      JSON.stringify({
+        evt: "google_books_upstream_error",
+        status,
+        message,
+        ...meta,
+      })
+    );
+    throw new GoogleBooksUpstreamError(status, message, meta);
+  } finally {
+    clearTimeout(timer);
+  }
+
+  const latencyMs = Date.now() - started;
+  if (options.operation === "detail" && response.status === 404) {
+    return { status: 404, json: null, bodyText: "", latencyMs };
+  }
+
+  const bodyText = await response.text().catch(() => "");
+  let json: T | null = null;
+  try {
+    json = bodyText ? (JSON.parse(bodyText) as T) : null;
+  } catch {
+    json = null;
+  }
+
+  if (!response.ok || !json || json.error) {
+    const mappedStatus = response.ok ? 502 : mapUpstreamStatus(response.status);
+    const bodySnippet = redactSecrets(bodyText, options.apiKey).slice(0, 300);
+    const errorMessage = redactSecrets(
+      json?.error?.message || `Google Books returned ${response.status}`,
+      options.apiKey
+    );
+    const meta = {
+      requestId: options.requestId,
+      operation: options.operation,
+      upstreamStatus: response.status,
+      latencyMs,
+      bodySnippet,
+      ...(options.bookId ? { bookId: options.bookId } : {}),
+    };
+    console.error(
+      JSON.stringify({
+        evt: "google_books_upstream_error",
+        status: mappedStatus,
+        message: errorMessage,
+        ...meta,
+      })
+    );
+    throw new GoogleBooksUpstreamError(mappedStatus, errorMessage, meta);
+  }
+
+  return { status: response.status, json, bodyText, latencyMs };
+}
 
 function getCached<T>(key: string): T | null {
   const entry = serverCache.get(key);
@@ -781,7 +922,7 @@ function buildSearchUrl(
   query: string,
   options: Omit<GoogleBooksSearchOptions, "query">,
   fetchCount: number
-): string {
+): { url: string; apiKey: string | null } {
   const params = new URLSearchParams();
   params.set("q", query);
   params.set("printType", options.printType ?? "books");
@@ -803,12 +944,12 @@ function buildSearchUrl(
 
   params.set("fields", LIST_FIELDS_PARAM);
 
-  const apiKey = process.env.GOOGLE_BOOKS_API_KEY;
+  const apiKey = getGoogleBooksApiKey();
   if (apiKey) {
     params.set("key", apiKey);
   }
 
-  return `${GOOGLE_BOOKS_BASE_URL}?${params.toString()}`;
+  return { url: `${GOOGLE_BOOKS_BASE_URL}?${params.toString()}`, apiKey };
 }
 
 /**
@@ -866,78 +1007,97 @@ export async function searchGoogleBooks(
     };
   }
 
-  const url = buildSearchUrl(query, options, fetchCount);
-  const response = await fetch(url, {
-    next: { revalidate },
-  } as RequestInit & { next?: { revalidate: number } });
+  const inFlightKey = `inFlight:${cacheKey}`;
+  let pending = inFlightRequests.get(inFlightKey) as
+    | Promise<{
+        books: Book[];
+        rawItems: RawGoogleVolume[];
+        totalItems: number;
+      }>
+    | undefined;
 
-  const json = (await response.json()) as {
-    totalItems?: number;
-    items?: RawGoogleVolume[];
-    error?: { message?: string };
-  };
+  if (!pending) {
+    pending = (async () => {
+      const requestId = sanitizeRequestId();
+      const { url, apiKey } = buildSearchUrl(query, options, fetchCount);
+      const { json } = await fetchGoogleBooksJson<{
+        totalItems?: number;
+        items?: RawGoogleVolume[];
+        error?: { message?: string };
+      }>(url, {
+        revalidate,
+        requestId,
+        operation: "search",
+        apiKey,
+      });
 
-  if (!response.ok || json?.error) {
-    throw new Error(
-      json?.error?.message ||
-        `Google Books search failed with status ${response.status}`
-    );
-  }
+      const pairs: Array<{ book: Book; raw: RawGoogleVolume; score: number }> =
+        [];
+      const seenIds = new Set<string>();
+      const seenSignatures = new Set<string>();
 
-  const pairs: Array<{ book: Book; raw: RawGoogleVolume; score: number }> = [];
-  const seenIds = new Set<string>();
-  const seenSignatures = new Set<string>();
+      for (const item of json?.items ?? []) {
+        const normalized = normalizeGoogleBook(item);
+        if (!normalized) continue;
 
-  for (const item of json.items ?? []) {
-    const normalized = normalizeGoogleBook(item);
-    if (!normalized) continue;
+        if (strictQuality) {
+          const hasCover = Boolean(
+            item?.volumeInfo?.imageLinks?.thumbnail ||
+              item?.volumeInfo?.imageLinks?.smallThumbnail ||
+              normalized.coverUrl
+          );
+          if (!hasCover) continue;
+          if (!hasRealAuthor(normalized.authors)) continue;
+        }
 
-    if (strictQuality) {
-      const hasCover = Boolean(
-        item?.volumeInfo?.imageLinks?.thumbnail ||
-          item?.volumeInfo?.imageLinks?.smallThumbnail ||
-          normalized.coverUrl
-      );
-      if (!hasCover) continue;
-      if (!hasRealAuthor(normalized.authors)) continue;
-    }
+        if (seenIds.has(normalized.id)) continue;
 
-    if (seenIds.has(normalized.id)) continue;
+        const cleanTitle = normalized.title
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        const sig = `${cleanTitle}::${(
+          normalized.authors[0] || ""
+        ).toLowerCase()}`;
+        if (seenSignatures.has(sig)) continue;
 
-    const cleanTitle = normalized.title
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-    const sig = `${cleanTitle}::${(normalized.authors[0] || "").toLowerCase()}`;
-    if (seenSignatures.has(sig)) continue;
+        seenIds.add(normalized.id);
+        seenSignatures.add(sig);
+        pairs.push({
+          book: normalized,
+          raw: cleanRawVolumeCovers(item),
+          score: scoreBookQuality(normalized),
+        });
+      }
 
-    seenIds.add(normalized.id);
-    seenSignatures.add(sig);
-    pairs.push({
-      book: normalized,
-      raw: cleanRawVolumeCovers(item),
-      score: scoreBookQuality(normalized),
+      // If strictQuality is enabled, prioritize items with rich descriptions/categories/ratings
+      const orderedPairs = strictQuality
+        ? pairs.sort((a, b) => b.score - a.score).slice(0, targetCount)
+        : pairs.slice(0, targetCount);
+
+      const books = orderedPairs.map((p) => p.book);
+      const validRawItems = orderedPairs.map((p) => p.raw);
+
+      const totalItems =
+        typeof json?.totalItems === "number" ? json.totalItems : books.length;
+
+      const entry = { books, rawItems: validRawItems, totalItems };
+      setCached(cacheKey, entry, revalidate);
+      return entry;
+    })().finally(() => {
+      inFlightRequests.delete(inFlightKey);
     });
+
+    inFlightRequests.set(inFlightKey, pending);
   }
 
-  // If strictQuality is enabled, prioritize items with rich descriptions/categories/ratings
-  const orderedPairs = strictQuality
-    ? pairs.sort((a, b) => b.score - a.score).slice(0, targetCount)
-    : pairs.slice(0, targetCount);
-
-  const books = orderedPairs.map((p) => p.book);
-  const validRawItems = orderedPairs.map((p) => p.raw);
-
-  const totalItems =
-    typeof json.totalItems === "number" ? json.totalItems : books.length;
-
-  setCached(cacheKey, { books, rawItems: validRawItems, totalItems }, revalidate);
+  const resolved = await pending;
 
   return {
-    books,
-    rawItems: options.includeRaw ? validRawItems : undefined,
-    totalItems,
+    books: resolved.books,
+    rawItems: options.includeRaw ? resolved.rawItems : undefined,
+    totalItems: resolved.totalItems,
     query,
     cached: false,
   };
@@ -975,12 +1135,28 @@ export async function searchCuratedBooks(
   }
 }
 
+export class GoogleBooksUpstreamError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+    public meta: Record<string, unknown> = {}
+  ) {
+    super(message);
+    this.name = "GoogleBooksUpstreamError";
+  }
+}
+
 /**
  * Fetches full volume details for a single Google Books ID (no field truncation).
  */
 export async function getGoogleBookById(
   bookId: string,
-  options?: { country?: string; revalidate?: number; includeRaw?: boolean }
+  options?: {
+    country?: string;
+    revalidate?: number;
+    includeRaw?: boolean;
+    requestId?: string;
+  }
 ): Promise<GoogleBookDetailResult> {
   const cleanId = bookId?.trim();
   if (!cleanId) {
@@ -1004,47 +1180,63 @@ export async function getGoogleBookById(
     };
   }
 
-  const params = new URLSearchParams();
-  params.set("projection", "full");
-  if (country) params.set("country", country);
+  const inFlightKey = `inFlight:${cacheKey}`;
+  let pending = inFlightRequests.get(inFlightKey) as
+    | Promise<{ book: Book; raw: RawGoogleVolume } | null>
+    | undefined;
 
-  const apiKey = process.env.GOOGLE_BOOKS_API_KEY;
-  if (apiKey) params.set("key", apiKey);
+  if (!pending) {
+    const requestId = sanitizeRequestId(options?.requestId);
+    pending = (async () => {
+      const params = new URLSearchParams();
+      params.set("projection", "full");
+      if (country) params.set("country", country);
 
-  const url = `${GOOGLE_BOOKS_BASE_URL}/${encodeURIComponent(
-    cleanId
-  )}?${params.toString()}`;
+      const apiKey = getGoogleBooksApiKey();
+      if (apiKey) params.set("key", apiKey);
 
-  const response = await fetch(url, {
-    next: { revalidate },
-  } as RequestInit & { next?: { revalidate: number } });
+      const url = `${GOOGLE_BOOKS_BASE_URL}/${encodeURIComponent(
+        cleanId
+      )}?${params.toString()}`;
 
-  if (response.status === 404) {
+      const { status, json } = await fetchGoogleBooksJson<
+        RawGoogleVolume & { error?: { message?: string } }
+      >(url, {
+        revalidate,
+        requestId,
+        operation: "detail",
+        bookId: cleanId,
+        apiKey,
+      });
+
+      if (status === 404 || !json) {
+        return null;
+      }
+
+      const book = normalizeGoogleBook(json);
+      if (!book) {
+        return null;
+      }
+
+      const cleanedRaw = cleanRawVolumeCovers(json);
+      const entry = { book, raw: cleanedRaw };
+      setCached(cacheKey, entry, revalidate);
+      return entry;
+    })().finally(() => {
+      inFlightRequests.delete(inFlightKey);
+    });
+
+    inFlightRequests.set(inFlightKey, pending);
+  }
+
+  const resolved = await pending;
+  if (!resolved) {
     return { book: null, raw: null, cached: false };
   }
-
-  const json = (await response.json()) as RawGoogleVolume & {
-    error?: { message?: string };
-  };
-
-  if (!response.ok || json?.error) {
-    throw new Error(
-      json?.error?.message ||
-        `Google Books volume fetch failed with status ${response.status}`
-    );
-  }
-
-  const book = normalizeGoogleBook(json);
-  if (!book) {
-    return { book: null, raw: null, cached: false };
-  }
-
-  const cleanedRaw = cleanRawVolumeCovers(json);
-  setCached(cacheKey, { book, raw: cleanedRaw }, revalidate);
 
   return {
-    book,
-    raw: options?.includeRaw ? cleanedRaw : undefined,
+    book: resolved.book,
+    raw: options?.includeRaw ? resolved.raw : undefined,
     cached: false,
   };
 }

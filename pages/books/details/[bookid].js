@@ -1,9 +1,38 @@
 import React from "react";
-import { getGoogleBookById, searchCuratedBooks } from "../../../lib/googleBooks";
+import Head from "next/head";
+import {
+  getGoogleBookById,
+  GoogleBooksUpstreamError,
+  sanitizeRequestId,
+  searchCuratedBooks,
+} from "../../../lib/googleBooks";
 import { isValidBookId } from "../../../lib/rateLimit";
 import EditorialBookDetail from "../../../components/BookDetails/EditorialBookDetail";
+import { JawaErrorView } from "../../../components/ErrorBoundary";
 
-export default function BookDetailPage({ book, rawBook, similarBooks }) {
+export default function BookDetailPage({
+  book,
+  rawBook,
+  similarBooks,
+  errorStatus,
+  isRateLimited,
+}) {
+  if (errorStatus || !book) {
+    return (
+      <>
+        <Head>
+          <title>
+            {isRateLimited ? "Quota Breather | Bookify" : "Sandcrawler Snag | Bookify"}
+          </title>
+        </Head>
+        <JawaErrorView
+          statusCode={errorStatus || 502}
+          isRateLimited={Boolean(isRateLimited)}
+        />
+      </>
+    );
+  }
+
   return (
     <EditorialBookDetail
       book={book}
@@ -16,47 +45,82 @@ export default function BookDetailPage({ book, rawBook, similarBooks }) {
 export async function getServerSideProps(context) {
   const bookid = context.params?.bookid;
   if (!isValidBookId(bookid)) {
+    context.res.setHeader("Cache-Control", "no-store");
     return { notFound: true };
   }
 
+  const requestId = sanitizeRequestId(context.req?.headers?.["x-request-id"]);
+
+  let detailResult;
   try {
-    const { book, raw } = await getGoogleBookById(bookid.trim(), {
+    detailResult = await getGoogleBookById(bookid.trim(), {
       country: "SG",
       includeRaw: true,
+      requestId,
     });
-
-    if (!book) {
-      return { notFound: true };
-    }
-
-    const primaryAuthor = book.authors[0];
-    const primaryCategory = book.categories[0];
-
-    let similarBooks = [];
-    if (primaryAuthor) {
-      similarBooks = await searchCuratedBooks(
-        { inauthor: primaryAuthor },
-        { limit: 10 }
-      );
-    } else if (primaryCategory) {
-      similarBooks = await searchCuratedBooks(
-        { subject: primaryCategory },
-        { limit: 10 }
-      );
-    }
-
-    // Exclude current book from similar carousel
-    similarBooks = similarBooks.filter((item) => item.id !== book.id);
-
+  } catch (error) {
+    const upstream = error instanceof GoogleBooksUpstreamError;
+    const status = upstream ? error.status : 500;
+    console.error(
+      JSON.stringify({
+        evt: "ssr_book_detail_error",
+        requestId,
+        bookId: bookid.trim(),
+        status,
+        message: error?.message,
+        ...(upstream ? error.meta : {}),
+      })
+    );
+    context.res.statusCode = status;
+    context.res.setHeader("Cache-Control", "no-store");
     return {
       props: {
-        book,
-        rawBook: raw || null,
-        similarBooks,
+        book: null,
+        rawBook: null,
+        similarBooks: [],
+        errorStatus: status,
+        isRateLimited: status === 429,
       },
     };
-  } catch (error) {
-    console.error("Error loading book detail:", error);
+  }
+
+  const { book, raw } = detailResult;
+  if (!book) {
+    context.res.setHeader("Cache-Control", "no-store");
     return { notFound: true };
   }
+
+  const primaryAuthor = book.authors[0];
+  const primaryCategory = book.categories[0];
+
+  let similarBooks = [];
+  if (primaryAuthor) {
+    similarBooks = await searchCuratedBooks(
+      { inauthor: primaryAuthor },
+      { limit: 10 }
+    );
+  } else if (primaryCategory) {
+    similarBooks = await searchCuratedBooks(
+      { subject: primaryCategory },
+      { limit: 10 }
+    );
+  }
+
+  // Exclude current book from similar carousel
+  similarBooks = similarBooks.filter((item) => item.id !== book.id);
+
+  context.res.setHeader(
+    "Cache-Control",
+    "public, s-maxage=86400, stale-while-revalidate=604800"
+  );
+
+  return {
+    props: {
+      book,
+      rawBook: raw || null,
+      similarBooks,
+      errorStatus: null,
+      isRateLimited: false,
+    },
+  };
 }

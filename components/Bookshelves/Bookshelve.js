@@ -291,6 +291,16 @@ const Bookshelve = () => {
               ?.replace("http:", "https:")
               ?.replace("&edge=curl", "");
 
+            const rawId =
+              typeof (book.id || book.bookid) === "string"
+                ? (book.id || book.bookid).trim()
+                : "";
+            const detailHref =
+              rawId &&
+              !["undefined", "null", "nan"].includes(rawId.toLowerCase())
+                ? `/books/details/${encodeURIComponent(rawId)}`
+                : null;
+
             return (
               <Flex
                 key={book.bookid || book.id}
@@ -304,10 +314,8 @@ const Bookshelve = () => {
                 boxShadow={EDITORIAL_TOKENS.shadows.card}
               >
                 <Box
-                  as={NextLink}
-                  href={`/books/details/${encodeURIComponent(
-                    book.id || book.bookid
-                  )}`}
+                  as={detailHref ? NextLink : undefined}
+                  href={detailHref || undefined}
                 >
                   <BookCover
                     src={cover}
@@ -320,10 +328,8 @@ const Bookshelve = () => {
 
                 <Box flex={1} minW={0}>
                   <Text
-                    as={NextLink}
-                    href={`/books/details/${encodeURIComponent(
-                      book.id || book.bookid
-                    )}`}
+                    as={detailHref ? NextLink : undefined}
+                    href={detailHref || undefined}
                     fontFamily={EDITORIAL_TOKENS.fonts.display}
                     fontWeight={600}
                     color={EDITORIAL_TOKENS.colors.ink}

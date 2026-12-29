@@ -1,9 +1,14 @@
-import { getGoogleBookById } from "../../../../lib/googleBooks";
+import {
+  getGoogleBookById,
+  GoogleBooksUpstreamError,
+  sanitizeRequestId,
+} from "../../../../lib/googleBooks";
 import { isValidBookId } from "../../../../lib/rateLimit";
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
+    res.setHeader("Cache-Control", "no-store");
     return res.status(405).json({ message: "Method not allowed" });
   }
 
@@ -11,22 +16,31 @@ export default async function handler(req, res) {
     ? req.query.bookid[0]
     : req.query.bookid;
   if (!isValidBookId(rawId)) {
+    res.setHeader("Cache-Control", "no-store");
     return res.status(400).json({ message: "Invalid book ID" });
   }
 
+  const started = Date.now();
+  let requestId = null;
+
   try {
+    requestId = sanitizeRequestId(req.headers["x-request-id"]);
+    res.setHeader("X-Request-Id", requestId);
+
     const { book, raw } = await getGoogleBookById(rawId.trim(), {
       country: "SG",
       includeRaw: true,
+      requestId,
     });
 
     if (!book || !raw) {
-      return res.status(404).json({ message: "Book not found" });
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(404).json({ message: "Book not found", requestId });
     }
 
     res.setHeader(
       "Cache-Control",
-      "public, s-maxage=3600, stale-while-revalidate=7200"
+      "public, s-maxage=86400, stale-while-revalidate=604800"
     );
 
     // Preserve legacy raw Google Books fields while exposing normalized `book`
@@ -35,7 +49,23 @@ export default async function handler(req, res) {
       book,
     });
   } catch (error) {
-    console.error("Error fetching book details:", error);
-    return res.status(500).json({ message: "Failed to fetch book details" });
+    const safeRequestId = requestId || sanitizeRequestId();
+    const upstream = error instanceof GoogleBooksUpstreamError;
+    const status = upstream ? error.status : 500;
+    console.error(
+      JSON.stringify({
+        evt: "book_details_error",
+        requestId: safeRequestId,
+        bookId: rawId.trim(),
+        status,
+        message: error?.message,
+        latencyMs: Date.now() - started,
+        ...(upstream ? error.meta : {}),
+      })
+    );
+    res.setHeader("Cache-Control", "no-store");
+    return res
+      .status(status)
+      .json({ message: "Failed to fetch book details", requestId: safeRequestId });
   }
 }

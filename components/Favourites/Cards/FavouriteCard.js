@@ -122,14 +122,25 @@ const FavouriteCard = ({ book, remove }) => {
 
               {/* Buttons located at the bottom */}
               <Stack direction="row" spacing={1} w="full" pt={0} mt="auto">
-                <Button
-                  as={NextLink}
-                  href={`/books/details/${book.id}`}
-                  colorScheme={"gray"}
-                  mr="5px"
-                >
-                  Details
-                </Button>
+                {(() => {
+                  const rawId = typeof book?.id === "string" ? book.id.trim() : "";
+                  const detailHref =
+                    rawId &&
+                    !["undefined", "null", "nan"].includes(rawId.toLowerCase())
+                      ? `/books/details/${encodeURIComponent(rawId)}`
+                      : null;
+                  return (
+                    <Button
+                      as={detailHref ? NextLink : undefined}
+                      href={detailHref || undefined}
+                      isDisabled={!detailHref}
+                      colorScheme={"gray"}
+                      mr="5px"
+                    >
+                      Details
+                    </Button>
+                  );
+                })()}
                 <Button
                   onClick={() => remove(book.id)}
                   bgColor={"red.500"}

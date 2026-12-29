@@ -87,13 +87,24 @@ const SearchCard = ({ book }) => {
                 </Text>
 
                 <Box pt="10px">
-                  <Button
-                    as={NextLink}
-                    href={`/books/details/${book.id}`}
-                    colorScheme={"gray"}
-                  >
-                    Details
-                  </Button>
+                  {(() => {
+                    const rawId = typeof book?.id === "string" ? book.id.trim() : "";
+                    const detailHref =
+                      rawId &&
+                      !["undefined", "null", "nan"].includes(rawId.toLowerCase())
+                        ? `/books/details/${encodeURIComponent(rawId)}`
+                        : null;
+                    return (
+                      <Button
+                        as={detailHref ? NextLink : undefined}
+                        href={detailHref || undefined}
+                        isDisabled={!detailHref}
+                        colorScheme={"gray"}
+                      >
+                        Details
+                      </Button>
+                    );
+                  })()}
                 </Box>
               </Box>
             </Flex>

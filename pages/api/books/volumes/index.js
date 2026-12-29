@@ -3,6 +3,7 @@ import { searchGoogleBooks } from "../../../../lib/googleBooks";
 export default async function handler(req, res) {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
+    res.setHeader("Cache-Control", "no-store");
     return res.status(405).json({ message: "Method not allowed" });
   }
 
@@ -18,7 +19,7 @@ export default async function handler(req, res) {
 
     res.setHeader(
       "Cache-Control",
-      "public, s-maxage=900, stale-while-revalidate=1800"
+      "public, s-maxage=3600, stale-while-revalidate=86400"
     );
 
     return res.status(200).json({
@@ -27,9 +28,11 @@ export default async function handler(req, res) {
       totalItems: result.totalItems,
     });
   } catch (error) {
+    const status = error?.name === "GoogleBooksUpstreamError" ? error.status : 500;
     console.error("Error fetching default volumes:", error);
+    res.setHeader("Cache-Control", "no-store");
     return res
-      .status(500)
+      .status(status)
       .json({ items: [], books: [], totalItems: 0, message: "Failed to fetch volumes" });
   }
 }
