@@ -956,6 +956,26 @@ function buildSearchUrl(
  * Searches Google Books with structured query support, optional over-fetch +
  * strict cover/author quality filtering, deduplication, and server-side TTL caching.
  */
+function parsePublishedDateMs(dateStr?: string | null): number {
+  if (!dateStr || typeof dateStr !== "string") return 0;
+  const trimmed = dateStr.trim();
+  const match = trimmed.match(/^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?/);
+  if (!match) return 0;
+  const year = Number.parseInt(match[1], 10);
+  const month = match[2] ? Math.min(12, Math.max(1, Number.parseInt(match[2], 10))) : 1;
+  const day = match[3] ? Math.min(31, Math.max(1, Number.parseInt(match[3], 10))) : 1;
+  if (!Number.isFinite(year) || year < 1000 || year > 2100) return 0;
+  return Date.UTC(year, month - 1, day);
+}
+
+function isExactIsbnQuery(query: string | StructuredBookQuery): boolean {
+  if (typeof query === "string") {
+    const compact = query.replace(/[\s-]/g, "");
+    return /^(?:97[89])?\d{9}[\dXx]$/.test(compact) || /^isbn:/i.test(query.trim());
+  }
+  return Boolean(query.isbn?.trim());
+}
+
 export async function searchGoogleBooks(
   options: GoogleBooksSearchOptions
 ): Promise<GoogleBooksSearchResult> {
@@ -970,6 +990,10 @@ export async function searchGoogleBooks(
     };
   }
 
+  const effectiveOrderBy: GoogleBooksOrderBy = isExactIsbnQuery(options.query)
+    ? "relevance"
+    : options.orderBy ?? "newest";
+
   const strictQuality = options.strictQuality ?? false;
   const targetCount = options.targetCount ?? options.maxResults ?? 20;
   // Over-fetch when strictQuality is enabled so filtering leaves plenty of verified books
@@ -980,7 +1004,7 @@ export async function searchGoogleBooks(
   const revalidate = options.revalidate ?? DEFAULT_SEARCH_TTL_SECONDS;
   const cacheKey = `search:${JSON.stringify({
     query,
-    orderBy: options.orderBy ?? "relevance",
+    orderBy: effectiveOrderBy,
     printType: options.printType ?? "books",
     filter: options.filter ?? null,
     langRestrict: options.langRestrict ?? null,
@@ -1019,62 +1043,116 @@ export async function searchGoogleBooks(
   if (!pending) {
     pending = (async () => {
       const requestId = sanitizeRequestId();
-      const { url, apiKey } = buildSearchUrl(query, options, fetchCount);
-      const { json } = await fetchGoogleBooksJson<{
-        totalItems?: number;
-        items?: RawGoogleVolume[];
-        error?: { message?: string };
-      }>(url, {
-        revalidate,
-        requestId,
-        operation: "search",
-        apiKey,
-      });
 
-      const pairs: Array<{ book: Book; raw: RawGoogleVolume; score: number }> =
-        [];
-      const seenIds = new Set<string>();
-      const seenSignatures = new Set<string>();
+      const normalizeItems = (
+        rawList: RawGoogleVolume[],
+        enforceStrict: boolean
+      ) => {
+        const pairsBySig = new Map<
+          string,
+          { book: Book; raw: RawGoogleVolume; score: number; pubMs: number }
+        >();
+        const seenIds = new Set<string>();
 
-      for (const item of json?.items ?? []) {
-        const normalized = normalizeGoogleBook(item);
-        if (!normalized) continue;
+        for (const item of rawList) {
+          const normalized = normalizeGoogleBook(item);
+          if (!normalized) continue;
 
-        if (strictQuality) {
-          const hasCover = Boolean(
-            item?.volumeInfo?.imageLinks?.thumbnail ||
-              item?.volumeInfo?.imageLinks?.smallThumbnail ||
-              normalized.coverUrl
-          );
-          if (!hasCover) continue;
-          if (!hasRealAuthor(normalized.authors)) continue;
+          if (enforceStrict) {
+            const hasCover = Boolean(
+              item?.volumeInfo?.imageLinks?.thumbnail ||
+                item?.volumeInfo?.imageLinks?.smallThumbnail ||
+                normalized.coverUrl
+            );
+            if (!hasCover) continue;
+            if (!hasRealAuthor(normalized.authors)) continue;
+          }
+
+          if (seenIds.has(normalized.id)) continue;
+          seenIds.add(normalized.id);
+
+          const cleanTitle = normalized.title
+            .toLowerCase()
+            .replace(/[^a-z0-9\s]/g, "")
+            .replace(/\s+/g, " ")
+            .trim();
+          const sig = `${cleanTitle}::${(
+            normalized.authors[0] || ""
+          ).toLowerCase()}`;
+
+          const candidate = {
+            book: normalized,
+            raw: cleanRawVolumeCovers(item),
+            score: scoreBookQuality(normalized),
+            pubMs: parsePublishedDateMs(normalized.publishedDate),
+          };
+
+          const existing = pairsBySig.get(sig);
+          if (!existing) {
+            pairsBySig.set(sig, candidate);
+          } else if (
+            effectiveOrderBy === "newest"
+              ? candidate.pubMs > existing.pubMs ||
+                (candidate.pubMs === existing.pubMs &&
+                  candidate.score > existing.score)
+              : candidate.score > existing.score ||
+                (candidate.score === existing.score &&
+                  candidate.pubMs > existing.pubMs)
+          ) {
+            // Deduplicate reissues/editions by keeping the fresher / richer edition
+            pairsBySig.set(sig, candidate);
+          }
         }
 
-        if (seenIds.has(normalized.id)) continue;
+        return Array.from(pairsBySig.values())
+          .sort((a, b) => {
+            if (effectiveOrderBy === "newest") {
+              if (b.pubMs !== a.pubMs) return b.pubMs - a.pubMs;
+              return b.score - a.score;
+            }
+            if (b.score !== a.score) return b.score - a.score;
+            return b.pubMs - a.pubMs;
+          })
+          .slice(0, targetCount);
+      };
 
-        const cleanTitle = normalized.title
-          .toLowerCase()
-          .replace(/[^a-z0-9\s]/g, "")
-          .replace(/\s+/g, " ")
-          .trim();
-        const sig = `${cleanTitle}::${(
-          normalized.authors[0] || ""
-        ).toLowerCase()}`;
-        if (seenSignatures.has(sig)) continue;
-
-        seenIds.add(normalized.id);
-        seenSignatures.add(sig);
-        pairs.push({
-          book: normalized,
-          raw: cleanRawVolumeCovers(item),
-          score: scoreBookQuality(normalized),
+      const runUpstreamSearch = async (fetchOrderBy: GoogleBooksOrderBy) => {
+        const { url, apiKey } = buildSearchUrl(
+          query,
+          { ...options, orderBy: fetchOrderBy },
+          fetchCount
+        );
+        const { json } = await fetchGoogleBooksJson<{
+          totalItems?: number;
+          items?: RawGoogleVolume[];
+          error?: { message?: string };
+        }>(url, {
+          revalidate,
+          requestId,
+          operation: "search",
+          apiKey,
         });
+        return json;
+      };
+
+      let json = await runUpstreamSearch(effectiveOrderBy);
+      let rawList = json?.items ?? [];
+
+      // Google Books returns 0 items for quoted multi-word inauthor:"..." with orderBy=newest.
+      // Retry once with orderBy=relevance while preserving local newest-first sorting below.
+      if (effectiveOrderBy === "newest" && rawList.length === 0) {
+        const fallbackJson = await runUpstreamSearch("relevance");
+        if ((fallbackJson?.items ?? []).length > 0) {
+          json = fallbackJson;
+          rawList = fallbackJson?.items ?? [];
+        }
       }
 
-      // If strictQuality is enabled, prioritize items with rich descriptions/categories/ratings
-      const orderedPairs = strictQuality
-        ? pairs.sort((a, b) => b.score - a.score).slice(0, targetCount)
-        : pairs.slice(0, targetCount);
+      let orderedPairs = normalizeItems(rawList, strictQuality);
+      // If strict cover/author filtering wiped out a non-empty upstream response, relax once.
+      if (strictQuality && orderedPairs.length === 0 && rawList.length > 0) {
+        orderedPairs = normalizeItems(rawList, false);
+      }
 
       const books = orderedPairs.map((p) => p.book);
       const validRawItems = orderedPairs.map((p) => p.raw);

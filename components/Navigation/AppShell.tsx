@@ -484,6 +484,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    setUserProfile(null);
     if (currentUser && db) {
       db.collection("users")
         .doc(currentUser.uid)
@@ -507,8 +508,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         .catch(() => {
           if (active) setUserProfile(null);
         });
-    } else {
-      setUserProfile(null);
     }
     return () => {
       active = false;

@@ -26,6 +26,10 @@ import {
   type ReadingGoalType,
 } from "../../hooks/useReaderStore";
 import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
+import {
+  ScheduleReadingSkeleton,
+  SyncStatusPill,
+} from "../ui/FirestoreHydrationLoader";
 import { useEditorialToast } from "../ui/ToastProvider";
 
 export interface ScheduleReadingWidgetProps {
@@ -41,6 +45,8 @@ export function ScheduleReadingWidget({
 }: ScheduleReadingWidgetProps) {
   const {
     isAuthenticated,
+    hydration,
+    retrySync,
     schedule,
     currentWeek,
     streaks,
@@ -53,6 +59,15 @@ export function ScheduleReadingWidget({
     schedule.goalType
   );
   const [draftTarget, setDraftTarget] = useState<number>(schedule.dailyTarget);
+
+  const scheduleHydration = hydration.schedule;
+  if (
+    isAuthenticated &&
+    !scheduleHydration.hasHydratedOnce &&
+    scheduleHydration.status === "hydrating"
+  ) {
+    return <ScheduleReadingSkeleton compact={compact} />;
+  }
 
   const handleSaveGoal = (onClose: () => void) => {
     if (!setDailyGoal(draftType, draftTarget)) {
@@ -85,14 +100,17 @@ export function ScheduleReadingWidget({
     >
       <Flex align="center" justify="space-between" gap={2} mb={4}>
         <Box>
-          <Heading
-            as="h3"
-            fontFamily={EDITORIAL_TOKENS.fonts.display}
-            fontSize={compact ? "lg" : "xl"}
-            color={EDITORIAL_TOKENS.colors.ink}
-          >
-            Schedule Reading
-          </Heading>
+          <HStack spacing={2} flexWrap="wrap">
+            <Heading
+              as="h3"
+              fontFamily={EDITORIAL_TOKENS.fonts.display}
+              fontSize={compact ? "lg" : "xl"}
+              color={EDITORIAL_TOKENS.colors.ink}
+            >
+              Schedule Reading
+            </Heading>
+            <SyncStatusPill state={scheduleHydration} onRetry={retrySync} />
+          </HStack>
           <Text fontSize="xs" color={EDITORIAL_TOKENS.colors.inkMuted} mt={0.5}>
             Daily goal{" "}
             <Text

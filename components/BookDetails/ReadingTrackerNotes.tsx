@@ -55,39 +55,86 @@ export function ReadingTrackerNotes({ book }: ReadingTrackerNotesProps) {
   const entry = getShelfEntry(book.id);
   const notes = getNotesForBook(book.id);
 
-  const totalPages = entry?.progress.totalPages ?? book.pageCount ?? 300;
+  const knownTotalPages = entry?.progress.totalPages ?? book.pageCount ?? null;
+  const totalPages = knownTotalPages ?? 300;
   const storedPage = entry?.progress.currentPage ?? 0;
 
   const [sliderPage, setSliderPage] = useState<number>(storedPage);
+  const [draftPageInput, setDraftPageInput] = useState<string>(String(storedPage));
+  const [editingTotal, setEditingTotal] = useState(false);
+  const [draftTotalInput, setDraftTotalInput] = useState<string>(
+    knownTotalPages ? String(knownTotalPages) : ""
+  );
   const [noteContent, setNoteContent] = useState("");
   const [noteType, setNoteType] = useState<BookNoteType>("quote");
   const [notePage, setNotePage] = useState<string>("");
 
   useEffect(() => {
     setSliderPage(storedPage);
+    setDraftPageInput(String(storedPage));
   }, [storedPage]);
+
+  useEffect(() => {
+    setDraftTotalInput(knownTotalPages ? String(knownTotalPages) : "");
+  }, [knownTotalPages]);
 
   const progress = calculateBookProgress(
     sliderPage,
-    totalPages,
+    knownTotalPages,
     dailyPagesPace
   );
 
-  const commitPageChange = (nextPage: number) => {
-    const safePage = Math.max(0, Math.min(totalPages, Math.floor(nextPage)));
+  const commitPageChange = (nextPage: number, overrideTotal?: number | null) => {
+    const resolvedTotal =
+      overrideTotal !== undefined ? overrideTotal : knownTotalPages ?? totalPages;
+    const safeTotal =
+      resolvedTotal && resolvedTotal > 0 ? Math.floor(resolvedTotal) : null;
+    const safePage = Math.max(
+      0,
+      safeTotal ? Math.min(Math.floor(nextPage), safeTotal) : Math.floor(nextPage)
+    );
     if (!isAuthenticated) {
       setSliderPage(storedPage);
+      setDraftPageInput(String(storedPage));
       promptSignIn();
       return;
     }
-    const ok = updateProgress(book.id, safePage, totalPages, book);
+    const ok = updateProgress(book.id, safePage, safeTotal, book);
     if (!ok) {
       setSliderPage(storedPage);
+      setDraftPageInput(String(storedPage));
       return;
     }
+    setSliderPage(safePage);
+    setDraftPageInput(String(safePage));
     if (safePage > storedPage) {
       markTodayRead(safePage - storedPage);
     }
+    if (safeTotal && safePage >= safeTotal && storedPage < safeTotal) {
+      toast({
+        title: "Book finished!",
+        description: `Moved "${book.title}" to Finished.`,
+        status: "success",
+        duration: 2400,
+      });
+    }
+  };
+
+  const commitTotalPages = () => {
+    const parsed = Number.parseInt(draftTotalInput, 10);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      setEditingTotal(false);
+      setDraftTotalInput(knownTotalPages ? String(knownTotalPages) : "");
+      return;
+    }
+    commitPageChange(sliderPage, parsed);
+    setEditingTotal(false);
+    toast({
+      title: "Total pages updated",
+      description: `Set to ${parsed.toLocaleString()} pages.`,
+      status: "success",
+      duration: 2000,
+    });
   };
 
   const handleAddNote = (e: React.FormEvent) => {
@@ -191,21 +238,23 @@ export function ReadingTrackerNotes({ book }: ReadingTrackerNotesProps) {
         </Text>
       </Flex>
 
-      <Flex align="center" gap={4}>
+      <Flex align="center" gap={4} flexWrap="wrap">
         <Slider
           aria-label="Current page progress"
           min={0}
           max={totalPages}
-          value={sliderPage}
+          value={Math.min(sliderPage, totalPages)}
           onChange={(val) => {
             if (!isAuthenticated) {
               promptSignIn();
               return;
             }
             setSliderPage(val);
+            setDraftPageInput(String(val));
           }}
-          onChangeEnd={commitPageChange}
+          onChangeEnd={(val) => commitPageChange(val)}
           flex={1}
+          minW="140px"
         >
           <SliderTrack
             bg={EDITORIAL_TOKENS.colors.surface}
@@ -228,22 +277,102 @@ export function ReadingTrackerNotes({ book }: ReadingTrackerNotesProps) {
             w="74px"
             min={0}
             max={totalPages}
-            value={sliderPage}
-            onChange={(_, val) => {
-              if (!Number.isFinite(val)) return;
-              if (!isAuthenticated) {
-                promptSignIn();
+            value={draftPageInput}
+            onChange={(val) => setDraftPageInput(val)}
+            onBlur={() => {
+              const parsed = Number.parseInt(draftPageInput, 10);
+              if (!Number.isFinite(parsed)) {
+                setDraftPageInput(String(storedPage));
                 return;
               }
-              setSliderPage(val);
-              commitPageChange(val);
+              if (parsed !== storedPage) {
+                commitPageChange(parsed);
+              }
             }}
           >
-            <NumberInputField textAlign="center" borderRadius="md" px={2} />
+            <NumberInputField
+              textAlign="center"
+              borderRadius="md"
+              px={2}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  const parsed = Number.parseInt(draftPageInput, 10);
+                  if (Number.isFinite(parsed)) commitPageChange(parsed);
+                }
+              }}
+            />
           </NumberInput>
-          <Text fontSize="xs" color={EDITORIAL_TOKENS.colors.inkMuted}>
-            / {totalPages} pp
-          </Text>
+          {editingTotal ? (
+            <HStack spacing={1}>
+              <Text fontSize="xs" color={EDITORIAL_TOKENS.colors.inkMuted}>
+                /
+              </Text>
+              <NumberInput
+                size="sm"
+                w="74px"
+                min={1}
+                max={99999}
+                value={draftTotalInput}
+                onChange={(val) => setDraftTotalInput(val)}
+              >
+                <NumberInputField
+                  textAlign="center"
+                  borderRadius="md"
+                  px={2}
+                  autoFocus
+                  placeholder="320"
+                  onBlur={commitTotalPages}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      commitTotalPages();
+                    } else if (e.key === "Escape") {
+                      setEditingTotal(false);
+                      setDraftTotalInput(
+                        knownTotalPages ? String(knownTotalPages) : ""
+                      );
+                    }
+                  }}
+                />
+              </NumberInput>
+            </HStack>
+          ) : (
+            <Button
+              type="button"
+              variant="link"
+              size="xs"
+              color={EDITORIAL_TOKENS.colors.inkMuted}
+              fontWeight={500}
+              _hover={{ color: EDITORIAL_TOKENS.colors.accent }}
+              onClick={() => {
+                if (!isAuthenticated) {
+                  promptSignIn();
+                  return;
+                }
+                setEditingTotal(true);
+              }}
+              title="Click to edit total pages"
+            >
+              / {knownTotalPages ? `${knownTotalPages} pp` : "Set total"}
+            </Button>
+          )}
+          <Button
+            type="button"
+            size="xs"
+            variant="editorialOutline"
+            onClick={() => commitPageChange(sliderPage + 10)}
+          >
+            +10
+          </Button>
+          <Button
+            type="button"
+            size="xs"
+            variant="editorialSoft"
+            onClick={() => commitPageChange(totalPages, knownTotalPages ?? totalPages)}
+          >
+            Done
+          </Button>
         </HStack>
       </Flex>
 

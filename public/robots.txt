@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /account/
+Disallow: /bookshelves/
+Disallow: /favourites
+
+Sitemap: https://bookify-owl.netlify.app/sitemap.xml

@@ -74,8 +74,16 @@ const BookShelveList = () => {
 
     async function loadUserData() {
       if (!currentUser || !db) {
-        if (isMounted) setLoading(false);
+        if (isMounted) {
+          setShelfList([]);
+          setFavList([]);
+          setLoading(false);
+        }
         return;
+      }
+      if (isMounted) {
+        setShelfList([]);
+        setFavList([]);
       }
 
       try {

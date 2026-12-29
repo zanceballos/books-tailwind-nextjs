@@ -12,13 +12,12 @@ import {
   Text,
   Tooltip,
 } from "@chakra-ui/react";
-import { FiBookmark, FiHeart, FiStar } from "react-icons/fi";
+import { FiStar } from "react-icons/fi";
 import { type Book } from "../../lib/googleBooks";
-import { useReaderStore } from "../../hooks/useReaderStore";
 import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
 import { BookCover } from "./BookCover";
+import { BookQuickActions } from "./BookQuickActions";
 import { useQuickPreview } from "./QuickPreviewDrawer";
-import { useEditorialToast } from "../ui/ToastProvider";
 
 export interface BookCardProps {
   book: Book;
@@ -44,17 +43,6 @@ export function BookCard({
   compact = false,
 }: BookCardProps) {
   const { openPreview } = useQuickPreview();
-  const {
-    addToShelf,
-    getShelfForBook,
-    removeFromShelf,
-    toggleFavourite,
-    isFavourite,
-  } = useReaderStore();
-  const toast = useEditorialToast();
-
-  const shelf = getShelfForBook(book.id);
-  const favourited = isFavourite(book.id);
   const matColor =
     EDITORIAL_TOKENS.colors.mats[
       Math.abs(matIndex) % EDITORIAL_TOKENS.colors.mats.length
@@ -66,37 +54,6 @@ export function BookCard({
     } else {
       openPreview(book);
     }
-  };
-
-  const handleQuickBookmark = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (shelf === "want-to-read") {
-      if (!removeFromShelf(book.id)) return;
-      toast({
-        title: "Removed from Want to Read",
-        status: "info",
-        duration: 2000,
-      });
-    } else {
-      if (!addToShelf(book, "want-to-read")) return;
-      toast({
-        title: "Saved to Want to Read",
-        description: book.title,
-        status: "success",
-        duration: 2200,
-      });
-    }
-  };
-
-  const handleToggleFav = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const added = toggleFavourite(book);
-    if (added === null) return;
-    toast({
-      title: added ? "Added to Favourites" : "Removed from Favourites",
-      status: added ? "success" : "info",
-      duration: 2000,
-    });
   };
 
   const rankLabel =
@@ -129,83 +86,10 @@ export function BookCard({
           borderColor: EDITORIAL_TOKENS.colors.borderStrong,
         }}
       >
-        {/* Quick Actions on Hover */}
-        <HStack
-          position="absolute"
-          top={2.5}
-          right={2.5}
-          zIndex={2}
-          spacing={1}
-          opacity={shelf || favourited ? 1 : 0}
-          _groupHover={{ opacity: 1 }}
-          transition="opacity 0.18s ease"
-        >
-          <Tooltip
-            label={favourited ? "Remove Favourite" : "Favourite"}
-            hasArrow
-          >
-            <IconButton
-              aria-label="Toggle favourite"
-              size="xs"
-              isRound
-              bg={EDITORIAL_TOKENS.colors.cardBtnBg}
-              color={
-                favourited
-                  ? EDITORIAL_TOKENS.colors.accent
-                  : EDITORIAL_TOKENS.colors.inkMuted
-              }
-              border="1px solid"
-              borderColor={EDITORIAL_TOKENS.colors.border}
-              _hover={{
-                bg: EDITORIAL_TOKENS.colors.cardBtnHover,
-                color: EDITORIAL_TOKENS.colors.accent,
-              }}
-              icon={
-                <Icon
-                  as={FiHeart}
-                  boxSize={3}
-                  fill={favourited ? EDITORIAL_TOKENS.colors.accent : "none"}
-                />
-              }
-              onClick={handleToggleFav}
-            />
-          </Tooltip>
-
-          <Tooltip
-            label={
-              shelf === "want-to-read"
-                ? "Saved on Want to Read"
-                : "Save to Want to Read"
-            }
-            hasArrow
-          >
-            <IconButton
-              aria-label="Save to shelf"
-              size="xs"
-              isRound
-              bg={EDITORIAL_TOKENS.colors.cardBtnBg}
-              color={
-                shelf
-                  ? EDITORIAL_TOKENS.colors.accent
-                  : EDITORIAL_TOKENS.colors.inkMuted
-              }
-              border="1px solid"
-              borderColor={EDITORIAL_TOKENS.colors.border}
-              _hover={{
-                bg: EDITORIAL_TOKENS.colors.cardBtnHover,
-                color: EDITORIAL_TOKENS.colors.accent,
-              }}
-              icon={
-                <Icon
-                  as={FiBookmark}
-                  boxSize={3}
-                  fill={shelf ? EDITORIAL_TOKENS.colors.accent : "none"}
-                />
-              }
-              onClick={handleQuickBookmark}
-            />
-          </Tooltip>
-        </HStack>
+        {/* Quick Actions on Hover / Focus-Within / Touch */}
+        <Box position="absolute" top={2.5} right={2.5} zIndex={2}>
+          <BookQuickActions book={book} variant="overlay" />
+        </Box>
 
         <Flex justify="center" align="center">
           <BookCover

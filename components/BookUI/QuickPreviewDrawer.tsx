@@ -46,6 +46,7 @@ import {
 import { useReaderStore } from "../../hooks/useReaderStore";
 import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
 import { BookCover } from "./BookCover";
+import { BookQuickActions } from "./BookQuickActions";
 import { useEditorialToast } from "../ui/ToastProvider";
 
 export interface QuickPreviewDrawerProps {
@@ -387,6 +388,12 @@ export function QuickPreviewDrawer({
           flexDirection="column"
           gap={2.5}
         >
+          <Flex w="100%" align="center" justify="space-between">
+            <Text fontSize="xs" color={EDITORIAL_TOKENS.colors.inkMuted}>
+              Quick Actions
+            </Text>
+            <BookQuickActions book={book} alwaysVisible variant="inline" />
+          </Flex>
           <SimpleGrid columns={2} spacing={2.5} w="100%">
             <Button
               variant="editorial"

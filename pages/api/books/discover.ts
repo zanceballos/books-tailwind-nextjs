@@ -103,7 +103,9 @@ export default async function handler(
       orderBy:
         orderByParam && VALID_ORDER_BY.has(orderByParam)
           ? (orderByParam as GoogleBooksOrderBy)
-          : "relevance",
+          : isbn || inauthor
+          ? "relevance"
+          : "newest",
       printType:
         printTypeParam && VALID_PRINT_TYPES.has(printTypeParam)
           ? (printTypeParam as GoogleBooksPrintType)

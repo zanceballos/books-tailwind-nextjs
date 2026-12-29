@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import Head from "next/head";
 import { useRouter } from "next/router";
 import {
   Box,
@@ -33,6 +32,7 @@ import { EDITORIAL_TOKENS } from "../theme/editorialTheme";
 import { BookCard, BookCardSkeleton } from "../components/BookUI/BookCard";
 import { JawaScavengingLoader } from "../components/JawaScavengingLoader";
 import { JawaMascot, type JawaMood } from "../components/mascots/JawaMascot";
+import { SeoHead } from "../components/Global/SeoHead";
 import { useEditorialToast } from "../components/ui/ToastProvider";
 import {
   StaggerGrid,
@@ -62,6 +62,14 @@ const VIBE_STARTERS = [
   "Short philosophical novels",
 ];
 
+type SearchStatus =
+  | "idle"
+  | "loading"
+  | "loaded"
+  | "empty"
+  | "error"
+  | "rate_limited";
+
 export default function ExplorePage() {
   const router = useRouter();
   const reduced = useHydratedReducedMotion();
@@ -72,21 +80,23 @@ export default function ExplorePage() {
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [subject, setSubject] = useState("");
   const [inauthor, setInauthor] = useState("");
-  const [orderBy, setOrderBy] = useState<"relevance" | "newest">("relevance");
+  const [orderBy, setOrderBy] = useState<"relevance" | "newest">("newest");
   const [freeOnly, setFreeOnly] = useState(false);
   const [langRestrict, setLangRestrict] = useState("en");
 
   const [books, setBooks] = useState<Book[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState<SearchStatus>("loading");
   const [error, setError] = useState<string | null>(null);
-  const [hasSearchedVibe, setHasSearchedVibe] = useState(false);
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
+  const [retryTick, setRetryTick] = useState(0);
 
   const [curatorNote, setCuratorNote] = useState<string | null>(null);
   const [jawaMood, setJawaMood] = useState<JawaMood>("idle");
   const [revealKey, setRevealKey] = useState(0);
   const activeVibeRequestRef = useRef(0);
+  const activeCatalogRequestRef = useRef(0);
   const vibeAbortRef = useRef<AbortController | null>(null);
+  const loading = status === "loading";
 
   useEffect(() => {
     if (cooldownSeconds <= 0) return;
@@ -110,7 +120,7 @@ export default function ExplorePage() {
     const authorParam =
       typeof router.query.inauthor === "string" ? router.query.inauthor : "";
     const orderParam =
-      router.query.orderBy === "newest" ? "newest" : "relevance";
+      router.query.orderBy === "relevance" ? "relevance" : "newest";
     const modeParam = router.query.mode === "vibe" ? "vibe" : "catalog";
 
     setMode(modeParam);
@@ -130,8 +140,10 @@ export default function ExplorePage() {
     if (!router.isReady || mode !== "catalog") return;
 
     const controller = new AbortController();
+    const requestId = ++activeCatalogRequestRef.current;
+
     const fetchCatalog = async () => {
-      setLoading(true);
+      setStatus("loading");
       setError(null);
       setCuratorNote(null);
 
@@ -151,15 +163,47 @@ export default function ExplorePage() {
         const res = await fetch(`/api/books/discover?${params.toString()}`, {
           signal: controller.signal,
         });
-        if (!res.ok) throw new Error("Failed to fetch curated books");
+
+        if (activeCatalogRequestRef.current !== requestId || controller.signal.aborted) {
+          return;
+        }
+
+        if (res.status === 429) {
+          const retryHeader = Number.parseInt(res.headers.get("retry-after") || "60", 10);
+          setCooldownSeconds(Number.isFinite(retryHeader) ? Math.min(retryHeader, 120) : 60);
+          setError(JAWA_RATE_LIMIT_MESSAGE);
+          setBooks([]);
+          setStatus("rate_limited");
+          setJawaMood("rate_limited");
+          return;
+        }
+
+        if (!res.ok) {
+          const payload = await res.json().catch(() => null);
+          setError(payload?.message || "Could not load books right now. Please try again.");
+          setBooks([]);
+          setStatus("error");
+          setJawaMood("error");
+          return;
+        }
+
         const data = await res.json();
-        setBooks(Array.isArray(data.books) ? data.books : []);
+        if (activeCatalogRequestRef.current !== requestId || controller.signal.aborted) {
+          return;
+        }
+
+        const foundBooks = Array.isArray(data.books) ? data.books : [];
+        setBooks(foundBooks);
         setRevealKey((k) => k + 1);
+        setStatus(foundBooks.length > 0 ? "loaded" : "empty");
+        setJawaMood(foundBooks.length > 0 ? "success" : "empty");
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
+        if (activeCatalogRequestRef.current !== requestId) return;
         setError("Could not load books right now. Please try again.");
-      } finally {
-        setLoading(false);
+        setBooks([]);
+        setStatus("error");
+        setJawaMood("error");
       }
     };
 
@@ -174,6 +218,7 @@ export default function ExplorePage() {
     orderBy,
     freeOnly,
     langRestrict,
+    retryTick,
   ]);
 
   const runVibeSearch = async (promptText: string, forceRefresh = false) => {
@@ -186,8 +231,7 @@ export default function ExplorePage() {
 
     const requestId = ++activeVibeRequestRef.current;
     const startedAt = Date.now();
-    setHasSearchedVibe(true);
-    setLoading(true);
+    setStatus("loading");
     setJawaMood("searching");
     setError(null);
     setCuratorNote(null);
@@ -214,7 +258,8 @@ export default function ExplorePage() {
       setCuratorNote(result.curatorNote || null);
       setBooks(foundBooks);
       setRevealKey((k) => k + 1);
-      setJawaMood(foundBooks.length > 0 ? "excited" : "searching");
+      setStatus(foundBooks.length > 0 ? "loaded" : "empty");
+      setJawaMood(foundBooks.length > 0 ? "excited" : "empty");
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") return;
       if (activeVibeRequestRef.current !== requestId) return;
@@ -224,6 +269,8 @@ export default function ExplorePage() {
         setCooldownSeconds(waitSec);
         const msg = err.message || JAWA_RATE_LIMIT_MESSAGE;
         setError(msg);
+        setStatus("rate_limited");
+        setJawaMood("rate_limited");
         toast({
           title: "Uttini! Sandcrawler cooling down",
           description: msg,
@@ -237,19 +284,16 @@ export default function ExplorePage() {
             ? err.message
             : "Jawa AI mood search is temporarily unavailable."
         );
+        setStatus("error");
+        setJawaMood("error");
       }
       setBooks([]);
-      setJawaMood("confused");
-    } finally {
-      if (activeVibeRequestRef.current === requestId) {
-        setLoading(false);
-      }
     }
   };
 
   useEffect(() => {
-    if (jawaMood !== "excited") return;
-    const timer = setTimeout(() => setJawaMood("idle"), 3600);
+    if (jawaMood !== "excited" && jawaMood !== "success") return;
+    const timer = setTimeout(() => setJawaMood("idle"), 3000);
     return () => clearTimeout(timer);
   }, [jawaMood]);
 
@@ -262,11 +306,10 @@ export default function ExplorePage() {
       setSearchText(explicitPrompt);
       runVibeSearch(explicitPrompt);
     } else {
-      setLoading(false);
+      setStatus("idle");
       setError(null);
       setCuratorNote(null);
       setBooks([]);
-      setHasSearchedVibe(false);
       setJawaMood("idle");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -286,13 +329,15 @@ export default function ExplorePage() {
 
   return (
     <>
-      <Head>
-        <title>
-          {mode === "vibe"
+      <SeoHead
+        title={
+          mode === "vibe"
             ? "Describe Your Reading Mood · Bookify"
-            : "Explore Library · Bookify"}
-        </title>
-      </Head>
+            : "Explore Library · Bookify"
+        }
+        description="Browse the latest releases, filter by subject or language, or ask Jawa AI to curate books for your reading mood."
+        canonicalPath="/explore"
+      />
 
       <Stack spacing={7}>
         {/* Header Row */}
@@ -542,7 +587,7 @@ export default function ExplorePage() {
                     </Text>
                     <Select
                       size="xs"
-                      w="124px"
+                      w="136px"
                       borderRadius="md"
                       bg={EDITORIAL_TOKENS.colors.surfaceElevated}
                       value={orderBy}
@@ -550,8 +595,8 @@ export default function ExplorePage() {
                         setOrderBy(e.target.value as "relevance" | "newest")
                       }
                     >
+                      <option value="newest">Latest First</option>
                       <option value="relevance">Relevance</option>
-                      <option value="newest">Newest</option>
                     </Select>
                   </HStack>
 
@@ -635,7 +680,7 @@ export default function ExplorePage() {
 
         {/* Results / Scavenging Choreography */}
         <AnimatePresence mode="wait">
-          {loading ? (
+          {status === "loading" ? (
             mode === "vibe" ? (
               <JawaScavengingLoader key="jawa-scavenging-stage" />
             ) : (
@@ -656,9 +701,9 @@ export default function ExplorePage() {
                 </SimpleGrid>
               </MotionBox>
             )
-          ) : error ? (
+          ) : status === "error" || status === "rate_limited" ? (
             <MotionBox
-              key="explore-error"
+              key={`explore-${status}`}
               initial={reduced ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
@@ -669,8 +714,21 @@ export default function ExplorePage() {
               borderColor={EDITORIAL_TOKENS.colors.border}
             >
               <Box mb={3}>
-                <JawaMascot mood="confused" size={118} />
+                <JawaMascot
+                  mood={status === "rate_limited" ? "rate_limited" : "error"}
+                  size={128}
+                />
               </Box>
+              <Heading
+                as="h3"
+                fontFamily={EDITORIAL_TOKENS.fonts.display}
+                fontSize="xl"
+                mb={1.5}
+              >
+                {status === "rate_limited"
+                  ? "Uttini! The Sandcrawler needs a breather."
+                  : "Something jammed in the Sandcrawler."}
+              </Heading>
               <Text
                 fontSize="md"
                 color={EDITORIAL_TOKENS.colors.inkMuted}
@@ -681,14 +739,14 @@ export default function ExplorePage() {
               <Button
                 size="sm"
                 variant="editorial"
-                isDisabled={mode === "vibe" && cooldownSeconds > 0}
+                isDisabled={cooldownSeconds > 0}
                 onClick={() =>
                   mode === "vibe"
                     ? runVibeSearch(searchText, false)
-                    : setSubmittedQuery((prev) => `${prev}`)
+                    : setRetryTick((prev) => prev + 1)
                 }
               >
-                {mode === "vibe" && cooldownSeconds > 0
+                {cooldownSeconds > 0
                   ? `Try Again in ${cooldownSeconds}s`
                   : "Try Again"}
               </Button>
@@ -738,7 +796,7 @@ export default function ExplorePage() {
                   </MotionBox>
                 )}
 
-                {books.length === 0 ? (
+                {status === "idle" ? (
                   <Flex
                     direction="column"
                     align="center"
@@ -750,10 +808,7 @@ export default function ExplorePage() {
                     textAlign="center"
                   >
                     <Box mb={3}>
-                      <JawaMascot
-                        mood={mode === "vibe" && !hasSearchedVibe ? "idle" : "searching"}
-                        size={142}
-                      />
+                      <JawaMascot mood="idle" size={142} />
                     </Box>
                     <Heading
                       as="h3"
@@ -761,20 +816,97 @@ export default function ExplorePage() {
                       fontSize="xl"
                       mb={1.5}
                     >
-                      {mode === "vibe" && !hasSearchedVibe
-                        ? "Ready to scavenge the shelves"
-                        : "No luck in the dunes!"}
+                      Ready to scavenge the shelves
                     </Heading>
                     <Text
                       fontSize="sm"
                       color={EDITORIAL_TOKENS.colors.inkMuted}
                       maxW="420px"
                     >
-                      {mode === "vibe" && !hasSearchedVibe
-                        ? "Describe a reading mood above or pick one of the starter prompts to ask Jawa."
-                        : "Try another title, author, or mood."}
+                      Describe a reading mood above or pick one of the starter
+                      prompts to ask Jawa.
                     </Text>
                   </Flex>
+                ) : status === "empty" ? (
+                  (() => {
+                    const activeFilters: string[] = [];
+                    if (mode === "catalog") {
+                      if (langRestrict !== "all") {
+                        const langLabels: Record<string, string> = {
+                          en: "English",
+                          fr: "French",
+                          es: "Spanish",
+                          de: "German",
+                          ja: "Japanese",
+                        };
+                        activeFilters.push(
+                          langLabels[langRestrict] || langRestrict.toUpperCase()
+                        );
+                      }
+                      if (orderBy === "newest") activeFilters.push("Latest First");
+                      if (freeOnly) activeFilters.push("Free eBooks Only");
+                      if (subject) {
+                        activeFilters.push(
+                          CATEGORY_OPTIONS.find(
+                            (c) => c.value.toLowerCase() === subject.toLowerCase()
+                          )?.label || subject
+                        );
+                      }
+                    }
+                    const hasBroadenFilters = activeFilters.length > 0;
+                    const emptyDescription = hasBroadenFilters
+                      ? `No matches found with ${activeFilters.join(" · ")}. Try Relevance or broaden your filters.`
+                      : "Try another title, author, or mood.";
+
+                    return (
+                      <Flex
+                        direction="column"
+                        align="center"
+                        justify="center"
+                        borderY="1px solid"
+                        borderColor={EDITORIAL_TOKENS.colors.border}
+                        py={12}
+                        px={6}
+                        textAlign="center"
+                      >
+                        <Box mb={3}>
+                          <JawaMascot mood="empty" size={142} />
+                        </Box>
+                        <Heading
+                          as="h3"
+                          fontFamily={EDITORIAL_TOKENS.fonts.display}
+                          fontSize="xl"
+                          mb={1.5}
+                        >
+                          {hasBroadenFilters
+                            ? "No matches for these filters"
+                            : "No luck in the dunes!"}
+                        </Heading>
+                        <Text
+                          fontSize="sm"
+                          color={EDITORIAL_TOKENS.colors.inkMuted}
+                          maxW="440px"
+                          mb={hasBroadenFilters ? 4 : 0}
+                        >
+                          {emptyDescription}
+                        </Text>
+                        {hasBroadenFilters && (
+                          <Button
+                            size="sm"
+                            variant="editorial"
+                            onClick={() => {
+                              setOrderBy("relevance");
+                              setLangRestrict("all");
+                              setFreeOnly(false);
+                              setSubject("");
+                            }}
+                          >
+                            Broaden search
+                          </Button>
+                        )}
+                      </Flex>
+                    );
+                  })()
                 ) : (
                   <StaggerGrid
                     immediate

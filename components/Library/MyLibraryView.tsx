@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Head from "next/head";
 import NextLink from "next/link";
 import {
+  Badge,
   Box,
   Button,
   Flex,
@@ -9,6 +10,13 @@ import {
   HStack,
   Icon,
   IconButton,
+  NumberInput,
+  NumberInputField,
+  Popover,
+  PopoverArrow,
+  PopoverBody,
+  PopoverContent,
+  PopoverTrigger,
   Progress,
   SimpleGrid,
   Skeleton,
@@ -23,9 +31,10 @@ import {
   useDisclosure,
 } from "@chakra-ui/react";
 import {
+  FiChevronDown,
   FiChevronRight,
+  FiChevronUp,
   FiEdit2,
-  FiHeart,
   FiPlus,
   FiTrash2,
 } from "react-icons/fi";
@@ -47,6 +56,7 @@ import { db, firestore } from "../../config/firebase";
 import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
 import { BookCover } from "../BookUI/BookCover";
 import { useQuickPreview } from "../BookUI/QuickPreviewDrawer";
+import { BookQuickActions } from "../BookUI/BookQuickActions";
 import { ScheduleReadingWidget } from "../BookUI/ScheduleReadingWidget";
 import AddBookshelfModal from "../Bookshelves/AddBookshelfModal";
 import EditBookshelfModal from "../Bookshelves/EditBookshelfModal";
@@ -58,6 +68,11 @@ import {
 import { useEditorialToast } from "../ui/ToastProvider";
 import { useConfirm } from "../ui/ConfirmModal";
 import { GuestSignInState } from "../ui/GuestSignInState";
+import {
+  CustomShelvesSkeleton,
+  LibraryCardsSkeleton,
+  SyncStatusPill,
+} from "../ui/FirestoreHydrationLoader";
 
 interface CloudShelf {
   id: string;
@@ -77,13 +92,24 @@ const TAB_ORDER = ["reading", "want-to-read", "finished", "favourites"] as const
 export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
   const {
     isSyncing,
+    hydration,
+    retrySync,
     shelfCounts,
+    addToShelf,
     getBooksByShelf,
+    getShelfForBook,
     moveToShelf,
     removeFromShelf,
     getBookProgress,
+    updateProgress,
+    markTodayRead,
     getFavourites,
     toggleFavourite,
+    customShelves,
+    getCustomShelfIdsForBook,
+    createCustomShelf,
+    toggleBookInCustomShelf,
+    deleteCustomShelf: deleteCustomShelfFromStore,
     totalPagesLogged,
     streaks,
   } = useReaderStore();
@@ -96,6 +122,12 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
     Math.max(0, TAB_ORDER.indexOf(initialTab))
   );
   const [cloudShelves, setCloudShelves] = useState<CloudShelf[]>([]);
+  const [draftPage, setDraftPage] = useState<string>("");
+  const [draftTotal, setDraftTotal] = useState<string>("");
+  const [expandedShelfId, setExpandedShelfId] = useState<string | null>(null);
+  const [expandedShelfBooks, setExpandedShelfBooks] = useState<
+    Record<string, Array<{ bookid: string; id?: string; volumeInfo?: Record<string, unknown> }>>
+  >({});
   const [selectedShelf, setSelectedShelf] = useState<CloudShelf | null>(null);
 
   const {
@@ -110,8 +142,14 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
   } = useDisclosure();
 
   useEffect(() => {
+    setCloudShelves([]);
+    setExpandedShelfId(null);
+    setExpandedShelfBooks({});
+    setSelectedShelf(null);
+    setDraftPage("");
+    setDraftTotal("");
+
     if (!currentUser || !firestore) {
-      setCloudShelves([]);
       return;
     }
 
@@ -144,6 +182,21 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
   const wantBooks = getBooksByShelf("want-to-read");
   const finishedBooks = getBooksByShelf("finished");
   const allFavourites = useMemo(() => getFavourites(), [getFavourites]);
+
+  const isLibraryHydrating =
+    Boolean(currentUser) &&
+    !hydration.library.hasHydratedOnce &&
+    hydration.library.status === "hydrating";
+  const isFavsHydrating =
+    Boolean(currentUser) &&
+    !hydration.favourites.hasHydratedOnce &&
+    hydration.favourites.status === "hydrating";
+  const isCustomShelvesHydrating =
+    Boolean(currentUser) &&
+    !hydration.customShelves.hasHydratedOnce &&
+    hydration.customShelves.status === "hydrating";
+  const effectiveCustomShelves =
+    customShelves.length > 0 ? customShelves : cloudShelves;
 
   if (authLoading) {
     return (
@@ -196,8 +249,7 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
     );
   }
 
-  const addCloudShelf = (name: string, desc: string) => {
-    if (!currentUser || !db) return;
+  const addCloudShelf = async (name: string, desc: string) => {
     if (!name.trim() || !desc.trim()) {
       toast({
         title: "Name and description are required",
@@ -205,28 +257,13 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
       });
       return;
     }
-    const createdAt = new Date();
-    db.collection("users")
-      .doc(currentUser.uid)
-      .collection("bookshelves")
-      .add({
-        coverImage: "",
-        name: name.trim(),
-        description: desc.trim(),
-        desc: desc.trim(),
-        createdAt,
-        bookCount: 0,
-        previewImages: [],
-      })
-      .then(() => {
-        toast({
-          title: `Created shelf "${name.trim()}"`,
-          status: "success",
-        });
-      })
-      .catch(() => {
-        toast({ title: "Could not create shelf", status: "error" });
+    const createdId = await createCustomShelf(name.trim(), desc.trim());
+    if (createdId) {
+      toast({
+        title: `Created shelf "${name.trim()}"`,
+        status: "success",
       });
+    }
   };
 
   const updateCloudShelf = async (
@@ -247,34 +284,114 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
     }
   };
 
-  const deleteCloudShelf = async (id: string, name: string) => {
-    if (!currentUser || !db) return;
+  const deleteCloudShelf = async (
+    id: string,
+    name: string,
+    bookCount = 0
+  ) => {
     const ok = await confirm({
       title: `Delete "${name}"?`,
-      description:
-        "This removes the custom cloud shelf from your account. Books on your synced reading shelves will not be affected.",
+      description: `This permanently deletes "${name}" and removes ${bookCount} ${
+        bookCount === 1 ? "book" : "books"
+      } from it. Your core reading shelves and favourites will not be affected.`,
       confirmLabel: "Delete Shelf",
       tone: "danger",
     });
     if (!ok) return;
 
+    const deleted = await deleteCustomShelfFromStore(id);
+    if (deleted) {
+      if (expandedShelfId === id) setExpandedShelfId(null);
+      toast({
+        title: `Deleted shelf "${name}"`,
+        status: "info",
+      });
+    }
+  };
+
+  const toggleExpandCloudShelf = (shelfId: string) => {
+    if (expandedShelfId === shelfId) {
+      setExpandedShelfId(null);
+      return;
+    }
+    setExpandedShelfId(shelfId);
+    if (!currentUser || !db) return;
     db.collection("users")
       .doc(currentUser.uid)
       .collection("bookshelves")
-      .doc(id)
-      .delete()
-      .then(() => {
-        toast({
-          title: `Deleted shelf "${name}"`,
-          status: "info",
-        });
+      .doc(shelfId)
+      .collection("books")
+      .get()
+      .then((snap) => {
+        const list = snap.docs.map((d) => ({
+          bookid: d.id,
+          ...(d.data() as { id?: string; volumeInfo?: Record<string, unknown> }),
+        }));
+        setExpandedShelfBooks((prev) => ({ ...prev, [shelfId]: list }));
       })
       .catch(() => {
-        toast({ title: "Could not delete shelf", status: "error" });
+        toast({ title: "Could not load shelf books", status: "error" });
       });
   };
 
+  const removeBookFromCloudShelfInline = async (
+    shelfId: string,
+    shelfName: string,
+    bookRow: { bookid: string; id?: string; volumeInfo?: Record<string, unknown> }
+  ) => {
+    const rawId = bookRow.id || bookRow.bookid;
+    const vi = bookRow.volumeInfo as
+      | { title?: string; authors?: string[]; imageLinks?: { thumbnail?: string } }
+      | undefined;
+    const title = vi?.title || "Book";
+    const snapshot: BookSnapshot = {
+      id: rawId,
+      title,
+      subtitle: null,
+      authors: Array.isArray(vi?.authors) ? vi.authors : [],
+      coverUrl: vi?.imageLinks?.thumbnail?.replace("http:", "https:") || null,
+      openLibraryCoverUrl: null,
+      pageCount: null,
+      estimatedReadingMinutes: null,
+      categories: [],
+      averageRating: null,
+      publishedDate: null,
+      previewLink: null,
+      webReaderLink: null,
+    };
+    const prevRows = expandedShelfBooks[shelfId] ?? [];
+    setExpandedShelfBooks((prev) => ({
+      ...prev,
+      [shelfId]: prevRows.filter((b) => b.bookid !== bookRow.bookid),
+    }));
+    const removed = await toggleBookInCustomShelf(shelfId, snapshot);
+    if (removed === null) {
+      setExpandedShelfBooks((prev) => ({ ...prev, [shelfId]: prevRows }));
+      return;
+    }
+    toast({
+      title: `Removed from ${shelfName}`,
+      description: title,
+      status: "info",
+      duration: 4500,
+      action: {
+        label: "Undo",
+        onClick: () => {
+          toggleBookInCustomShelf(shelfId, snapshot).then(() => {
+            setExpandedShelfBooks((prev) => ({
+              ...prev,
+              [shelfId]: prevRows,
+            }));
+          });
+        },
+      },
+    });
+  };
+
   const handleRemoveFromShelf = async (entry: ShelfBookEntry) => {
+    const prevShelf = entry.shelf;
+    const prevPage = entry.progress.currentPage;
+    const prevTotal = entry.progress.totalPages;
     const ok = await confirm({
       title: "Remove book from shelf?",
       description: `"${entry.book.title}" will be removed from this shelf.`,
@@ -287,6 +404,16 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
       title: "Removed from shelf",
       description: entry.book.title,
       status: "info",
+      duration: 5000,
+      action: {
+        label: "Undo",
+        onClick: () => {
+          addToShelf(entry.book, prevShelf);
+          if (prevPage > 0 || prevTotal) {
+            updateProgress(entry.book.id, prevPage, prevTotal, entry.book);
+          }
+        },
+      },
     });
   };
 
@@ -312,10 +439,20 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
       title: "Removed from Favourites",
       description: snap.title,
       status: "info",
+      duration: 5000,
+      action: {
+        label: "Undo",
+        onClick: () => {
+          toggleFavourite(snap);
+        },
+      },
     });
   };
 
   const renderShelfEntries = (entries: ShelfBookEntry[], shelf: ShelfType) => {
+    if (isLibraryHydrating) {
+      return <LibraryCardsSkeleton count={4} />;
+    }
     if (entries.length === 0) {
       return (
         <Flex
@@ -457,6 +594,118 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
                   flexWrap="wrap"
                 >
                   <HStack spacing={1.5}>
+                    {shelf === "reading" && progress && (
+                      <Popover
+                        placement="top-start"
+                        onOpen={() => {
+                          setDraftPage(String(progress.currentPage));
+                          setDraftTotal(
+                            progress.totalPages ? String(progress.totalPages) : ""
+                          );
+                        }}
+                      >
+                        {({ onClose }) => (
+                          <>
+                            <PopoverTrigger>
+                              <Button
+                                size="xs"
+                                variant="editorialSoft"
+                                leftIcon={<Icon as={FiPlus} boxSize={3} />}
+                              >
+                                Log Pages
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent
+                              bg={EDITORIAL_TOKENS.colors.surfaceElevated}
+                              borderColor={EDITORIAL_TOKENS.colors.border}
+                              boxShadow={EDITORIAL_TOKENS.shadows.card}
+                              w="220px"
+                            >
+                              <PopoverArrow bg={EDITORIAL_TOKENS.colors.surfaceElevated} />
+                              <PopoverBody
+                                as="form"
+                                p={3}
+                                onSubmit={(e) => {
+                                  e.preventDefault();
+                                  const parsedPage = Number.parseInt(draftPage, 10);
+                                  if (!Number.isFinite(parsedPage) || parsedPage < 0) return;
+                                  const parsedTotal = draftTotal.trim()
+                                    ? Number.parseInt(draftTotal, 10)
+                                    : null;
+                                  const nextTotal =
+                                    parsedTotal && Number.isFinite(parsedTotal) && parsedTotal > 0
+                                      ? parsedTotal
+                                      : progress.totalPages ?? null;
+                                  const clamped = nextTotal
+                                    ? Math.min(parsedPage, nextTotal)
+                                    : Math.max(0, parsedPage);
+                                  const bookFull = snapshotToBook(entry.book);
+                                  if (updateProgress(entry.book.id, clamped, nextTotal, bookFull)) {
+                                    if (clamped > progress.currentPage) {
+                                      markTodayRead(clamped - progress.currentPage);
+                                    }
+                                    toast({
+                                      title:
+                                        nextTotal && clamped >= nextTotal
+                                          ? "Book finished!"
+                                          : "Progress updated",
+                                      description: `Page ${clamped}${
+                                        nextTotal ? ` of ${nextTotal}` : ""
+                                      } saved.`,
+                                      status: "success",
+                                      duration: 2200,
+                                    });
+                                  }
+                                  onClose();
+                                }}
+                              >
+                                <Text fontSize="xs" fontWeight={600} mb={1}>
+                                  Pages Read
+                                </Text>
+                                <NumberInput
+                                  size="xs"
+                                  min={0}
+                                  max={99999}
+                                  value={draftPage}
+                                  onChange={(v) => setDraftPage(v)}
+                                  mb={2}
+                                >
+                                  <NumberInputField borderRadius="md" />
+                                </NumberInput>
+                                <Text
+                                  fontSize="xs"
+                                  color={EDITORIAL_TOKENS.colors.inkMuted}
+                                  mb={1}
+                                >
+                                  Total Pages
+                                </Text>
+                                <NumberInput
+                                  size="xs"
+                                  min={1}
+                                  max={99999}
+                                  value={draftTotal}
+                                  onChange={(v) => setDraftTotal(v)}
+                                  mb={2.5}
+                                >
+                                  <NumberInputField
+                                    borderRadius="md"
+                                    placeholder="e.g. 320"
+                                  />
+                                </NumberInput>
+                                <Button
+                                  type="submit"
+                                  size="xs"
+                                  w="100%"
+                                  variant="editorial"
+                                >
+                                  Save Progress
+                                </Button>
+                              </PopoverBody>
+                            </PopoverContent>
+                          </>
+                        )}
+                      </Popover>
+                    )}
                     {shelf !== "reading" && (
                       <Button
                         size="xs"
@@ -520,16 +769,18 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
             >
               My Library &amp; Shelves
             </Heading>
-            <Text
-              fontFamily={EDITORIAL_TOKENS.fonts.serif}
-              fontSize="sm"
-              color={EDITORIAL_TOKENS.colors.inkMuted}
-              mt={1}
-            >
-              {isSyncing
-                ? "Syncing your library from Cloud Firestore…"
-                : `${shelfCounts.total} shelved editions · ${allFavourites.length} favourites`}
-            </Text>
+            <HStack spacing={3} mt={1} flexWrap="wrap">
+              <Text
+                fontFamily={EDITORIAL_TOKENS.fonts.serif}
+                fontSize="sm"
+                color={EDITORIAL_TOKENS.colors.inkMuted}
+              >
+                {isLibraryHydrating || isSyncing
+                  ? "Syncing your library from Cloud Firestore…"
+                  : `${shelfCounts.total} shelved editions · ${allFavourites.length} favourites`}
+              </Text>
+              <SyncStatusPill state={hydration.library} onRetry={retrySync} />
+            </HStack>
           </Box>
 
           {currentUser && (
@@ -602,10 +853,10 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
             className="editorial-scroll"
           >
             {[
-              { label: "Currently Reading", count: readingBooks.length },
-              { label: "Want to Read", count: wantBooks.length },
-              { label: "Finished", count: finishedBooks.length },
-              { label: "Favourites", count: allFavourites.length },
+              { label: "Currently Reading", count: isLibraryHydrating ? "–" : readingBooks.length },
+              { label: "Want to Read", count: isLibraryHydrating ? "–" : wantBooks.length },
+              { label: "Finished", count: isLibraryHydrating ? "–" : finishedBooks.length },
+              { label: "Favourites", count: isFavsHydrating ? "–" : allFavourites.length },
             ].map((tab) => (
               <Tab
                 key={tab.label}
@@ -656,7 +907,9 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
             </TabPanel>
             <TabPanel p={0}>
               <TabContentTransition activeKey={`shelf-favs-${tabIndex}`}>
-                {allFavourites.length === 0 ? (
+                {isFavsHydrating ? (
+                  <LibraryCardsSkeleton count={4} />
+                ) : allFavourites.length === 0 ? (
                   <Flex
                     direction="column"
                     align="center"
@@ -699,74 +952,105 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
                   </Flex>
                 ) : (
                   <SimpleGrid columns={{ base: 1, md: 2 }} spacing={5}>
-                    {allFavourites.map((snap) => (
-                      <Flex
-                        key={snap.id}
-                        bg={EDITORIAL_TOKENS.colors.surfaceElevated}
-                        border="1px solid"
-                        borderColor={EDITORIAL_TOKENS.colors.border}
-                        borderRadius="16px"
-                        p={4}
-                        gap={4}
-                        align="center"
-                        boxShadow={EDITORIAL_TOKENS.shadows.card}
-                      >
-                        <Box
-                          cursor="pointer"
-                          onClick={() => openPreview(snapshotToBook(snap))}
+                    {allFavourites.map((snap) => {
+                      const shelfStatus = getShelfForBook(snap.id);
+                      const shelfIds = getCustomShelfIdsForBook(snap.id);
+                      const shelfNames = shelfIds
+                        .map((id) => customShelves.find((s) => s.id === id)?.name)
+                        .filter(Boolean) as string[];
+                      return (
+                        <Flex
+                          key={snap.id}
+                          bg={EDITORIAL_TOKENS.colors.surfaceElevated}
+                          border="1px solid"
+                          borderColor={EDITORIAL_TOKENS.colors.border}
+                          borderRadius="16px"
+                          p={4}
+                          gap={4}
+                          align="center"
+                          boxShadow={EDITORIAL_TOKENS.shadows.card}
                         >
-                          <BookCover
-                            src={snap.coverUrl}
-                            fallbackSrc={snap.openLibraryCoverUrl}
-                            isbn13={snap.isbn13}
-                            isbn10={snap.isbn10}
-                            title={snap.title}
-                            authors={snap.authors}
-                            size="sm"
-                            width="76px"
-                          />
-                        </Box>
-
-                        <Box flex={1} minW={0}>
-                          <Text
-                            as={NextLink}
-                            href={`/books/details/${encodeURIComponent(snap.id)}`}
-                            fontFamily={EDITORIAL_TOKENS.fonts.display}
-                            fontSize="md"
-                            fontWeight={600}
-                            color={EDITORIAL_TOKENS.colors.ink}
-                            noOfLines={2}
-                            _hover={{ color: EDITORIAL_TOKENS.colors.accent }}
+                          <Box
+                            cursor="pointer"
+                            onClick={() => openPreview(snapshotToBook(snap))}
+                            flexShrink={0}
                           >
-                            {snap.title}
-                          </Text>
-                          <Text
-                            fontSize="xs"
-                            color={EDITORIAL_TOKENS.colors.inkMuted}
-                            noOfLines={1}
-                            mt={0.5}
-                          >
-                            {snap.authors.join(", ")}
-                          </Text>
-                        </Box>
+                            <BookCover
+                              src={snap.coverUrl}
+                              fallbackSrc={snap.openLibraryCoverUrl}
+                              isbn13={snap.isbn13}
+                              isbn10={snap.isbn10}
+                              title={snap.title}
+                              authors={snap.authors}
+                              size="sm"
+                              width="76px"
+                            />
+                          </Box>
 
-                        <Tooltip label="Remove from favourites">
-                          <IconButton
-                            aria-label="Remove favourite"
-                            size="sm"
-                            variant="ghost"
-                            color={EDITORIAL_TOKENS.colors.accent}
-                            icon={
-                              <Icon
-                                as={FiHeart}
-                                fill={EDITORIAL_TOKENS.colors.accent}
+                          <Box flex={1} minW={0}>
+                            <Text
+                              as={NextLink}
+                              href={`/books/details/${encodeURIComponent(snap.id)}`}
+                              fontFamily={EDITORIAL_TOKENS.fonts.display}
+                              fontSize="md"
+                              fontWeight={600}
+                              color={EDITORIAL_TOKENS.colors.ink}
+                              noOfLines={2}
+                              _hover={{ color: EDITORIAL_TOKENS.colors.accent }}
+                            >
+                              {snap.title}
+                            </Text>
+                            <Text
+                              fontSize="xs"
+                              color={EDITORIAL_TOKENS.colors.inkMuted}
+                              noOfLines={1}
+                              mt={0.5}
+                            >
+                              {snap.authors.join(", ")}
+                            </Text>
+                            {(shelfStatus || shelfNames.length > 0) && (
+                              <HStack spacing={1.5} mt={2} flexWrap="wrap">
+                                {shelfStatus && (
+                                  <Badge
+                                    colorScheme="fig"
+                                    variant="subtle"
+                                    fontSize="10px"
+                                    borderRadius="full"
+                                    px={2}
+                                  >
+                                    {shelfStatus === "reading"
+                                      ? "Reading"
+                                      : shelfStatus === "finished"
+                                      ? "Finished"
+                                      : "Want to Read"}
+                                  </Badge>
+                                )}
+                                {shelfNames.map((sName) => (
+                                  <Badge
+                                    key={sName}
+                                    colorScheme="purple"
+                                    variant="outline"
+                                    fontSize="10px"
+                                    borderRadius="full"
+                                    px={2}
+                                  >
+                                    {sName}
+                                  </Badge>
+                                ))}
+                              </HStack>
+                            )}
+                            <Box mt={2.5}>
+                              <BookQuickActions
+                                book={snap}
+                                alwaysVisible
+                                removeLabel="Remove from Favourites"
+                                onRemove={() => handleRemoveFavourite(snap)}
                               />
-                            }
-                            onClick={() => handleRemoveFavourite(snap)}
-                          />
-                        </Tooltip>
-                      </Flex>
-                    ))}
+                            </Box>
+                          </Box>
+                        </Flex>
+                      );
+                    })}
                   </SimpleGrid>
                 )}
               </TabContentTransition>
@@ -781,15 +1065,21 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
             borderTop="1px solid"
             borderColor={EDITORIAL_TOKENS.colors.border}
           >
-            <Flex align="center" justify="space-between" mb={4}>
-              <Heading
-                as="h2"
-                fontFamily={EDITORIAL_TOKENS.fonts.display}
-                fontSize="xl"
-                color={EDITORIAL_TOKENS.colors.ink}
-              >
-                Custom Cloud Bookshelves
-              </Heading>
+            <Flex align="center" justify="space-between" mb={4} gap={3} flexWrap="wrap">
+              <HStack spacing={3}>
+                <Heading
+                  as="h2"
+                  fontFamily={EDITORIAL_TOKENS.fonts.display}
+                  fontSize="xl"
+                  color={EDITORIAL_TOKENS.colors.ink}
+                >
+                  Custom Cloud Bookshelves
+                </Heading>
+                <SyncStatusPill
+                  state={hydration.customShelves}
+                  onRetry={retrySync}
+                />
+              </HStack>
               <Button
                 size="xs"
                 variant="editorialOutline"
@@ -800,7 +1090,9 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
               </Button>
             </Flex>
 
-            {cloudShelves.length === 0 ? (
+            {isCustomShelvesHydrating ? (
+              <CustomShelvesSkeleton count={3} />
+            ) : effectiveCustomShelves.length === 0 ? (
               <Text
                 fontFamily={EDITORIAL_TOKENS.fonts.serif}
                 fontSize="sm"
@@ -817,75 +1109,182 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
                 borderTop="1px solid"
                 borderColor={EDITORIAL_TOKENS.colors.border}
               >
-                {cloudShelves.map((shelf) => (
-                  <Flex
-                    key={shelf.id}
-                    as={NextLink}
-                    href={`/bookshelves/shelve/${shelf.id}`}
-                    align="center"
-                    justify="space-between"
-                    py={4}
-                    px={2}
-                    borderBottom="1px solid"
-                    borderColor={EDITORIAL_TOKENS.colors.border}
-                    transition="background-color 0.16s ease"
-                    _hover={{ bg: EDITORIAL_TOKENS.colors.surface }}
-                  >
-                    <Box minW={0} pr={4}>
-                      <Text
-                        fontFamily={EDITORIAL_TOKENS.fonts.display}
-                        fontWeight={600}
-                        color={EDITORIAL_TOKENS.colors.ink}
-                        noOfLines={1}
-                      >
-                        {shelf.name}
-                      </Text>
-                      <Text
-                        fontSize="xs"
-                        color={EDITORIAL_TOKENS.colors.inkMuted}
-                        noOfLines={1}
-                        mt={0.5}
-                      >
-                        {shelf.bookCount || 0} books
-                        {shelf.description || shelf.desc
-                          ? ` · ${shelf.description || shelf.desc}`
-                          : ""}
-                      </Text>
-                    </Box>
-
-                    <HStack
-                      spacing={1}
-                      flexShrink={0}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      }}
+                {effectiveCustomShelves.map((shelf) => {
+                  const isExpanded = expandedShelfId === shelf.id;
+                  const inlineBooks = expandedShelfBooks[shelf.id] ?? [];
+                  const bookCount = shelf.bookCount || 0;
+                  return (
+                    <Box
+                      key={shelf.id}
+                      borderBottom="1px solid"
+                      borderColor={EDITORIAL_TOKENS.colors.border}
                     >
-                      <IconButton
-                        aria-label="Edit shelf"
-                        size="xs"
-                        variant="ghost"
-                        icon={<Icon as={FiEdit2} boxSize={3.5} />}
-                        onClick={() => {
-                          setSelectedShelf(shelf);
-                          onEditOpen();
-                        }}
-                      />
-                      <IconButton
-                        aria-label="Delete shelf"
-                        size="xs"
-                        variant="ghost"
-                        color={EDITORIAL_TOKENS.colors.danger}
-                        icon={<Icon as={FiTrash2} boxSize={3.5} />}
-                        onClick={() => deleteCloudShelf(shelf.id, shelf.name)}
-                      />
-                      <Icon
-                        as={FiChevronRight}
-                        color={EDITORIAL_TOKENS.colors.inkSubtle}
-                      />
-                    </HStack>
-                  </Flex>
-                ))}
+                      <Flex
+                        align="center"
+                        justify="space-between"
+                        py={4}
+                        px={2}
+                        transition="background-color 0.16s ease"
+                        _hover={{ bg: EDITORIAL_TOKENS.colors.surface }}
+                      >
+                        <Box
+                          as={NextLink}
+                          href={`/bookshelves/shelve/${shelf.id}`}
+                          minW={0}
+                          pr={4}
+                          flex={1}
+                        >
+                          <Text
+                            fontFamily={EDITORIAL_TOKENS.fonts.display}
+                            fontWeight={600}
+                            color={EDITORIAL_TOKENS.colors.ink}
+                            noOfLines={1}
+                          >
+                            {shelf.name}
+                          </Text>
+                          <Text
+                            fontSize="xs"
+                            color={EDITORIAL_TOKENS.colors.inkMuted}
+                            noOfLines={1}
+                            mt={0.5}
+                          >
+                            {bookCount} {bookCount === 1 ? "book" : "books"}
+                            {shelf.description || shelf.desc
+                              ? ` · ${shelf.description || shelf.desc}`
+                              : ""}
+                          </Text>
+                        </Box>
+
+                        <HStack spacing={1} flexShrink={0}>
+                          <Tooltip
+                            label={isExpanded ? "Hide books" : "Manage books"}
+                            hasArrow
+                          >
+                            <IconButton
+                              aria-label={isExpanded ? "Collapse shelf" : "Expand shelf"}
+                              size="xs"
+                              variant="ghost"
+                              icon={
+                                <Icon
+                                  as={isExpanded ? FiChevronUp : FiChevronDown}
+                                  boxSize={4}
+                                />
+                              }
+                              onClick={() => toggleExpandCloudShelf(shelf.id)}
+                            />
+                          </Tooltip>
+                          <IconButton
+                            aria-label="Edit shelf"
+                            size="xs"
+                            variant="ghost"
+                            icon={<Icon as={FiEdit2} boxSize={3.5} />}
+                            onClick={() => {
+                              setSelectedShelf(shelf);
+                              onEditOpen();
+                            }}
+                          />
+                          <IconButton
+                            aria-label="Delete shelf"
+                            size="xs"
+                            variant="ghost"
+                            color={EDITORIAL_TOKENS.colors.danger}
+                            icon={<Icon as={FiTrash2} boxSize={3.5} />}
+                            onClick={() =>
+                              deleteCloudShelf(shelf.id, shelf.name, bookCount)
+                            }
+                          />
+                          <IconButton
+                            as={NextLink}
+                            href={`/bookshelves/shelve/${shelf.id}`}
+                            aria-label="Open shelf"
+                            size="xs"
+                            variant="ghost"
+                            icon={
+                              <Icon
+                                as={FiChevronRight}
+                                color={EDITORIAL_TOKENS.colors.inkSubtle}
+                              />
+                            }
+                          />
+                        </HStack>
+                      </Flex>
+
+                      {isExpanded && (
+                        <Box
+                          px={3}
+                          pb={4}
+                          pt={1}
+                          bg={EDITORIAL_TOKENS.colors.surface}
+                          borderRadius="12px"
+                          mb={3}
+                        >
+                          {inlineBooks.length === 0 ? (
+                            <Text
+                              fontSize="xs"
+                              color={EDITORIAL_TOKENS.colors.inkMuted}
+                              py={2}
+                            >
+                              No books in this shelf yet. Use the shelf icon on
+                              any book card to add titles here.
+                            </Text>
+                          ) : (
+                            <Stack spacing={2}>
+                              {inlineBooks.map((b) => {
+                                const bTitle =
+                                  (b.volumeInfo?.title as string) || "Untitled";
+                                const bId = b.id || b.bookid;
+                                return (
+                                  <Flex
+                                    key={b.bookid}
+                                    align="center"
+                                    justify="space-between"
+                                    gap={3}
+                                    py={1.5}
+                                    px={2}
+                                    bg={EDITORIAL_TOKENS.colors.surfaceElevated}
+                                    borderRadius="10px"
+                                    border="1px solid"
+                                    borderColor={EDITORIAL_TOKENS.colors.borderSubtle}
+                                  >
+                                    <Text
+                                      as={NextLink}
+                                      href={`/books/details/${encodeURIComponent(bId)}`}
+                                      fontSize="xs"
+                                      fontWeight={600}
+                                      noOfLines={1}
+                                      flex={1}
+                                      _hover={{
+                                        color: EDITORIAL_TOKENS.colors.accent,
+                                      }}
+                                    >
+                                      {bTitle}
+                                    </Text>
+                                    <Tooltip label="Remove from shelf" hasArrow>
+                                      <IconButton
+                                        aria-label={`Remove ${bTitle} from ${shelf.name}`}
+                                        size="xs"
+                                        variant="ghost"
+                                        color={EDITORIAL_TOKENS.colors.danger}
+                                        icon={<Icon as={FiTrash2} boxSize={3} />}
+                                        onClick={() =>
+                                          removeBookFromCloudShelfInline(
+                                            shelf.id,
+                                            shelf.name,
+                                            b
+                                          )
+                                        }
+                                      />
+                                    </Tooltip>
+                                  </Flex>
+                                );
+                              })}
+                            </Stack>
+                          )}
+                        </Box>
+                      )}
+                    </Box>
+                  );
+                })}
               </Stack>
             )}
           </Box>

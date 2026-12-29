@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import Head from "next/head";
 import NextLink from "next/link";
 import { useRouter } from "next/router";
 import {
@@ -18,18 +17,25 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { FiSearch } from "react-icons/fi";
-import { searchGoogleBooks } from "../../../lib/googleBooks";
+import {
+  GoogleBooksUpstreamError,
+  searchGoogleBooks,
+} from "../../../lib/googleBooks";
 import { stripControlChars } from "../../../lib/rateLimit";
 import { EDITORIAL_TOKENS } from "../../../theme/editorialTheme";
 import { BookCard } from "../../../components/BookUI/BookCard";
 import { JawaMascot } from "../../../components/mascots/JawaMascot";
+import { SeoHead } from "../../../components/Global/SeoHead";
+import { CANONICAL_SITE_URL } from "../../../config";
 
 export default function SearchBookPage({
   query = "",
   books = [],
   totalItems = 0,
-  orderBy = "relevance",
+  orderBy = "newest",
   freeOnly = false,
+  errorStatus = null,
+  isRateLimited = false,
 }) {
   const router = useRouter();
   const [inputValue, setInputValue] = useState(query);
@@ -43,7 +49,7 @@ export default function SearchBookPage({
 
   const buildFilterUrl = (nextOrder, nextFree) => {
     const params = new URLSearchParams();
-    if (nextOrder !== "relevance") params.set("orderBy", nextOrder);
+    if (nextOrder !== "newest") params.set("orderBy", nextOrder);
     if (nextFree) params.set("filter", "free-ebooks");
     const qs = params.toString();
     return `/search/books/${encodeURIComponent(query)}${qs ? `?${qs}` : ""}`;
@@ -51,9 +57,25 @@ export default function SearchBookPage({
 
   return (
     <>
-      <Head>
-        <title>{`Search: ${query} · Bookify`}</title>
-      </Head>
+      <SeoHead
+        title={`Search: ${query} · Bookify`}
+        description={`Browse verified book editions matching "${query}" on Bookify.`}
+        canonicalPath={
+          query ? `/search/books/${encodeURIComponent(query)}` : "/search"
+        }
+        noindex={Boolean(errorStatus) || books.length === 0}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Bookify",
+          url: CANONICAL_SITE_URL,
+          potentialAction: {
+            "@type": "SearchAction",
+            target: `${CANONICAL_SITE_URL}/search/books/{search_term_string}`,
+            "query-input": "required name=search_term_string",
+          },
+        }}
+      />
 
       <Stack spacing={7}>
         {/* Open Editorial Search Header */}
@@ -191,7 +213,7 @@ export default function SearchBookPage({
           </Flex>
         </Box>
 
-        {books.length === 0 ? (
+        {errorStatus ? (
           <Flex
             direction="column"
             align="center"
@@ -203,7 +225,52 @@ export default function SearchBookPage({
             textAlign="center"
           >
             <Box mb={3}>
-              <JawaMascot mood="searching" size={146} />
+              <JawaMascot
+                mood={isRateLimited ? "rate_limited" : "error"}
+                size={146}
+              />
+            </Box>
+            <Heading
+              as="h2"
+              fontFamily={EDITORIAL_TOKENS.fonts.display}
+              fontSize="xl"
+              mb={2}
+            >
+              {isRateLimited
+                ? "Uttini! The Sandcrawler needs a breather."
+                : "Something jammed in the Sandcrawler."}
+            </Heading>
+            <Text
+              fontSize="sm"
+              color={EDITORIAL_TOKENS.colors.inkMuted}
+              mb={5}
+              maxW="420px"
+            >
+              {isRateLimited
+                ? "Google Books quota was temporarily reached. Wait a moment and retry."
+                : "We could not reach the book catalog right now. Please try again shortly."}
+            </Text>
+            <Button
+              size="sm"
+              variant="editorial"
+              onClick={() => router.replace(router.asPath)}
+            >
+              Try Again
+            </Button>
+          </Flex>
+        ) : books.length === 0 ? (
+          <Flex
+            direction="column"
+            align="center"
+            justify="center"
+            borderY="1px solid"
+            borderColor={EDITORIAL_TOKENS.colors.border}
+            py={12}
+            px={6}
+            textAlign="center"
+          >
+            <Box mb={3}>
+              <JawaMascot mood="empty" size={146} />
             </Box>
             <Heading
               as="h2"
@@ -249,7 +316,7 @@ export async function getServerSideProps(context) {
   const rawQuery =
     typeof context.params?.query === "string" ? context.params.query : "";
   const query = stripControlChars(rawQuery).slice(0, 200);
-  const orderBy = context.query?.orderBy === "newest" ? "newest" : "relevance";
+  const orderBy = context.query?.orderBy === "relevance" ? "relevance" : "newest";
   const freeOnly = context.query?.filter === "free-ebooks";
 
   if (!query) {
@@ -260,6 +327,8 @@ export async function getServerSideProps(context) {
         totalItems: 0,
         orderBy,
         freeOnly,
+        errorStatus: null,
+        isRateLimited: false,
       },
     };
   }
@@ -274,6 +343,11 @@ export async function getServerSideProps(context) {
       targetCount: 20,
     });
 
+    context.res?.setHeader?.(
+      "Cache-Control",
+      "public, s-maxage=3600, stale-while-revalidate=86400"
+    );
+
     return {
       props: {
         query,
@@ -281,10 +355,18 @@ export async function getServerSideProps(context) {
         totalItems: result.totalItems,
         orderBy,
         freeOnly,
+        errorStatus: null,
+        isRateLimited: false,
       },
     };
   } catch (error) {
+    const upstream = error instanceof GoogleBooksUpstreamError;
+    const status = upstream ? error.status : 500;
     console.error("Error in SearchBook getServerSideProps:", error);
+    if (context.res) {
+      context.res.statusCode = status;
+      context.res.setHeader("Cache-Control", "no-store");
+    }
     return {
       props: {
         query,
@@ -292,6 +374,8 @@ export async function getServerSideProps(context) {
         totalItems: 0,
         orderBy,
         freeOnly,
+        errorStatus: status,
+        isRateLimited: status === 429,
       },
     };
   }

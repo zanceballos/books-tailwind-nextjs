@@ -9,6 +9,7 @@ import {
   Button,
 } from "@chakra-ui/react";
 import NextLink from "next/link";
+import { BookQuickActions } from "../../BookUI/BookQuickActions";
 
 const BookCardRec = ({ book }) => {
   const volumeInfo = book?.volumeInfo || {};
@@ -95,7 +96,7 @@ const BookCardRec = ({ book }) => {
                 {volumeInfo.publishedDate || "N/A"})
               </Text>
 
-              <Box pt="10px">
+              <Flex pt="10px" align="center" justify="space-between" gap={2}>
                 {(() => {
                   const rawId = typeof book?.id === "string" ? book.id.trim() : "";
                   const detailHref =
@@ -109,12 +110,14 @@ const BookCardRec = ({ book }) => {
                       href={detailHref || undefined}
                       isDisabled={!detailHref}
                       colorScheme={"gray"}
+                      size="sm"
                     >
                       Details
                     </Button>
                   );
                 })()}
-              </Box>
+                <BookQuickActions book={book} alwaysVisible />
+              </Flex>
             </Box>
           </Flex>
         </Box>

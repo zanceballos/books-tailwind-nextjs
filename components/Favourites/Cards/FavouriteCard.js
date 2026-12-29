@@ -15,8 +15,21 @@ import {
 } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { sanitizeBookHtml } from "../../../lib/googleBooks";
+import { BookQuickActions } from "../../BookUI/BookQuickActions";
+import { useReaderStore } from "../../../hooks/useReaderStore";
 const FavouriteCard = ({ book, remove }) => {
+  const { getShelfForBook, customShelves, getCustomShelfIdsForBook } =
+    useReaderStore();
   const volumeInfo = book?.volumeInfo || {};
+  const shelf = book?.id ? getShelfForBook(book.id) : null;
+  const memberShelfIds = book?.id ? getCustomShelfIdsForBook(book.id) : [];
+  const memberShelfNames = memberShelfIds
+    .map((id) => customShelves.find((s) => s.id === id)?.name)
+    .filter(Boolean);
+  const avgRating =
+    typeof volumeInfo.averageRating === "number"
+      ? volumeInfo.averageRating
+      : null;
   const rawDescription =
     volumeInfo.description || "No description available.";
   const thumbnail =
@@ -88,29 +101,63 @@ const FavouriteCard = ({ book, remove }) => {
                 </Text>
               </Box>
 
-              <HStack spacing={1} align="center">
-                <Text color="yellow.400" fontSize="lg">
-                  ★★★★☆
-                </Text>
-                <Text fontSize="sm" color="gray.500" fontWeight="bold" ml={2}>
-                  4.5/5
-                </Text>
-              </HStack>
+              {avgRating !== null && (
+                <HStack spacing={1} align="center">
+                  <Text color="yellow.400" fontSize="lg">
+                    {"★".repeat(Math.round(avgRating))}
+                    {"☆".repeat(Math.max(0, 5 - Math.round(avgRating)))}
+                  </Text>
+                  <Text fontSize="sm" color="gray.500" fontWeight="bold" ml={2}>
+                    {avgRating.toFixed(1)}/5
+                  </Text>
+                </HStack>
+              )}
 
-              <Badge
-                colorScheme="purple"
-                variant="subtle"
-                fontSize="0.7rem"
-                px={3}
-                py={1}
-                borderRadius="full"
-                textTransform="uppercase"
-                letterSpacing="wider"
-              >
-                {volumeInfo.categories?.[0]
-                  ? volumeInfo.categories[0].split("/")[0]
-                  : "Uncategorized"}
-              </Badge>
+              <HStack spacing={2} flexWrap="wrap">
+                <Badge
+                  colorScheme="purple"
+                  variant="subtle"
+                  fontSize="0.7rem"
+                  px={3}
+                  py={1}
+                  borderRadius="full"
+                  textTransform="uppercase"
+                  letterSpacing="wider"
+                >
+                  {volumeInfo.categories?.[0]
+                    ? volumeInfo.categories[0].split("/")[0]
+                    : "Uncategorized"}
+                </Badge>
+                {shelf && (
+                  <Badge
+                    colorScheme="pink"
+                    variant="outline"
+                    fontSize="0.65rem"
+                    px={2.5}
+                    py={0.5}
+                    borderRadius="full"
+                  >
+                    {shelf === "reading"
+                      ? "Reading"
+                      : shelf === "finished"
+                      ? "Finished"
+                      : "Want to Read"}
+                  </Badge>
+                )}
+                {memberShelfNames.map((name) => (
+                  <Badge
+                    key={name}
+                    colorScheme="purple"
+                    variant="outline"
+                    fontSize="0.65rem"
+                    px={2.5}
+                    py={0.5}
+                    borderRadius="full"
+                  >
+                    {name}
+                  </Badge>
+                ))}
+              </HStack>
 
               <Text
                 fontSize="sm"
@@ -121,7 +168,16 @@ const FavouriteCard = ({ book, remove }) => {
               </Text>
 
               {/* Buttons located at the bottom */}
-              <Stack direction="row" spacing={1} w="full" pt={0} mt="auto">
+              <Flex
+                direction="row"
+                align="center"
+                justify="space-between"
+                w="full"
+                pt={0}
+                mt="auto"
+                gap={2}
+                flexWrap="wrap"
+              >
                 {(() => {
                   const rawId = typeof book?.id === "string" ? book.id.trim() : "";
                   const detailHref =
@@ -135,20 +191,19 @@ const FavouriteCard = ({ book, remove }) => {
                       href={detailHref || undefined}
                       isDisabled={!detailHref}
                       colorScheme={"gray"}
-                      mr="5px"
+                      size="sm"
                     >
                       Details
                     </Button>
                   );
                 })()}
-                <Button
-                  onClick={() => remove(book.id)}
-                  bgColor={"red.500"}
-                  color="white"
-                >
-                  Remove
-                </Button>
-              </Stack>
+                <BookQuickActions
+                  book={book}
+                  alwaysVisible
+                  removeLabel="Remove from Favourites"
+                  onRemove={() => remove(book.id)}
+                />
+              </Flex>
             </VStack>
           </Flex>
         </Box>

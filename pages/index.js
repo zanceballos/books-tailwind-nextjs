@@ -1,5 +1,4 @@
 import React from "react";
-import Head from "next/head";
 import NextLink from "next/link";
 import {
   Box,
@@ -16,6 +15,8 @@ import EditorialHero from "../components/Home/EditorialHero";
 import CurrentlyReadingCard from "../components/Home/CurrentlyReadingCard";
 import BookCarousel from "../components/Home/BookCarousel";
 import { ScheduleReadingWidget } from "../components/BookUI/ScheduleReadingWidget";
+import { SeoHead } from "../components/Global/SeoHead";
+import { CANONICAL_SITE_URL } from "../config";
 import { FadeInSection } from "../components/motion/MotionPrimitives";
 
 const AUTHOR_SPOTLIGHTS = [
@@ -48,9 +49,22 @@ export default function Home({
 }) {
   return (
     <>
-      <Head>
-        <title>Bookify | Find Your Next Great Read</title>
-      </Head>
+      <SeoHead
+        title="Bookify | Find Your Next Great Read"
+        description="Discover curated books, track your reading rhythm, log pages and quotes, and ask Jawa AI for your next great read."
+        canonicalPath="/"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Bookify",
+          url: CANONICAL_SITE_URL,
+          potentialAction: {
+            "@type": "SearchAction",
+            target: `${CANONICAL_SITE_URL}/search/books/{search_term_string}`,
+            "query-input": "required name=search_term_string",
+          },
+        }}
+      />
 
       <Stack spacing={{ base: 9, md: 11 }}>
         {/* 1. Editorial Hero Section */}

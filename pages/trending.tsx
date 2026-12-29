@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import Head from "next/head";
 import { Box, Flex, Heading, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import { searchCuratedBooks, type Book } from "../lib/googleBooks";
 import { EDITORIAL_TOKENS } from "../theme/editorialTheme";
 import { BookCard } from "../components/BookUI/BookCard";
+import { SeoHead } from "../components/Global/SeoHead";
 
 interface TrendingPageProps {
   collections: {
@@ -31,9 +31,11 @@ export default function TrendingPage({ collections }: TrendingPageProps) {
 
   return (
     <>
-      <Head>
-        <title>Trending Books · Bookify</title>
-      </Head>
+      <SeoHead
+        title="Trending Books · Bookify"
+        description="Explore new and trending books filtered for verified covers, real authors, and rich reading metadata."
+        canonicalPath="/trending"
+      />
 
       <Stack spacing={7}>
         {/* Open Editorial Header */}

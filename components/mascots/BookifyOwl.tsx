@@ -2,9 +2,11 @@ import React, { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
 export type BookifyOwlVariant = "emblem" | "reading";
+export type BookifyOwlMood = "idle" | "searching" | "success" | "empty" | "error";
 
 export interface BookifyOwlProps {
   variant?: BookifyOwlVariant;
+  mood?: BookifyOwlMood;
   size?: number;
   className?: string;
   ariaLabel?: string;
@@ -46,11 +48,19 @@ function useHydratedReducedMotion(): boolean {
  */
 export function BookifyOwl({
   variant = "reading",
+  mood = "idle",
   size,
   className,
   ariaLabel = "Bookify Owl mascot",
 }: BookifyOwlProps) {
   const reduced = useHydratedReducedMotion();
+  const hoverAnim = reduced
+    ? undefined
+    : mood === "success"
+    ? { y: -3, scale: 1.06 }
+    : mood === "error"
+    ? { rotate: 4, scale: 1.03 }
+    : { rotate: -5, scale: 1.05 };
 
   if (variant === "emblem") {
     const dim = size ?? 36;
@@ -63,7 +73,7 @@ export function BookifyOwl({
           justifyContent: "center",
           lineHeight: 0,
         }}
-        whileHover={reduced ? undefined : { rotate: -5, scale: 1.05 }}
+        whileHover={hoverAnim}
         transition={{ type: "spring", stiffness: 320, damping: 20 }}
       >
         <svg

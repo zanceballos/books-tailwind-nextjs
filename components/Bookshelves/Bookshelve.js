@@ -25,8 +25,10 @@ import { db } from "../../config/firebase";
 import { useAuth } from "../../service/AuthService";
 import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
 import { BookCover } from "../BookUI/BookCover";
+import { BookQuickActions } from "../BookUI/BookQuickActions";
 import EditBookshelfModal from "./EditBookshelfModal";
 import { EmptyShelfIllustration } from "../illustrations/EditorialIllustrations";
+import { BookshelfPageSkeleton } from "../ui/FirestoreHydrationLoader";
 import { FloatingIllustration } from "../motion/MotionPrimitives";
 import { useEditorialToast } from "../ui/ToastProvider";
 import { useConfirm } from "../ui/ConfirmModal";
@@ -35,6 +37,7 @@ const Bookshelve = () => {
   const [shelfData, setShelfData] = useState(null);
   const [shelveBooks, setShelveBooks] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [loadingShelf, setLoadingShelf] = useState(true);
 
   const { currentUser } = useAuth();
   const toast = useEditorialToast();
@@ -50,11 +53,20 @@ const Bookshelve = () => {
   } = useDisclosure();
 
   useEffect(() => {
-    if (!router.isReady || !shelveid || !currentUser || !db) return;
+    if (!currentUser || !db) {
+      setShelfData(null);
+      setShelveBooks([]);
+      setLoadingShelf(false);
+      return;
+    }
+    if (!router.isReady || !shelveid) return;
 
     let isMounted = true;
+    setShelfData(null);
+    setShelveBooks([]);
+    setLoadingShelf(true);
 
-    db.collection("users")
+    const p1 = db.collection("users")
       .doc(currentUser.uid)
       .collection("bookshelves")
       .doc(shelveid)
@@ -68,7 +80,7 @@ const Bookshelve = () => {
         console.error("Error getting shelf document:", error);
       });
 
-    db.collection("users")
+    const p2 = db.collection("users")
       .doc(currentUser.uid)
       .collection("bookshelves")
       .doc(shelveid)
@@ -85,6 +97,10 @@ const Bookshelve = () => {
       .catch((error) => {
         console.error("Error getting shelf books:", error);
       });
+
+    Promise.allSettled([p1, p2]).finally(() => {
+      if (isMounted) setLoadingShelf(false);
+    });
 
     return () => {
       isMounted = false;
@@ -144,6 +160,28 @@ const Bookshelve = () => {
         title: "Removed from shelf",
         description: bookTitle,
         status: "info",
+        duration: 5000,
+        action: target
+          ? {
+              label: "Undo",
+              onClick: async () => {
+                try {
+                  const shelfRef = db
+                    .collection("users")
+                    .doc(currentUser.uid)
+                    .collection("bookshelves")
+                    .doc(shelveid);
+                  await shelfRef.collection("books").doc(bookid).set(target);
+                  await shelfRef.update({
+                    bookCount: firebase.firestore.FieldValue.increment(1),
+                  });
+                  setShelveBooks((prev) => [target, ...prev]);
+                } catch {
+                  toast({ title: "Could not restore book", status: "error" });
+                }
+              },
+            }
+          : undefined,
       });
     } catch (error) {
       toast({
@@ -156,9 +194,12 @@ const Bookshelve = () => {
 
   const deleteShelf = async () => {
     if (!currentUser || !db || !shelfData?.id) return;
+    const count = shelveBooks.length;
     const ok = await confirm({
       title: `Delete "${shelfData.name || "this shelf"}"?`,
-      description: "This permanently deletes this cloud bookshelf.",
+      description: `This permanently deletes this cloud bookshelf and its ${count} ${
+        count === 1 ? "book" : "books"
+      }.`,
       confirmLabel: "Delete Shelf",
       tone: "danger",
     });
@@ -183,6 +224,10 @@ const Bookshelve = () => {
     const title = book.volumeInfo?.title || "";
     return title.toLowerCase().includes(searchQuery.toLowerCase());
   });
+
+  if (loadingShelf && !shelfData) {
+    return <BookshelfPageSkeleton />;
+  }
 
   return (
     <Stack spacing={7}>
@@ -346,18 +391,15 @@ const Bookshelve = () => {
                   >
                     {authors.join(", ") || "Editorial Edition"}
                   </Text>
+                  <Box mt={2}>
+                    <BookQuickActions
+                      book={book}
+                      alwaysVisible
+                      removeLabel="Remove from shelf"
+                      onRemove={() => removeBook(book.bookid)}
+                    />
+                  </Box>
                 </Box>
-
-                <Tooltip label="Remove from shelf">
-                  <IconButton
-                    aria-label="Remove from shelf"
-                    size="sm"
-                    variant="ghost"
-                    color={EDITORIAL_TOKENS.colors.danger}
-                    icon={<Icon as={FiTrash2} />}
-                    onClick={() => removeBook(book.bookid)}
-                  />
-                </Tooltip>
               </Flex>
             );
           })}

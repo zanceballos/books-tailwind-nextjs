@@ -30,8 +30,14 @@ const FavouriteLists = () => {
 
     async function getFavourites() {
       if (!currentUser || !db) {
-        if (isMounted) setLoading(false);
+        if (isMounted) {
+          setList([]);
+          setLoading(false);
+        }
         return;
+      }
+      if (isMounted) {
+        setList([]);
       }
 
       try {

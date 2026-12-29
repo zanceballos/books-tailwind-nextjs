@@ -2,6 +2,10 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Note: Firebase App Check enforcement for Firestore is configured in the
+    // Firebase Console (App Check -> APIs -> Cloud Firestore) so unconfigured
+    // local/preview builds continue to operate cleanly.
+
     function isOwner(userId) {
       return request.auth != null && request.auth.uid == userId;
     }
@@ -14,10 +18,27 @@ service cloud.firestore {
       return !(field in data) || data[field] == null || isShortString(data[field], maxLen);
     }
 
+    function isOptionalTimestamp(data, field) {
+      return !(field in data) || data[field] == null || data[field] is timestamp;
+    }
+
+    function isOptionalStringOrTimestamp(data, field, maxLen) {
+      return !(field in data)
+        || data[field] == null
+        || data[field] is timestamp
+        || isShortString(data[field], maxLen);
+    }
+
     function isOptionalIntRange(data, field, minVal, maxVal) {
       return !(field in data)
         || data[field] == null
         || (data[field] is int && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isOptionalNumberRange(data, field, minVal, maxVal) {
+      return !(field in data)
+        || data[field] == null
+        || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
     }
 
     function isValidUserProfile(data) {
@@ -26,10 +47,15 @@ service cloud.firestore {
         && isOptionalString(data, 'username', 120)
         && isOptionalString(data, 'email', 254)
         && isOptionalString(data, 'photoURL', 1000)
-        && isOptionalString(data, 'goalType', 16)
+        && isOptionalString(data, 'role', 32)
+        && isOptionalString(data, 'dateRegistered', 80)
+        && isOptionalString(data, 'AuthProvider', 32)
+        && isOptionalString(data, 'contactNumber', 40)
+        && (!('goalType' in data) || data.goalType == null || data.goalType in ['pages', 'minutes'])
         && isOptionalIntRange(data, 'dailyTarget', 1, 2000)
         && isOptionalIntRange(data, 'dailyPageGoal', 1, 2000)
-        && isOptionalIntRange(data, 'weeklyTargetDays', 1, 7);
+        && isOptionalIntRange(data, 'weeklyTargetDays', 1, 7)
+        && isOptionalTimestamp(data, 'updatedAt');
     }
 
     function isValidLibraryDoc(data) {
@@ -37,17 +63,29 @@ service cloud.firestore {
         && isOptionalString(data, 'bookId', 64)
         && isOptionalString(data, 'title', 300)
         && isOptionalString(data, 'subtitle', 300)
+        && isOptionalString(data, 'thumbnail', 1000)
         && isOptionalString(data, 'coverUrl', 1000)
         && isOptionalString(data, 'openLibraryCoverUrl', 1000)
+        && isOptionalString(data, 'isbn13', 32)
+        && isOptionalString(data, 'isbn10', 20)
+        && isOptionalString(data, 'publishedDate', 40)
         && isOptionalString(data, 'previewLink', 1000)
         && isOptionalString(data, 'webReaderLink', 1000)
         && (!('shelf' in data) || data.shelf == null || data.shelf in ['reading', 'want-to-read', 'finished'])
         && (!('isFavourite' in data) || data.isFavourite is bool)
         && isOptionalIntRange(data, 'currentPage', 0, 50000)
-        && isOptionalIntRange(data, 'totalPages', 1, 50000)
+        && isOptionalIntRange(data, 'pagesRead', 0, 50000)
+        && isOptionalIntRange(data, 'totalPages', 0, 50000)
+        && isOptionalIntRange(data, 'pageCount', 0, 50000)
+        && isOptionalNumberRange(data, 'estimatedReadingMinutes', 0, 100000)
+        && isOptionalNumberRange(data, 'averageRating', 0, 5)
         && (!('authors' in data) || (data.authors is list && data.authors.size() <= 20))
         && (!('categories' in data) || (data.categories is list && data.categories.size() <= 10))
-        && (!('notes' in data) || (data.notes is list && data.notes.size() <= 100));
+        && (!('notes' in data) || (data.notes is list && data.notes.size() <= 100))
+        && isOptionalStringOrTimestamp(data, 'addedAt', 40)
+        && isOptionalStringOrTimestamp(data, 'startedAt', 40)
+        && isOptionalStringOrTimestamp(data, 'finishedAt', 40)
+        && isOptionalTimestamp(data, 'updatedAt');
     }
 
     function isValidReadingLog(data, dateKey) {
@@ -56,7 +94,9 @@ service cloud.firestore {
         && isOptionalString(data, 'dateKey', 10)
         && (!('completed' in data) || data.completed is bool)
         && isOptionalIntRange(data, 'pagesLogged', 0, 10000)
-        && isOptionalIntRange(data, 'minutesLogged', 0, 1440);
+        && isOptionalIntRange(data, 'pagesRead', 0, 10000)
+        && isOptionalIntRange(data, 'minutesLogged', 0, 1440)
+        && isOptionalTimestamp(data, 'updatedAt');
     }
 
     function isValidBookshelf(data) {
@@ -65,7 +105,9 @@ service cloud.firestore {
         && isOptionalString(data, 'description', 500)
         && isOptionalString(data, 'desc', 500)
         && isOptionalString(data, 'coverImage', 1000)
-        && isOptionalIntRange(data, 'bookCount', 0, 5000);
+        && isOptionalIntRange(data, 'bookCount', 0, 5000)
+        && (!('previewImages' in data) || (data.previewImages is list && data.previewImages.size() <= 10))
+        && isOptionalTimestamp(data, 'createdAt');
     }
 
     function isValidBookInsight(data) {
@@ -74,7 +116,8 @@ service cloud.firestore {
         && data.pacing is string && data.pacing.size() >= 1 && data.pacing.size() <= 100
         && data.bestFor is list && data.bestFor.size() <= 5
         && data.vibes is list && data.vibes.size() <= 6
-        && data.similarQueries is list && data.similarQueries.size() <= 5;
+        && data.similarQueries is list && data.similarQueries.size() <= 5
+        && isOptionalTimestamp(data, 'createdAt');
     }
 
     // Shared global Jawa AI insights cache: public read-only for 0-token reuse;

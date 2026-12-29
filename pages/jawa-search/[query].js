@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import Head from "next/head";
 import NextLink from "next/link";
 import { useRouter } from "next/router";
 import {
@@ -37,6 +36,7 @@ import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
 import { BookCard } from "../../components/BookUI/BookCard";
 import { JawaScavengingLoader } from "../../components/JawaScavengingLoader";
 import { JawaMascot } from "../../components/mascots/JawaMascot";
+import { SeoHead } from "../../components/Global/SeoHead";
 import { useEditorialToast } from "../../components/ui/ToastProvider";
 import {
   StaggerGrid,
@@ -62,14 +62,14 @@ export default function JawaSearchPage({
     rateLimited ? Math.min(Math.max(retryAfter, 15), 120) : 0
   );
   const [jawaMood, setJawaMood] = useState(
-    rateLimited ? "confused" : books.length > 0 ? "excited" : "searching"
+    rateLimited ? "rate_limited" : books.length > 0 ? "excited" : "empty"
   );
 
   useEffect(() => {
     setMoodInput(prompt);
     setSearching(false);
     setJawaMood(
-      rateLimited ? "confused" : books.length > 0 ? "excited" : "searching"
+      rateLimited ? "rate_limited" : books.length > 0 ? "excited" : "empty"
     );
     if (rateLimited) {
       setCooldownSeconds(Math.min(Math.max(retryAfter || 60, 15), 120));
@@ -111,9 +111,14 @@ export default function JawaSearchPage({
 
   return (
     <>
-      <Head>
-        <title>{`Jawa AI: ${prompt} · Bookify`}</title>
-      </Head>
+      <SeoHead
+        title={`Jawa AI: ${prompt} · Bookify`}
+        description={`Curated book recommendations for "${prompt}" on Bookify.`}
+        canonicalPath={
+          prompt ? `/jawa-search/${encodeURIComponent(prompt)}` : "/explore"
+        }
+        noindex={Boolean(rateLimited) || books.length === 0}
+      />
 
       <Stack spacing={7}>
         {/* Clean, Flat Editorial Header with Jawa Mascot */}

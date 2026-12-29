@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Head from "next/head";
 import NextLink from "next/link";
 import {
@@ -39,6 +39,7 @@ import {
   type Book,
   type RawGoogleVolume,
 } from "../../lib/googleBooks";
+import { rankRecommendations } from "../../lib/recommendations";
 import { useReaderStore, type ShelfType } from "../../hooks/useReaderStore";
 import { useAuth } from "../../service/AuthService";
 import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
@@ -62,8 +63,36 @@ export function EditorialBookDetail({
   rawBook,
   similarBooks,
 }: EditorialBookDetailProps) {
-  const { addToShelf, getShelfForBook, toggleFavourite, isFavourite } =
-    useReaderStore();
+  const {
+    addToShelf,
+    getShelfForBook,
+    toggleFavourite,
+    isFavourite,
+    getBooksByShelf,
+    getFavourites,
+  } = useReaderStore();
+
+  const rankedSimilarBooks = useMemo(() => {
+    const reading = getBooksByShelf("reading").map((e) => e.book);
+    const want = getBooksByShelf("want-to-read").map((e) => e.book);
+    const finished = getBooksByShelf("finished").map((e) => e.book);
+    const favs = getFavourites();
+    const shelvedIds = new Set<string>([
+      ...reading.map((b) => b.id),
+      ...want.map((b) => b.id),
+      ...finished.map((b) => b.id),
+      ...favs.map((b) => b.id),
+    ]);
+    return rankRecommendations(similarBooks, {
+      currentBook: book,
+      shelvedIds,
+      favouriteSnapshots: favs,
+      finishedSnapshots: finished,
+      readingSnapshots: reading,
+      limit: 10,
+      maxPerAuthor: 2,
+    });
+  }, [book, similarBooks, getBooksByShelf, getFavourites]);
   const { currentUser } = useAuth();
   const toast = useEditorialToast();
   const [expandedDesc, setExpandedDesc] = useState(false);
@@ -663,7 +692,7 @@ export function EditorialBookDetail({
         </Flex>
 
         {/* More by Author / Similar Books Carousel */}
-        {similarBooks.length > 0 && (
+        {rankedSimilarBooks.length > 0 && (
           <Box pt={4}>
             <Divider borderColor={EDITORIAL_TOKENS.colors.border} mb={8} />
             <BookCarousel
@@ -672,7 +701,7 @@ export function EditorialBookDetail({
                   ? `More from ${primaryAuthor} & Similar Reads`
                   : "Similar Editions"
               }
-              books={similarBooks}
+              books={rankedSimilarBooks}
               seeAllHref={
                 primaryAuthor
                   ? `/explore?inauthor=${encodeURIComponent(primaryAuthor)}`

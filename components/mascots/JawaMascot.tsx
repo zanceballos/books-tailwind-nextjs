@@ -1,7 +1,15 @@
 import React, { useEffect, useId, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
-export type JawaMood = "idle" | "searching" | "excited" | "confused";
+export type JawaMood =
+  | "idle"
+  | "searching"
+  | "excited"
+  | "success"
+  | "confused"
+  | "empty"
+  | "error"
+  | "rate_limited";
 
 export interface JawaMascotProps {
   mood?: JawaMood;
@@ -23,6 +31,7 @@ const C = {
   figSoft: "#F2E6EF",
   apricot: "#E0A679",
   apricotGlow: "#F7CBA2",
+  apricotSoft: "#FAF0E9",
   apricotInk: "#8F5630",
   leather: "#6E4432",
   leatherLight: "#8E5A42",
@@ -60,7 +69,10 @@ export function JawaMascot({
   const eyeGlowId = `jawa-eye-glow-${uid}`;
   const bookGlowId = `jawa-book-glow-${uid}`;
 
-  const renderUttiniBadge = showBadge ?? mood === "excited";
+  const renderUttiniBadge =
+    showBadge ?? (mood === "excited" || mood === "rate_limited");
+  const isPuzzled = mood === "confused" || mood === "empty";
+  const isErrorLike = mood === "error" || mood === "rate_limited";
 
   const bodyAnimation = reduced
     ? undefined
@@ -68,6 +80,14 @@ export function JawaMascot({
     ? { y: [0, -5, 0], rotate: [2, 5, 2] }
     : mood === "excited"
     ? { y: [0, -7, 0], rotate: [-1.5, 1.5, -1.5] }
+    : mood === "success"
+    ? { y: [0, -4, 0], scale: [1, 1.02, 1] }
+    : mood === "empty"
+    ? { rotate: [-6, 6, -4, 4, 0], y: [0, -1, 0] }
+    : mood === "error"
+    ? { rotate: [-5, 2, -5], y: [0, -2, 0] }
+    : mood === "rate_limited"
+    ? { y: [0, 3, 0], rotate: [-3, -1, -3] }
     : mood === "confused"
     ? { rotate: [-7, -4, -7], y: [0, -2, 0] }
     : { y: [0, -3, 0] };
@@ -77,6 +97,14 @@ export function JawaMascot({
       ? { duration: 1.5, repeat: Infinity, ease: "easeInOut" as const }
       : mood === "excited"
       ? { duration: 1.2, repeat: Infinity, ease: "easeInOut" as const }
+      : mood === "success"
+      ? { duration: 2.0, repeat: Infinity, ease: "easeInOut" as const }
+      : mood === "empty"
+      ? { duration: 2.8, repeat: Infinity, ease: "easeInOut" as const }
+      : mood === "error"
+      ? { duration: 2.2, repeat: Infinity, ease: "easeInOut" as const }
+      : mood === "rate_limited"
+      ? { duration: 3.0, repeat: Infinity, ease: "easeInOut" as const }
       : mood === "confused"
       ? { duration: 3.2, repeat: Infinity, ease: "easeInOut" as const }
       : { duration: 3.4, repeat: Infinity, ease: "easeInOut" as const };
@@ -209,8 +237,8 @@ export function JawaMascot({
           </motion.g>
         )}
 
-        {/* Mood Accent: Confused Question Mark & Spark */}
-        {mood === "confused" && (
+        {/* Mood Accent: Confused / Empty Question Mark & Spark */}
+        {isPuzzled && (
           <motion.g
             animate={
               reduced ? undefined : { y: [0, -5, 0], rotate: [-6, 6, -6] }
@@ -240,6 +268,68 @@ export function JawaMascot({
             <path
               d="M36 48L38 53L43 55L38 57L36 62L34 57L29 55L34 53L36 48Z"
               fill={C.apricot}
+            />
+          </motion.g>
+        )}
+
+        {/* Mood Accent: Error / Rate-Limit Alert Emblem */}
+        {isErrorLike && (
+          <motion.g
+            animate={
+              reduced
+                ? undefined
+                : mood === "rate_limited"
+                ? { opacity: [0.65, 1, 0.65], y: [0, -3, 0] }
+                : { scale: [0.95, 1.06, 0.95] }
+            }
+            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+            style={{ originX: "38px", originY: "42px" }}
+          >
+            <circle
+              cx="38"
+              cy="42"
+              r="14"
+              fill={mood === "rate_limited" ? C.apricotSoft : C.figSoft}
+              stroke={C.ink}
+              strokeWidth="1.8"
+            />
+            <text
+              x="38"
+              y="48"
+              textAnchor="middle"
+              fill={mood === "rate_limited" ? C.apricotInk : C.fig}
+              fontSize="17"
+              fontWeight="800"
+              fontFamily="'Plus Jakarta Sans', sans-serif"
+            >
+              {mood === "rate_limited" ? "⏳" : "!"}
+            </text>
+          </motion.g>
+        )}
+
+        {/* Mood Accent: Success Sparkle & Subtle Check Badge */}
+        {mood === "success" && (
+          <motion.g
+            animate={
+              reduced ? undefined : { scale: [0.94, 1.06, 0.94], y: [0, -3, 0] }
+            }
+            transition={{ duration: 2.1, repeat: Infinity, ease: "easeInOut" }}
+            style={{ originX: "144px", originY: "38px" }}
+          >
+            <circle
+              cx="144"
+              cy="38"
+              r="13"
+              fill={C.apricot}
+              stroke={C.ink}
+              strokeWidth="1.8"
+            />
+            <path
+              d="M138.5 38.5L142.2 42.2L149.8 34.5"
+              stroke={C.ink}
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
           </motion.g>
         )}
@@ -497,6 +587,21 @@ export function JawaMascot({
               {/* Tiny gloved hands */}
               <circle cx="60" cy="128" r="5.5" fill={C.leather} stroke={C.ink} strokeWidth="1.6" />
               <circle cx="118" cy="127" r="5.5" fill={C.leather} stroke={C.ink} strokeWidth="1.6" />
+              {mood === "success" && (
+                <motion.g
+                  animate={reduced ? undefined : { y: [0, -3, 0], rotate: [-6, 6, -6] }}
+                  transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                  style={{ originX: "54px", originY: "118px" }}
+                >
+                  <path
+                    d="M54 121V114C54 111.5 56 110 57.5 110C59 110 59.5 112 59.5 114V119H62.5C64 119 65 120.2 64.6 121.8L63.5 126H54V121Z"
+                    fill={C.apricot}
+                    stroke={C.ink}
+                    strokeWidth="1.5"
+                    strokeLinejoin="round"
+                  />
+                </motion.g>
+              )}
             </g>
           )}
         </motion.g>

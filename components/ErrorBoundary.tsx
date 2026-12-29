@@ -61,7 +61,7 @@ export function JawaErrorView({
           border="1px solid"
           borderColor={EDITORIAL_TOKENS.colors.border}
         >
-          <JawaMascot mood="confused" size={168} />
+          <JawaMascot mood={isRateLimited ? "rate_limited" : "error"} size={168} />
         </Box>
 
         <Text

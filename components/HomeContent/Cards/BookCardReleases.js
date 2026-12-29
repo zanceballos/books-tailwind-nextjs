@@ -11,6 +11,7 @@ import {
   Image,
 } from "@chakra-ui/react";
 import NextLink from "next/link";
+import { BookQuickActions } from "../../BookUI/BookQuickActions";
 
 const BookCardReleases = ({ details }) => {
   const volumeInfo = details?.volumeInfo || {};
@@ -41,6 +42,9 @@ const BookCardReleases = ({ details }) => {
         zIndex={1}
         border={"1px solid whiteAlpha.900"}
       >
+        <Box position="absolute" top={2} right={2} zIndex={3}>
+          <BookQuickActions book={details} variant="overlay" />
+        </Box>
         <Box
           rounded={"lg"}
           pos={"relative"}

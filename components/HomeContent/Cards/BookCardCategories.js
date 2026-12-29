@@ -8,7 +8,8 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react";
-import NextLink from "next/link"; 
+import NextLink from "next/link";
+import { BookQuickActions } from "../../BookUI/BookQuickActions";
 
 const BookCardCategories = ({ details }) => {
   const volumeInfo = details?.volumeInfo || {};
@@ -24,6 +25,8 @@ const BookCardCategories = ({ details }) => {
 
   return (
     <Box
+      role="group"
+      position="relative"
       textAlign="center"
       height="400px"
       w="200px"
@@ -36,6 +39,9 @@ const BookCardCategories = ({ details }) => {
       flexDirection="column"
       bg="white"
     >
+      <Box position="absolute" top={2} right={2} zIndex={2}>
+        <BookQuickActions book={details} variant="overlay" />
+      </Box>
       <Center flex={1} mb={2}>
         <Image
           src={imageLink || "/default-book.svg"}

@@ -1,5 +1,4 @@
 import React from "react";
-import Head from "next/head";
 import {
   getGoogleBookById,
   GoogleBooksUpstreamError,
@@ -9,6 +8,8 @@ import {
 import { isValidBookId } from "../../../lib/rateLimit";
 import EditorialBookDetail from "../../../components/BookDetails/EditorialBookDetail";
 import { JawaErrorView } from "../../../components/ErrorBoundary";
+import { SeoHead } from "../../../components/Global/SeoHead";
+import { CANONICAL_SITE_URL } from "../../../config";
 
 export default function BookDetailPage({
   book,
@@ -20,11 +21,12 @@ export default function BookDetailPage({
   if (errorStatus || !book) {
     return (
       <>
-        <Head>
-          <title>
-            {isRateLimited ? "Quota Breather | Bookify" : "Sandcrawler Snag | Bookify"}
-          </title>
-        </Head>
+        <SeoHead
+          title={
+            isRateLimited ? "Quota Breather | Bookify" : "Sandcrawler Snag | Bookify"
+          }
+          noindex
+        />
         <JawaErrorView
           statusCode={errorStatus || 502}
           isRateLimited={Boolean(isRateLimited)}
@@ -33,12 +35,44 @@ export default function BookDetailPage({
     );
   }
 
+  const canonicalPath = `/books/details/${encodeURIComponent(book.id)}`;
+  const description = (book.description || book.textSnippet || "")
+    .slice(0, 160)
+    .trim();
+  const bookSchema = {
+    "@context": "https://schema.org",
+    "@type": "Book",
+    name: book.title,
+    url: `${CANONICAL_SITE_URL}${canonicalPath}`,
+    author: book.authors.map((name) => ({ "@type": "Person", name })),
+    ...(book.isbn13 || book.isbn10 ? { isbn: book.isbn13 || book.isbn10 } : {}),
+    ...(book.publishedDate ? { datePublished: book.publishedDate } : {}),
+    ...(book.pageCount ? { numberOfPages: book.pageCount } : {}),
+    ...(book.coverUrl ? { image: book.coverUrl } : {}),
+    ...(book.publisher ? { publisher: { "@type": "Organization", name: book.publisher } } : {}),
+    ...(description ? { description } : {}),
+    ...(book.language ? { inLanguage: book.language } : {}),
+  };
+
   return (
-    <EditorialBookDetail
-      book={book}
-      rawBook={rawBook}
-      similarBooks={similarBooks}
-    />
+    <>
+      <SeoHead
+        title={`${book.title}${book.authors[0] ? ` by ${book.authors[0]}` : ""} · Bookify`}
+        description={
+          description ||
+          `Read details, track pages, and save quotes for ${book.title} on Bookify.`
+        }
+        canonicalPath={canonicalPath}
+        ogImage={book.coverUrl || book.openLibraryCoverUrl}
+        ogType="book"
+        jsonLd={bookSchema}
+      />
+      <EditorialBookDetail
+        book={book}
+        rawBook={rawBook}
+        similarBooks={similarBooks}
+      />
+    </>
   );
 }
 

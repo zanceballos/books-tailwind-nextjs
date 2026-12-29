@@ -10,16 +10,19 @@ import React, {
 } from "react";
 import { useRouter } from "next/router";
 import {
+  addDoc,
   collection,
   deleteDoc,
   doc,
   getDocs,
+  increment,
   onSnapshot,
   query,
   serverTimestamp,
   setDoc,
   updateDoc,
   where,
+  writeBatch,
   type DocumentData,
   type Unsubscribe,
 } from "firebase/firestore";
@@ -527,10 +530,74 @@ function serializeNotesForFirestore(notes: BookNote[]): FirestoreNoteDoc[] {
   }));
 }
 
+export interface CustomCloudShelf {
+  id: string;
+  name: string;
+  description?: string;
+  desc?: string;
+  bookCount: number;
+  createdAt?: unknown;
+}
+
+export type HydrationStatus =
+  | "idle"
+  | "hydrating"
+  | "synced"
+  | "stale"
+  | "error";
+
+export type HydrationDomain =
+  | "library"
+  | "favourites"
+  | "schedule"
+  | "customShelves";
+
+export interface DomainHydrationState {
+  status: HydrationStatus;
+  hasHydratedOnce: boolean;
+  lastSyncedAt: string | null;
+  syncError: string | null;
+  isQuotaOrPermissionError: boolean;
+}
+
+export type ReaderHydrationMap = Record<HydrationDomain, DomainHydrationState>;
+
+const INITIAL_DOMAIN_HYDRATION: DomainHydrationState = {
+  status: "idle",
+  hasHydratedOnce: false,
+  lastSyncedAt: null,
+  syncError: null,
+  isQuotaOrPermissionError: false,
+};
+
+function createInitialHydrationMap(): ReaderHydrationMap {
+  return {
+    library: { ...INITIAL_DOMAIN_HYDRATION },
+    favourites: { ...INITIAL_DOMAIN_HYDRATION },
+    schedule: { ...INITIAL_DOMAIN_HYDRATION },
+    customShelves: { ...INITIAL_DOMAIN_HYDRATION },
+  };
+}
+
+function isQuotaOrPermissionFirestoreError(error: unknown): boolean {
+  const code =
+    typeof (error as { code?: unknown })?.code === "string"
+      ? (error as { code: string }).code.toLowerCase()
+      : "";
+  return (
+    code.includes("resource-exhausted") ||
+    code.includes("permission-denied") ||
+    code.includes("quota") ||
+    code.includes("unauthenticated")
+  );
+}
+
 export interface ReaderStoreContextValue {
   isHydrated: boolean;
   isSyncing: boolean;
   isAuthenticated: boolean;
+  hydration: ReaderHydrationMap;
+  retrySync: () => void;
   data: ReaderStoreData;
 
   // Shelves
@@ -595,6 +662,25 @@ export interface ReaderStoreContextValue {
   deleteBookNote: (noteId: string) => boolean;
   getNotesForBook: (bookId: string) => BookNote[];
 
+  // Custom Cloud Bookshelves (users/{uid}/bookshelves/{shelfId})
+  customShelves: CustomCloudShelf[];
+  customShelfMembership: Record<string, string[]>;
+  getCustomShelfIdsForBook: (bookId: string) => string[];
+  createCustomShelf: (
+    name: string,
+    description?: string
+  ) => Promise<string | null>;
+  setBookInCustomShelf: (
+    shelfId: string,
+    book: Book | BookSnapshot,
+    include: boolean
+  ) => Promise<boolean>;
+  toggleBookInCustomShelf: (
+    shelfId: string,
+    book: Book | BookSnapshot
+  ) => Promise<boolean | null>;
+  deleteCustomShelf: (shelfId: string) => Promise<boolean>;
+
   // Auth Gate Helper
   promptSignIn: () => void;
 }
@@ -644,6 +730,36 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
   });
   const [completedDates, setCompletedDates] = useState<string[]>([]);
   const [syncReady, setSyncReady] = useState(false);
+  const [syncRevision, setSyncRevision] = useState(0);
+  const [hydration, setHydration] = useState<ReaderHydrationMap>(() =>
+    createInitialHydrationMap()
+  );
+  const listenerGenRef = useRef(0);
+  const customShelvesGenRef = useRef(0);
+  const prevLibraryUidRef = useRef<string | null>(null);
+  const prevCustomShelvesUidRef = useRef<string | null>(null);
+
+  const updateDomainHydration = useCallback(
+    (
+      domain: HydrationDomain,
+      patch: Partial<DomainHydrationState>,
+      expectedGen?: number,
+      genRef: React.MutableRefObject<number> = listenerGenRef
+    ) => {
+      if (expectedGen !== undefined && genRef.current !== expectedGen) {
+        return;
+      }
+      setHydration((prev) => ({
+        ...prev,
+        [domain]: { ...prev[domain], ...patch },
+      }));
+    },
+    []
+  );
+
+  const retrySync = useCallback(() => {
+    setSyncRevision((prev) => prev + 1);
+  }, []);
 
   const lastPromptAtRef = useRef<number>(0);
   const libraryMapRef = useRef(libraryMap);
@@ -659,6 +775,8 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
   goalPrefsRef.current = goalPrefs;
 
   const uid: string | null = currentUser?.uid ?? null;
+  const activeUidRef = useRef<string | null>(uid);
+  activeUidRef.current = uid;
   const isAuthenticated = Boolean(uid);
 
   useEffect(() => {
@@ -667,7 +785,19 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
 
   // Subscribe to Cloud Firestore under users/{uid} with live onSnapshot sync
   useEffect(() => {
+    const gen = ++listenerGenRef.current;
+    const uidChanged = prevLibraryUidRef.current !== uid;
+    prevLibraryUidRef.current = uid;
+
     if (!uid || !firestore) {
+      libraryMapRef.current = {};
+      legacyFavMapRef.current = {};
+      goalPrefsRef.current = {
+        goalType: "pages",
+        dailyTarget: 25,
+        weeklyTargetDays: 5,
+      };
+      completedDatesRef.current = [];
       setLibraryMap({});
       setLegacyFavMap({});
       setGoalPrefs({
@@ -676,16 +806,96 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
         weeklyTargetDays: 5,
       });
       setCompletedDates([]);
+      setHydration({
+        library: {
+          ...INITIAL_DOMAIN_HYDRATION,
+          status: authLoading ? "hydrating" : "idle",
+        },
+        favourites: {
+          ...INITIAL_DOMAIN_HYDRATION,
+          status: authLoading ? "hydrating" : "idle",
+        },
+        schedule: {
+          ...INITIAL_DOMAIN_HYDRATION,
+          status: authLoading ? "hydrating" : "idle",
+        },
+        customShelves: {
+          ...INITIAL_DOMAIN_HYDRATION,
+          status: authLoading ? "hydrating" : "idle",
+        },
+      });
       setSyncReady(!authLoading);
       return;
     }
 
+    if (uidChanged) {
+      libraryMapRef.current = {};
+      legacyFavMapRef.current = {};
+      goalPrefsRef.current = {
+        goalType: "pages",
+        dailyTarget: 25,
+        weeklyTargetDays: 5,
+      };
+      completedDatesRef.current = [];
+      setLibraryMap({});
+      setLegacyFavMap({});
+      setGoalPrefs({
+        goalType: "pages",
+        dailyTarget: 25,
+        weeklyTargetDays: 5,
+      });
+      setCompletedDates([]);
+    }
+
     setSyncReady(false);
+    setHydration((prev) => ({
+      library: uidChanged
+        ? {
+            ...INITIAL_DOMAIN_HYDRATION,
+            status: "hydrating",
+          }
+        : {
+            ...prev.library,
+            status: prev.library.hasHydratedOnce ? "stale" : "hydrating",
+            syncError: null,
+            isQuotaOrPermissionError: false,
+          },
+      favourites: uidChanged
+        ? {
+            ...INITIAL_DOMAIN_HYDRATION,
+            status: "hydrating",
+          }
+        : {
+            ...prev.favourites,
+            status: prev.favourites.hasHydratedOnce ? "stale" : "hydrating",
+            syncError: null,
+            isQuotaOrPermissionError: false,
+          },
+      schedule: uidChanged
+        ? {
+            ...INITIAL_DOMAIN_HYDRATION,
+            status: "hydrating",
+          }
+        : {
+            ...prev.schedule,
+            status: prev.schedule.hasHydratedOnce ? "stale" : "hydrating",
+            syncError: null,
+            isQuotaOrPermissionError: false,
+          },
+      customShelves: uidChanged
+        ? {
+            ...INITIAL_DOMAIN_HYDRATION,
+            status: "hydrating",
+          }
+        : prev.customShelves,
+    }));
+
     let profileLoaded = false;
     let libraryLoaded = false;
     let readingLogLoaded = false;
 
     const markReadyIfAllLoaded = () => {
+      if (listenerGenRef.current !== gen) return;
       if (profileLoaded && libraryLoaded && readingLogLoaded) {
         setSyncReady(true);
       }
@@ -699,6 +909,7 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
       onSnapshot(
         userDocRef,
         (snap) => {
+          if (listenerGenRef.current !== gen) return;
           if (snap.exists()) {
             const raw = snap.data();
             const goalType: ReadingGoalType =
@@ -738,11 +949,32 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
             });
           }
           profileLoaded = true;
+          updateDomainHydration(
+            "schedule",
+            {
+              status: "synced",
+              hasHydratedOnce: true,
+              lastSyncedAt: new Date().toISOString(),
+              syncError: null,
+              isQuotaOrPermissionError: false,
+            },
+            gen
+          );
           markReadyIfAllLoaded();
         },
         (error) => {
+          if (listenerGenRef.current !== gen) return;
           console.error("Firestore profile listener error:", error);
           profileLoaded = true;
+          updateDomainHydration(
+            "schedule",
+            {
+              status: "error",
+              syncError: error?.message || "Could not sync reading schedule",
+              isQuotaOrPermissionError: isQuotaOrPermissionFirestoreError(error),
+            },
+            gen
+          );
           markReadyIfAllLoaded();
         }
       )
@@ -754,6 +986,7 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
       onSnapshot(
         libraryColRef,
         (snapshot) => {
+          if (listenerGenRef.current !== gen) return;
           const nextMap: Record<string, LibraryRecord> = {};
           snapshot.forEach((docSnap) => {
             const parsed = parseLibraryDoc(docSnap.id, docSnap.data());
@@ -761,11 +994,55 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
           });
           setLibraryMap(nextMap);
           libraryLoaded = true;
+          const nowIso = new Date().toISOString();
+          updateDomainHydration(
+            "library",
+            {
+              status: "synced",
+              hasHydratedOnce: true,
+              lastSyncedAt: nowIso,
+              syncError: null,
+              isQuotaOrPermissionError: false,
+            },
+            gen
+          );
+          updateDomainHydration(
+            "favourites",
+            {
+              status: "synced",
+              hasHydratedOnce: true,
+              lastSyncedAt: nowIso,
+              syncError: null,
+              isQuotaOrPermissionError: false,
+            },
+            gen
+          );
           markReadyIfAllLoaded();
         },
         (error) => {
+          if (listenerGenRef.current !== gen) return;
           console.error("Firestore library listener error:", error);
           libraryLoaded = true;
+          const isRestricted = isQuotaOrPermissionFirestoreError(error);
+          const message = error?.message || "Could not sync library";
+          updateDomainHydration(
+            "library",
+            {
+              status: "error",
+              syncError: message,
+              isQuotaOrPermissionError: isRestricted,
+            },
+            gen
+          );
+          updateDomainHydration(
+            "favourites",
+            {
+              status: "error",
+              syncError: message,
+              isQuotaOrPermissionError: isRestricted,
+            },
+            gen
+          );
           markReadyIfAllLoaded();
         }
       )
@@ -777,6 +1054,7 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
       onSnapshot(
         readingLogColRef,
         (snapshot) => {
+          if (listenerGenRef.current !== gen) return;
           const dates: string[] = [];
           snapshot.forEach((docSnap) => {
             const raw = docSnap.data();
@@ -788,11 +1066,32 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
           });
           setCompletedDates(Array.from(new Set(dates)).sort());
           readingLogLoaded = true;
+          updateDomainHydration(
+            "schedule",
+            {
+              status: "synced",
+              hasHydratedOnce: true,
+              lastSyncedAt: new Date().toISOString(),
+              syncError: null,
+              isQuotaOrPermissionError: false,
+            },
+            gen
+          );
           markReadyIfAllLoaded();
         },
         (error) => {
+          if (listenerGenRef.current !== gen) return;
           console.error("Firestore readingLog listener error:", error);
           readingLogLoaded = true;
+          updateDomainHydration(
+            "schedule",
+            {
+              status: "error",
+              syncError: error?.message || "Could not sync reading log",
+              isQuotaOrPermissionError: isQuotaOrPermissionFirestoreError(error),
+            },
+            gen
+          );
           markReadyIfAllLoaded();
         }
       )
@@ -804,6 +1103,7 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
       onSnapshot(
         legacyFavsColRef,
         (snapshot) => {
+          if (listenerGenRef.current !== gen) return;
           const nextLegacy: Record<string, BookSnapshot> = {};
           snapshot.forEach((docSnap) => {
             const raw = docSnap.data() as RawGoogleVolume;
@@ -816,6 +1116,7 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
           setLegacyFavMap(nextLegacy);
         },
         (error) => {
+          if (listenerGenRef.current !== gen) return;
           console.warn("Legacy favourites listener skipped:", error);
         }
       )
@@ -824,7 +1125,15 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
     return () => {
       unsubscribes.forEach((unsub) => unsub());
     };
-  }, [uid, authLoading, currentUser?.displayName, currentUser?.email, currentUser?.photoURL]);
+  }, [
+    uid,
+    authLoading,
+    syncRevision,
+    updateDomainHydration,
+    currentUser?.displayName,
+    currentUser?.email,
+    currentUser?.photoURL,
+  ]);
 
   // Derived ReaderStoreData (shelves, favourites, schedule, notes)
   const data = useMemo<ReaderStoreData>(() => {
@@ -1318,6 +1627,7 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
         notes: existing?.notes ?? [],
       };
 
+      const previousRecord = libraryMapRef.current[bookId];
       setLibraryMap((prev) => ({
         ...prev,
         [bookId]: nextRecord,
@@ -1339,7 +1649,20 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
           updatedAt: serverTimestamp(),
         },
         { merge: true }
-      ).catch((error) => handleSyncError("update reading progress", error));
+      ).catch((error) => {
+        // Roll back optimistic progress update only if the same user is still active
+        if (activeUidRef.current === activeUid) {
+          setLibraryMap((prev) => {
+            if (previousRecord) {
+              return { ...prev, [bookId]: previousRecord };
+            }
+            const copy = { ...prev };
+            delete copy[bookId];
+            return copy;
+          });
+        }
+        handleSyncError("update reading progress", error);
+      });
 
       return true;
     },
@@ -1753,6 +2076,344 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
     [libraryMap]
   );
 
+  const [customShelves, setCustomShelves] = useState<CustomCloudShelf[]>([]);
+  const [customShelfBooks, setCustomShelfBooks] = useState<
+    Record<string, string[]>
+  >({});
+  const customShelfMembership = useMemo(() => {
+    const map: Record<string, string[]> = {};
+    for (const [shelfId, bookIds] of Object.entries(customShelfBooks)) {
+      for (const bId of bookIds) {
+        if (!map[bId]) map[bId] = [];
+        map[bId].push(shelfId);
+      }
+    }
+    return map;
+  }, [customShelfBooks]);
+
+  // Real-time listener for custom Cloud Bookshelves and membership
+  useEffect(() => {
+    const gen = ++customShelvesGenRef.current;
+    const uidChanged = prevCustomShelvesUidRef.current !== uid;
+    prevCustomShelvesUidRef.current = uid;
+
+    if (!uid || !firestore) {
+      setCustomShelves([]);
+      setCustomShelfBooks({});
+      updateDomainHydration(
+        "customShelves",
+        {
+          ...INITIAL_DOMAIN_HYDRATION,
+          status: authLoading ? "hydrating" : "idle",
+        },
+        gen,
+        customShelvesGenRef
+      );
+      return;
+    }
+
+    if (uidChanged) {
+      setCustomShelves([]);
+      setCustomShelfBooks({});
+    }
+
+    setHydration((prev) => ({
+      ...prev,
+      customShelves: uidChanged
+        ? {
+            ...INITIAL_DOMAIN_HYDRATION,
+            status: "hydrating",
+          }
+        : {
+            ...prev.customShelves,
+            status: prev.customShelves.hasHydratedOnce ? "stale" : "hydrating",
+            syncError: null,
+            isQuotaOrPermissionError: false,
+          },
+    }));
+
+    const dbRef = firestore;
+    const shelfBookUnsubs = new Map<string, Unsubscribe>();
+    const shelvesRef = collection(dbRef, "users", uid, "bookshelves");
+
+    const unsubShelves = onSnapshot(
+      shelvesRef,
+      (snap) => {
+        if (customShelvesGenRef.current !== gen) return;
+        const list: CustomCloudShelf[] = snap.docs.map((docSnap) => {
+          const d = docSnap.data();
+          return {
+            id: docSnap.id,
+            name: typeof d.name === "string" ? d.name : "Untitled Shelf",
+            description:
+              typeof d.description === "string" ? d.description : undefined,
+            desc: typeof d.desc === "string" ? d.desc : undefined,
+            bookCount:
+              typeof d.bookCount === "number" && Number.isFinite(d.bookCount)
+                ? Math.max(0, d.bookCount)
+                : 0,
+            createdAt: d.createdAt,
+          };
+        });
+        setCustomShelves(list);
+        updateDomainHydration(
+          "customShelves",
+          {
+            status: "synced",
+            hasHydratedOnce: true,
+            lastSyncedAt: new Date().toISOString(),
+            syncError: null,
+            isQuotaOrPermissionError: false,
+          },
+          gen,
+          customShelvesGenRef
+        );
+
+        const activeIds = new Set(list.map((s) => s.id));
+        for (const [existingId, unsub] of shelfBookUnsubs.entries()) {
+          if (!activeIds.has(existingId)) {
+            unsub();
+            shelfBookUnsubs.delete(existingId);
+            setCustomShelfBooks((prev) => {
+              const copy = { ...prev };
+              delete copy[existingId];
+              return copy;
+            });
+          }
+        }
+
+        for (const shelf of list) {
+          if (shelfBookUnsubs.has(shelf.id)) continue;
+          const booksRef = collection(
+            dbRef,
+            "users",
+            uid,
+            "bookshelves",
+            shelf.id,
+            "books"
+          );
+          const unsubBooks = onSnapshot(
+            booksRef,
+            (booksSnap) => {
+              if (customShelvesGenRef.current !== gen) return;
+              const ids = booksSnap.docs.map((b) => b.id);
+              setCustomShelfBooks((prev) => ({
+                ...prev,
+                [shelf.id]: ids,
+              }));
+            },
+            (err) => {
+              if (customShelvesGenRef.current !== gen) return;
+              console.warn("Could not listen to shelf books:", err);
+            }
+          );
+          shelfBookUnsubs.set(shelf.id, unsubBooks);
+        }
+      },
+      (err) => {
+        if (customShelvesGenRef.current !== gen) return;
+        console.warn("Could not listen to custom bookshelves:", err);
+        updateDomainHydration(
+          "customShelves",
+          {
+            status: "error",
+            syncError: err?.message || "Could not sync custom bookshelves",
+            isQuotaOrPermissionError: isQuotaOrPermissionFirestoreError(err),
+          },
+          gen,
+          customShelvesGenRef
+        );
+      }
+    );
+
+    return () => {
+      unsubShelves();
+      shelfBookUnsubs.forEach((u) => u());
+      shelfBookUnsubs.clear();
+    };
+  }, [uid, authLoading, syncRevision, updateDomainHydration]);
+
+  const getCustomShelfIdsForBook = useCallback(
+    (bookId: string): string[] => customShelfMembership[bookId] ?? [],
+    [customShelfMembership]
+  );
+
+  const createCustomShelf = useCallback(
+    async (name: string, description = ""): Promise<string | null> => {
+      const activeUid = ensureSignedIn();
+      if (!activeUid || !firestore) return null;
+      const cleanName = name.trim().slice(0, 120);
+      if (!cleanName) return null;
+      const cleanDesc = description.trim().slice(0, 500);
+
+      try {
+        const ref = await addDoc(
+          collection(firestore, "users", activeUid, "bookshelves"),
+          {
+            coverImage: "",
+            name: cleanName,
+            description: cleanDesc,
+            desc: cleanDesc,
+            createdAt: serverTimestamp(),
+            bookCount: 0,
+            previewImages: [],
+          }
+        );
+        return ref.id;
+      } catch (error) {
+        handleSyncError("create custom bookshelf", error);
+        return null;
+      }
+    },
+    [ensureSignedIn, handleSyncError]
+  );
+
+  const setBookInCustomShelf = useCallback(
+    async (
+      shelfId: string,
+      bookInput: Book | BookSnapshot,
+      include: boolean
+    ): Promise<boolean> => {
+      const activeUid = ensureSignedIn();
+      if (!activeUid || !firestore || !shelfId || !bookInput?.id) return false;
+
+      const snapshot = normalizeToSnapshot(bookInput);
+      const currentIds = customShelfBooks[shelfId] ?? [];
+      const alreadyIn = currentIds.includes(snapshot.id);
+      if (include === alreadyIn) return true; // idempotent
+
+      const prevShelfIds = currentIds;
+      const prevShelves = customShelves;
+
+      // Optimistic state update
+      setCustomShelfBooks((prev) => ({
+        ...prev,
+        [shelfId]: include
+          ? [...(prev[shelfId] ?? []), snapshot.id]
+          : (prev[shelfId] ?? []).filter((id) => id !== snapshot.id),
+      }));
+      setCustomShelves((prev) =>
+        prev.map((s) =>
+          s.id === shelfId
+            ? { ...s, bookCount: Math.max(0, s.bookCount + (include ? 1 : -1)) }
+            : s
+        )
+      );
+
+      const shelfDocRef = doc(
+        firestore,
+        "users",
+        activeUid,
+        "bookshelves",
+        shelfId
+      );
+      const bookDocRef = doc(
+        firestore,
+        "users",
+        activeUid,
+        "bookshelves",
+        shelfId,
+        "books",
+        snapshot.id
+      );
+
+      try {
+        if (include) {
+          await setDoc(bookDocRef, {
+            id: snapshot.id,
+            bookid: snapshot.id,
+            volumeInfo: {
+              title: snapshot.title,
+              subtitle: snapshot.subtitle,
+              authors: snapshot.authors,
+              categories: snapshot.categories,
+              pageCount: snapshot.pageCount,
+              publishedDate: snapshot.publishedDate,
+              averageRating: snapshot.averageRating,
+              imageLinks: snapshot.coverUrl
+                ? { thumbnail: snapshot.coverUrl }
+                : undefined,
+            },
+            addedAt: serverTimestamp(),
+          });
+          await updateDoc(shelfDocRef, { bookCount: increment(1) });
+        } else {
+          await deleteDoc(bookDocRef);
+          await updateDoc(shelfDocRef, { bookCount: increment(-1) });
+        }
+        return true;
+      } catch (error) {
+        // Roll back optimistic state only if the same user is still active
+        if (activeUidRef.current === activeUid) {
+          setCustomShelfBooks((prev) => ({ ...prev, [shelfId]: prevShelfIds }));
+          setCustomShelves(prevShelves);
+        }
+        handleSyncError(
+          include ? "add book to custom shelf" : "remove book from custom shelf",
+          error
+        );
+        return false;
+      }
+    },
+    [customShelfBooks, customShelves, ensureSignedIn, handleSyncError]
+  );
+
+  const toggleBookInCustomShelf = useCallback(
+    async (
+      shelfId: string,
+      bookInput: Book | BookSnapshot
+    ): Promise<boolean | null> => {
+      if (!bookInput?.id) return null;
+      const alreadyIn = (customShelfBooks[shelfId] ?? []).includes(bookInput.id);
+      const ok = await setBookInCustomShelf(shelfId, bookInput, !alreadyIn);
+      return ok ? !alreadyIn : null;
+    },
+    [customShelfBooks, setBookInCustomShelf]
+  );
+
+  const deleteCustomShelf = useCallback(
+    async (shelfId: string): Promise<boolean> => {
+      const activeUid = ensureSignedIn();
+      if (!activeUid || !firestore || !shelfId) return false;
+
+      const prevShelves = customShelves;
+      const prevBooks = customShelfBooks;
+      setCustomShelves((prev) => prev.filter((s) => s.id !== shelfId));
+      setCustomShelfBooks((prev) => {
+        const copy = { ...prev };
+        delete copy[shelfId];
+        return copy;
+      });
+
+      try {
+        const booksRef = collection(
+          firestore,
+          "users",
+          activeUid,
+          "bookshelves",
+          shelfId,
+          "books"
+        );
+        const booksSnap = await getDocs(booksRef);
+        const batch = writeBatch(firestore);
+        booksSnap.docs.forEach((d) => batch.delete(d.ref));
+        batch.delete(
+          doc(firestore, "users", activeUid, "bookshelves", shelfId)
+        );
+        await batch.commit();
+        return true;
+      } catch (error) {
+        if (activeUidRef.current === activeUid) {
+          setCustomShelves(prevShelves);
+          setCustomShelfBooks(prevBooks);
+        }
+        handleSyncError("delete custom bookshelf", error);
+        return false;
+      }
+    },
+    [customShelves, customShelfBooks, ensureSignedIn, handleSyncError]
+  );
+
   const isHydrated = mounted && !authLoading && (!uid || syncReady);
   const isSyncing = Boolean(authLoading || (uid && !syncReady));
 
@@ -1761,6 +2422,8 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
       isHydrated,
       isSyncing,
       isAuthenticated,
+      hydration,
+      retrySync,
       data,
       shelfCounts,
       addToShelf,
@@ -1789,12 +2452,21 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
       updateBookNote,
       deleteBookNote,
       getNotesForBook,
+      customShelves,
+      customShelfMembership,
+      getCustomShelfIdsForBook,
+      createCustomShelf,
+      setBookInCustomShelf,
+      toggleBookInCustomShelf,
+      deleteCustomShelf,
       promptSignIn,
     }),
     [
       isHydrated,
       isSyncing,
       isAuthenticated,
+      hydration,
+      retrySync,
       data,
       shelfCounts,
       addToShelf,
@@ -1821,6 +2493,13 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
       updateBookNote,
       deleteBookNote,
       getNotesForBook,
+      customShelves,
+      customShelfMembership,
+      getCustomShelfIdsForBook,
+      createCustomShelf,
+      setBookInCustomShelf,
+      toggleBookInCustomShelf,
+      deleteCustomShelf,
       promptSignIn,
     ]
   );
