@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import NextLink from "next/link";
 import { useRouter } from "next/router";
 import {
   Box,
@@ -33,6 +34,7 @@ import { BookCard, BookCardSkeleton } from "../components/BookUI/BookCard";
 import { JawaScavengingLoader } from "../components/JawaScavengingLoader";
 import { JawaMascot, type JawaMood } from "../components/mascots/JawaMascot";
 import { SeoHead } from "../components/Global/SeoHead";
+import { GENRES } from "../lib/genres";
 import { SourceTransparencyPill } from "../components/ui/SourceTransparencyPill";
 import { useEditorialToast } from "../components/ui/ToastProvider";
 import {
@@ -335,10 +337,14 @@ export default function ExplorePage() {
       <SeoHead
         title={
           mode === "vibe"
-            ? "Describe Your Reading Mood · Bookify"
-            : "Explore Library · Bookify"
+            ? "Jawa AI Book Search — Bookify"
+            : "Explore Library — Bookify"
         }
-        description="Browse the latest releases, filter by subject or language, or ask Jawa AI to curate books for your reading mood."
+        description={
+          mode === "vibe"
+            ? "Describe a mood, plot, or cross-media vibe and let Jawa turn it into tailored book recommendations."
+            : "Browse curated genres, sort by latest releases, and filter English or free eBooks across the live catalog."
+        }
         canonicalPath="/explore"
       />
 
@@ -947,6 +953,45 @@ export default function ExplorePage() {
             </MotionBox>
           )}
         </AnimatePresence>
+
+        {/* Crawl-Friendly Genre Guides Bar */}
+        <Box
+          as="nav"
+          aria-label="Genre landing pages"
+          pt={6}
+          borderTop="1px solid"
+          borderColor={EDITORIAL_TOKENS.colors.border}
+        >
+          <Text
+            fontSize="xs"
+            fontWeight={600}
+            color={EDITORIAL_TOKENS.colors.inkMuted}
+            textTransform="uppercase"
+            letterSpacing="0.06em"
+            mb={2.5}
+          >
+            Browse Genre Guides
+          </Text>
+          <Flex wrap="wrap" columnGap={5} rowGap={2}>
+            {GENRES.map((genre) => (
+              <Text
+                key={genre.slug}
+                as={NextLink}
+                href={`/genres/${genre.slug}`}
+                fontSize="sm"
+                fontWeight={500}
+                color={EDITORIAL_TOKENS.colors.inkMuted}
+                _hover={{
+                  color: EDITORIAL_TOKENS.colors.accent,
+                  textDecoration: "underline",
+                }}
+                textUnderlineOffset="3px"
+              >
+                {genre.label}
+              </Text>
+            ))}
+          </Flex>
+        </Box>
       </Stack>
     </>
   );

@@ -15,7 +15,7 @@ export interface SeoHeadProps {
 }
 
 const DEFAULT_DESCRIPTION =
-  "Discover your next great read, track pages, save quotes, and explore curated bookshelves with Bookify.";
+  "Discover your next favorite book with Jawa AI search, spoiler-free recaps, personalized match explanations, and custom cloud bookshelves synced in real time.";
 
 export function SeoHead({
   title,
@@ -32,10 +32,10 @@ export function SeoHead({
       : `/${canonicalPath}`
     : null;
   const canonicalUrl = safePath ? `${CANONICAL_SITE_URL}${safePath}` : null;
-  const imageUrl =
-    ogImage && /^https?:\/\//i.test(ogImage)
-      ? ogImage
-      : `${CANONICAL_SITE_URL}/favicon.svg`;
+  const hasCustomOgImage = Boolean(ogImage && /^https?:\/\//i.test(ogImage));
+  const imageUrl = hasCustomOgImage
+    ? (ogImage as string)
+    : `${CANONICAL_SITE_URL}/icon-512x512.png`;
 
   const jsonLdItems = jsonLd
     ? Array.isArray(jsonLd)
@@ -46,31 +46,47 @@ export function SeoHead({
   return (
     <Head>
       <title>{title}</title>
-      <meta name="description" content={description} />
-      {noindex ? (
-        <meta name="robots" content="noindex, nofollow" />
-      ) : (
-        <meta name="robots" content="index, follow" />
+      <meta key="description" name="description" content={description} />
+      <meta
+        key="robots"
+        name="robots"
+        content={noindex ? "noindex, nofollow" : "index, follow"}
+      />
+      {canonicalUrl && (
+        <link key="canonical" rel="canonical" href={canonicalUrl} />
       )}
-      {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
 
       {/* Open Graph */}
-      <meta property="og:site_name" content="Bookify" />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
-      <meta property="og:type" content={ogType} />
-      {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
-      <meta property="og:image" content={imageUrl} />
+      <meta key="og:site_name" property="og:site_name" content="Bookify" />
+      <meta key="og:title" property="og:title" content={title} />
+      <meta
+        key="og:description"
+        property="og:description"
+        content={description}
+      />
+      <meta key="og:type" property="og:type" content={ogType} />
+      {canonicalUrl && (
+        <meta key="og:url" property="og:url" content={canonicalUrl} />
+      )}
+      <meta key="og:image" property="og:image" content={imageUrl} />
 
       {/* Twitter Card */}
-      <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
-      <meta name="twitter:title" content={title} />
-      <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={imageUrl} />
+      <meta
+        key="twitter:card"
+        name="twitter:card"
+        content={hasCustomOgImage ? "summary_large_image" : "summary"}
+      />
+      <meta key="twitter:title" name="twitter:title" content={title} />
+      <meta
+        key="twitter:description"
+        name="twitter:description"
+        content={description}
+      />
+      <meta key="twitter:image" name="twitter:image" content={imageUrl} />
 
       {jsonLdItems.map((schema, index) => (
         <script
-          key={index}
+          key={`jsonld-${index}`}
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(schema).replace(/</g, "\\u003c"),

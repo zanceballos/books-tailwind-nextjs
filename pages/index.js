@@ -50,14 +50,17 @@ export default function Home({
   return (
     <>
       <SeoHead
-        title="Bookify | Find Your Next Great Read"
-        description="Discover curated books, track your reading rhythm, log pages and quotes, and ask Jawa AI for your next great read."
+        title="Bookify — AI Book Discovery, Spoiler-Free Recaps & Reading Tracker"
+        description="Discover your next favorite book with Jawa AI search, spoiler-free recaps, personalized match explanations, and custom cloud bookshelves synced in real time."
         canonicalPath="/"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "WebSite",
           name: "Bookify",
-          url: CANONICAL_SITE_URL,
+          alternateName: "Bookify Owl",
+          url: `${CANONICAL_SITE_URL}/`,
+          description:
+            "Discover your next favorite book with Jawa AI search, spoiler-free recaps, personalized match explanations, and custom cloud bookshelves synced in real time.",
           potentialAction: {
             "@type": "SearchAction",
             target: `${CANONICAL_SITE_URL}/search/books/{search_term_string}`,

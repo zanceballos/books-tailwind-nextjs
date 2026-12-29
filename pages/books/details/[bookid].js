@@ -9,7 +9,7 @@ import { isValidBookId } from "../../../lib/rateLimit";
 import EditorialBookDetail from "../../../components/BookDetails/EditorialBookDetail";
 import { JawaErrorView } from "../../../components/ErrorBoundary";
 import { SeoHead } from "../../../components/Global/SeoHead";
-import { CANONICAL_SITE_URL } from "../../../config";
+import { buildBookSeo } from "../../../lib/bookSeo";
 
 export default function BookDetailPage({
   book,
@@ -35,37 +35,17 @@ export default function BookDetailPage({
     );
   }
 
-  const canonicalPath = `/books/details/${encodeURIComponent(book.id)}`;
-  const description = (book.description || book.textSnippet || "")
-    .slice(0, 160)
-    .trim();
-  const bookSchema = {
-    "@context": "https://schema.org",
-    "@type": "Book",
-    name: book.title,
-    url: `${CANONICAL_SITE_URL}${canonicalPath}`,
-    author: book.authors.map((name) => ({ "@type": "Person", name })),
-    ...(book.isbn13 || book.isbn10 ? { isbn: book.isbn13 || book.isbn10 } : {}),
-    ...(book.publishedDate ? { datePublished: book.publishedDate } : {}),
-    ...(book.pageCount ? { numberOfPages: book.pageCount } : {}),
-    ...(book.coverUrl ? { image: book.coverUrl } : {}),
-    ...(book.publisher ? { publisher: { "@type": "Organization", name: book.publisher } } : {}),
-    ...(description ? { description } : {}),
-    ...(book.language ? { inLanguage: book.language } : {}),
-  };
+  const seo = buildBookSeo(book);
 
   return (
     <>
       <SeoHead
-        title={`${book.title}${book.authors[0] ? ` by ${book.authors[0]}` : ""} · Bookify`}
-        description={
-          description ||
-          `Read details, track pages, and save quotes for ${book.title} on Bookify.`
-        }
-        canonicalPath={canonicalPath}
-        ogImage={book.coverUrl || book.openLibraryCoverUrl}
+        title={seo.title}
+        description={seo.description}
+        canonicalPath={seo.canonicalPath}
+        ogImage={seo.ogImage}
         ogType="book"
-        jsonLd={bookSchema}
+        jsonLd={seo.jsonLd}
       />
       <EditorialBookDetail
         book={book}

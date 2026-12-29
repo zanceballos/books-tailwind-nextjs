@@ -1,5 +1,6 @@
 import type { GetServerSideProps } from "next";
 import { CANONICAL_SITE_URL } from "../config";
+import { GENRES } from "../lib/genres";
 
 const STATIC_ROUTES: Array<{
   path: string;
@@ -11,6 +12,11 @@ const STATIC_ROUTES: Array<{
   { path: "/trending", changefreq: "daily", priority: "0.9" },
   { path: "/search", changefreq: "weekly", priority: "0.8" },
   { path: "/About", changefreq: "monthly", priority: "0.5" },
+  ...GENRES.map((genre) => ({
+    path: `/genres/${genre.slug}`,
+    changefreq: "daily" as const,
+    priority: "0.85",
+  })),
 ];
 
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {

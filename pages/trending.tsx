@@ -32,8 +32,8 @@ export default function TrendingPage({ collections }: TrendingPageProps) {
   return (
     <>
       <SeoHead
-        title="Trending Books · Bookify"
-        description="Explore new and trending books filtered for verified covers, real authors, and rich reading metadata."
+        title="Trending Books — Bookify"
+        description="See what readers are picking up right now with recency-first discovery and quick shelf actions."
         canonicalPath="/trending"
       />
 

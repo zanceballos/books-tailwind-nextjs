@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import Head from "next/head";
 import NextLink from "next/link";
+import { SeoHead } from "../components/Global/SeoHead";
 import {
   Box,
   Button,
@@ -61,9 +61,11 @@ export default function AboutPage() {
 
   return (
     <>
-      <Head>
-        <title>About · Bookify</title>
-      </Head>
+      <SeoHead
+        title="About Bookify"
+        description="Learn how Bookify combines Google Books, Cloud Firestore shelves, and AI reading companions."
+        canonicalPath="/About"
+      />
 
       <Stack spacing={10} maxW="1000px" mx="auto">
         {/* Opening Editorial Statement */}

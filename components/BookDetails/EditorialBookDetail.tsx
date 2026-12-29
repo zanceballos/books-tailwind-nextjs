@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from "react";
-import Head from "next/head";
 import NextLink from "next/link";
 import {
   Box,
@@ -40,6 +39,7 @@ import {
   type RawGoogleVolume,
 } from "../../lib/googleBooks";
 import { rankRecommendations } from "../../lib/recommendations";
+import { matchGenresForCategories } from "../../lib/genres";
 import { useReaderStore, type ShelfType } from "../../hooks/useReaderStore";
 import { useAuth } from "../../service/AuthService";
 import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
@@ -235,19 +235,13 @@ export function EditorialBookDetail({
     });
   }
 
+  const matchedGenres = useMemo(
+    () => matchGenresForCategories(book.categories),
+    [book.categories]
+  );
+
   return (
     <>
-      <Head>
-        <title>{book.title} · Bookify</title>
-        <meta
-          name="description"
-          content={`Explore ${book.title}${
-            primaryAuthor ? ` by ${primaryAuthor}` : ""
-          } on Bookify.`}
-        />
-        {book.coverUrl && <meta property="og:image" content={book.coverUrl} />}
-      </Head>
-
       <Stack spacing={9}>
         {/* Breadcrumb */}
         <Breadcrumb
@@ -266,15 +260,26 @@ export function EditorialBookDetail({
               Home
             </BreadcrumbLink>
           </BreadcrumbItem>
-          {primaryCategory && (
+          {matchedGenres[0] ? (
             <BreadcrumbItem>
               <BreadcrumbLink
                 as={NextLink}
-                href={`/explore?subject=${encodeURIComponent(primaryCategory)}`}
+                href={`/genres/${matchedGenres[0].slug}`}
               >
-                {primaryCategory}
+                {matchedGenres[0].label}
               </BreadcrumbLink>
             </BreadcrumbItem>
+          ) : (
+            primaryCategory && (
+              <BreadcrumbItem>
+                <BreadcrumbLink
+                  as={NextLink}
+                  href={`/explore?subject=${encodeURIComponent(primaryCategory)}`}
+                >
+                  {primaryCategory}
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+            )
           )}
           <BreadcrumbItem isCurrentPage>
             <BreadcrumbLink
@@ -684,6 +689,42 @@ export function EditorialBookDetail({
               </Box>
             )}
 
+            {/* Matching Genre Guides */}
+            {matchedGenres.length > 0 && (
+              <Flex
+                align="center"
+                wrap="wrap"
+                gap={3}
+                pt={4}
+                borderTop="1px solid"
+                borderColor={EDITORIAL_TOKENS.colors.border}
+              >
+                <Text
+                  fontSize="xs"
+                  fontWeight={600}
+                  color={EDITORIAL_TOKENS.colors.inkMuted}
+                  textTransform="uppercase"
+                  letterSpacing="0.06em"
+                >
+                  Browse genres
+                </Text>
+                {matchedGenres.map((genre) => (
+                  <Text
+                    key={genre.slug}
+                    as={NextLink}
+                    href={`/genres/${genre.slug}`}
+                    fontSize="sm"
+                    fontWeight={500}
+                    color={EDITORIAL_TOKENS.colors.accent}
+                    _hover={{ textDecoration: "underline" }}
+                    textUnderlineOffset="3px"
+                  >
+                    {genre.heading}
+                  </Text>
+                ))}
+              </Flex>
+            )}
+
             {/* Why You'll Like This (mode: "match") */}
             <JawaMatchCard book={book} />
 
@@ -709,6 +750,8 @@ export function EditorialBookDetail({
               seeAllHref={
                 primaryAuthor
                   ? `/explore?inauthor=${encodeURIComponent(primaryAuthor)}`
+                  : matchedGenres[0]
+                  ? `/genres/${matchedGenres[0].slug}`
                   : primaryCategory
                   ? `/explore?subject=${encodeURIComponent(primaryCategory)}`
                   : "/explore"
