@@ -17,6 +17,7 @@ flowchart LR
     subgraph Actors["Actors & Security Boundaries (firestore.rules v2)"]
         direction TB
         ANON["Guest / Unauthenticated<br/>No request.auth"]:::actor
+        AUTH["Signed-in Reader<br/>request.auth != null"]:::actor
         OWNER{{"isOwner(userId)<br/>auth.uid == userId"}}:::gate
         APPCHK(["App Check Note<br/>Configured in Firebase Console"]):::pill
         DEFAULT_DENY["/{document=**}<br/>allow read, write: if false"]:::err
