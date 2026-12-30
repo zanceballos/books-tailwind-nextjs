@@ -43,7 +43,7 @@ const BUCKET_POLICIES: Record<RateLimitBucket, BucketPolicy> = {
   chat: {
     burstLimit: 12,
     burstWindowMs: 60 * 1000, // 1 minute
-    dailyLimitGuest: 60,
+    dailyLimitGuest: 4,
     dailyLimitAuth: 60,
     dailyWindowMs: 24 * 60 * 60 * 1000, // 24 hours
   },

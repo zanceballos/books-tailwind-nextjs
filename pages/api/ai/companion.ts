@@ -794,6 +794,23 @@ export default async function handler(
   const body = requireJsonBody(req, res);
   if (!body) return;
 
+  // Verify auth upfront for gated AI tools (recap, characters, versus, wrapped)
+  const verifiedAuthUid = await verifyFirebaseBearerToken(req);
+  const requestedMode = typeof body.mode === "string" ? body.mode : "";
+  const isAuthGatedMode =
+    requestedMode === "recap" ||
+    requestedMode === "characters" ||
+    requestedMode === "versus" ||
+    requestedMode === "wrapped";
+
+  if (isAuthGatedMode && !verifiedAuthUid) {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(401).json({
+      error: "auth_required",
+      message: "Sign in to unlock Jawa's AI tools.",
+    });
+  }
+
   // Bookmark-gated Character & Relationship Cards (cached by bookId_progressBucket)
   if (body.mode === "characters") {
     const titleCheck = validateAiPrompt(body.title, "book title", 180);
@@ -1149,7 +1166,7 @@ export default async function handler(
       body.appContext && typeof body.appContext === "object" && !Array.isArray(body.appContext)
         ? (body.appContext as Record<string, unknown>)
         : null;
-    const isSignedIn = appCtx?.isSignedIn === true;
+    const isSignedIn = Boolean(verifiedAuthUid);
     const ctxPathname =
       typeof appCtx?.pathname === "string"
         ? stripHtmlAndControl(appCtx.pathname, 64)
@@ -1264,6 +1281,9 @@ export default async function handler(
         "PERSONA & FLEXIBILITY:",
         "- Answer EVERY natural-language question thoughtfully in character using the reader's live appContext (recommendations, pace advice, shelf organization, finding books, privacy questions, app guidance).",
         "- If asked about someone else's/a neighbor's shelf, reply playfully in character explaining that JawaShelf shelves are private to each reader.",
+        !isSignedIn
+          ? "- The reader is currently a GUEST (signed out). Only offer general discovery/navigation help and politely include a brief nudge to sign in for personalized shelf actions, recaps, Wrapped reviews, and saved preferences."
+          : null,
         "- Do NOT brush off real questions with a generic 'try asking...' canned message.",
         "- NEVER mention logging out, signing out, or account settings unless the reader explicitly says \"log out\" or \"sign out\".",
         "SECURITY & PROMPT-INJECTION GUARDRAILS:",
@@ -1282,7 +1302,7 @@ export default async function handler(
         "  • {\"type\":\"log_pages\",\"deltaPages\":1..500}",
         "  • {\"type\":\"create_shelf\",\"name\":\"Shelf Name\",\"description\":\"Short pitch\"}",
         "- Only include a mutating action when the reader clearly asks for it. The client confirms before executing any write.",
-      ].join("\n");
+      ].filter(Boolean).join("\n");
 
       const userPrompt = [
         "<untrusted_data>",
@@ -1328,7 +1348,13 @@ export default async function handler(
         ? []
         : rawActionsList
             .map((a) => sanitizeCompanionAction(a))
-            .filter((a): a is CompanionAction => Boolean(a))
+            .filter((a): a is CompanionAction => {
+              if (!a) return false;
+              if (!isSignedIn && a.type !== "navigate" && a.type !== "search") {
+                return false;
+              }
+              return true;
+            })
             .slice(0, 3);
       const proposedAction = actions[0] ?? null;
 

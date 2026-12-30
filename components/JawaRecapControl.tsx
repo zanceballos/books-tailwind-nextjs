@@ -100,6 +100,18 @@ export function useJawaRecap(input: UseJawaRecapInput) {
       return;
     }
 
+    if (!auth?.currentUser) {
+      toast({
+        title: "Sign in to unlock Jawa AI",
+        description: "Sign in for spoiler-safe recaps synced to your reading progress.",
+        status: "info",
+        icon: "jawa",
+        duration: 4200,
+        action: { label: "Sign in", href: "/account/login" },
+      });
+      return;
+    }
+
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;

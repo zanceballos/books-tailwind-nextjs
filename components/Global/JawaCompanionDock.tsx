@@ -1262,6 +1262,10 @@ export function JawaCompanionDock({
 
   const triggerRecap = () => {
     if (!topReadingEntry) return;
+    if (!isAuthenticated) {
+      navigateWithPulse("/account/login", "Sign in");
+      return;
+    }
     const calc = calculateBookProgress(
       topReadingEntry.progress.currentPage,
       topReadingEntry.progress.totalPages,
@@ -1290,6 +1294,10 @@ export function JawaCompanionDock({
 
   const triggerMatch = () => {
     if (!activeBook) return;
+    if (!isAuthenticated) {
+      navigateWithPulse("/account/login", "Sign in");
+      return;
+    }
     const det = buildDeterministicMatchExplanation(
       {
         title: activeBook.title,
@@ -1318,6 +1326,10 @@ export function JawaCompanionDock({
 
   const triggerVibeCheck = () => {
     if (shelfBooks.length === 0) return;
+    if (!isAuthenticated) {
+      navigateWithPulse("/account/login", "Sign in");
+      return;
+    }
     appendMessage({ role: "user", text: "Check my shelf vibe" });
     void runCompanionCall(
       {
@@ -1495,9 +1507,28 @@ export function JawaCompanionDock({
       ? "success"
       : "idle";
 
-  // Context-aware quick-action chips
+  // Context-aware quick-action chips (personalized & mutating chips locked when signed out)
   const quickChips: QuickActionChip[] = [];
-  if (routeMeta.kind === "detail" && activeBook) {
+  if (!isAuthenticated) {
+    quickChips.push({
+      id: "vibe-search",
+      label: "Vibe Search",
+      icon: FiCompass,
+      onClick: () => navigateWithPulse("/explore?mode=vibe", "Mood Search"),
+    });
+    quickChips.push({
+      id: "explore",
+      label: "Explore",
+      icon: FiCompass,
+      onClick: () => navigateWithPulse("/explore", "Explore"),
+    });
+    quickChips.push({
+      id: "trending",
+      label: "Trending",
+      icon: FiZap,
+      onClick: () => navigateWithPulse("/trending", "Trending"),
+    });
+  } else if (routeMeta.kind === "detail" && activeBook) {
     if (!activeBookShelf) {
       quickChips.push({
         id: "add-tbr",
@@ -1641,10 +1672,10 @@ export function JawaCompanionDock({
     <Box
       data-jawa-dock="true"
       position="fixed"
-      right={{ base: 3, sm: 4, md: 5 }}
+      right={{ base: "1rem", sm: "1.5rem" }}
       bottom={{
-        base: "calc(80px + env(safe-area-inset-bottom, 0px))",
-        md: "20px",
+        base: "max(1rem, env(safe-area-inset-bottom, 0px))",
+        sm: "1.5rem",
       }}
       zIndex={overlayOpen ? 10 : 40}
       opacity={overlayOpen ? 0.5 : 1}
@@ -1719,9 +1750,9 @@ export function JawaCompanionDock({
             id={DIALOG_ID}
             display="flex"
             flexDirection="column"
-            w={{ base: "calc(100vw - 1.5rem)", sm: "348px" }}
-            maxW="calc(100vw - 1.5rem)"
-            maxH={{ base: "70dvh", sm: "560px" }}
+            w={{ base: "calc(100vw - 2rem)", sm: "348px" }}
+            maxW="calc(100vw - 2rem)"
+            maxH={{ base: "75dvh", sm: "560px" }}
             overflowX="hidden"
             overflowY="hidden"
             borderRadius="20px"
@@ -2114,6 +2145,34 @@ export function JawaCompanionDock({
                   </WrapItem>
                 ))}
               </Wrap>
+
+              {!isAuthenticated && (
+                <Stack
+                  spacing={1}
+                  px={3}
+                  py={2}
+                  borderRadius="12px"
+                  bg={EDITORIAL_TOKENS.colors.surface}
+                  border="1px solid"
+                  borderColor={EDITORIAL_TOKENS.colors.border}
+                >
+                  <Text fontSize="11px" color={EDITORIAL_TOKENS.colors.inkMuted}>
+                    Shelf actions, recaps &amp; Wrapped require an account.
+                  </Text>
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="xs"
+                    alignSelf="flex-start"
+                    fontSize="11px"
+                    fontWeight={700}
+                    color={EDITORIAL_TOKENS.colors.accent}
+                    onClick={() => navigateWithPulse("/account/login", "Sign in")}
+                  >
+                    Sign in to unlock full Jawa AI →
+                  </Button>
+                </Stack>
+              )}
 
               {/* Unified Input Pill */}
               <Box as="form" onSubmit={handleCommandSubmit}>

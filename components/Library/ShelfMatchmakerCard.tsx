@@ -13,10 +13,13 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { FiZap } from "react-icons/fi";
+import { auth } from "../../config/firebase";
+import { useAuth } from "../../service/AuthService";
 import type { ShelfBookEntry } from "../../hooks/useReaderStore";
 import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
 import { JawaMascot, type JawaMood } from "../mascots/JawaMascot";
 import { SourceTransparencyPill } from "../ui/SourceTransparencyPill";
+import { useEditorialToast } from "../ui/ToastProvider";
 
 export interface ShelfMatchmakerCardProps {
   wantBooks: ShelfBookEntry[];
@@ -28,6 +31,8 @@ export interface ShelfMatchmakerCardProps {
  * to playfully argue which one to start tonight.
  */
 export function ShelfMatchmakerCard({ wantBooks }: ShelfMatchmakerCardProps) {
+  const { currentUser } = useAuth();
+  const toast = useEditorialToast();
   const [firstId, setFirstId] = useState<string>("");
   const [secondId, setSecondId] = useState<string>("");
   const [status, setStatus] = useState<"idle" | "searching" | "success" | "rate_limited">("idle");
@@ -53,13 +58,32 @@ export function ShelfMatchmakerCard({ wantBooks }: ShelfMatchmakerCardProps) {
 
   const handleBattle = async () => {
     if (status === "searching") return;
+    if (!currentUser || !auth?.currentUser) {
+      toast({
+        title: "Sign in to unlock Jawa AI",
+        description: "Sign in to pit books against each other with Jawa.",
+        status: "info",
+        icon: "jawa",
+        duration: 4200,
+        action: { label: "Sign in", href: "/account/login" },
+      });
+      return;
+    }
     setStatus("searching");
     setVerdict(null);
 
     try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      try {
+        const token = await auth.currentUser.getIdToken();
+        if (token) headers.Authorization = `Bearer ${token}`;
+      } catch {
+        // Proceed without token -> server will enforce auth
+      }
+
       const res = await fetch("/api/ai/companion", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           mode: "versus",
           mood: "tonight's reading session",

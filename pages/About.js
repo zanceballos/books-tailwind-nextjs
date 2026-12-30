@@ -109,7 +109,7 @@ export default function AboutPage() {
                 leftIcon={<Icon as={FiTool} boxSize={3.5} />}
                 onClick={() => setStatusOpen(true)}
               >
-                What&apos;s Ready &amp; Coming Soon
+                What&apos;s Live on JawaShelf
               </Button>
             </HStack>
           </Box>

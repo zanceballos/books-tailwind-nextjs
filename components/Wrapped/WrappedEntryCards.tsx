@@ -35,7 +35,7 @@ import { JawaMascot } from "../mascots/JawaMascot";
  * Strictly renders ONLY when `deck.meetsHomeThreshold` is true.
  */
 export function HomeWrappedBanner() {
-  const { currentUser } = useAuth();
+  const { currentUser, authLoading } = useAuth();
   const { data } = useReaderStore();
   const [mounted, setMounted] = useState(false);
   const [activityDays, setActivityDays] = useState<ActivityDayDoc[]>([]);
@@ -63,7 +63,7 @@ export function HomeWrappedBanner() {
     };
   }, [currentUser?.uid, deck.window.startKey, deck.window.endKey]);
 
-  if (!mounted || !deck.meetsHomeThreshold) return null;
+  if (!mounted || authLoading || !currentUser || !deck.meetsHomeThreshold) return null;
 
   return (
     <Box
@@ -283,13 +283,14 @@ export function ShelfDiagnosisCard({
   shelfName: string;
   entries: ShelfBookEntry[];
 }) {
+  const { currentUser } = useAuth();
   const [tone, setTone] = useState<WrappedTone>("nice");
   const diagnosis = useMemo(
     () => buildShelfDiagnosis(shelfName, entries),
     [shelfName, entries]
   );
 
-  if (entries.length === 0) return null;
+  if (!currentUser || entries.length === 0) return null;
 
   return (
     <Box

@@ -5,7 +5,6 @@ import {
   Divider,
   Flex,
   Heading,
-  SimpleGrid,
   Stack,
   Text,
 } from "@chakra-ui/react";
@@ -28,12 +27,6 @@ const READY_NOW = [
   "Jawa AI mood search & spoiler-free book insights",
   "Cloud-synced shelves, progress tracking & weekly schedule",
   "Quotes & margin notes synced in real time via Firestore",
-];
-
-const COMING_SOON = [
-  "Reading Friends activity feed & shared notes",
-  "Audio sample previews & companion soundtracks",
-  "Annual reading year-in-review reflections",
 ];
 
 /**
@@ -105,65 +98,38 @@ export function UnderDevelopmentModal({
           >
             {isFeatureMode
               ? description ||
-                `Uttini! The Jawas are still welding ${featureName} onto the Sandcrawler so it feels just as calm and tactile as the rest of your reading room.`
-              : "Uttini! The Jawas are still welding new features onto the Sandcrawler. Most core reading tools, verified covers, and Jawa AI mood curation are ready to enjoy today."}
+                `Uttini! The Jawas are still tuning ${featureName} inside the Sandcrawler so it feels calm and tactile.`
+              : "Uttini! Everything below is live and ready in your reading room — verified covers, cloud-synced shelves, and Jawa AI mood curation."}
           </Text>
         </Box>
 
         {!isFeatureMode && (
           <>
             <Divider borderColor={EDITORIAL_TOKENS.colors.border} />
-            <SimpleGrid columns={{ base: 1, sm: 2 }} spacing={5} py={1}>
-              <Box>
-                <Text
-                  fontSize="11px"
-                  fontWeight={700}
-                  letterSpacing="0.06em"
-                  textTransform="uppercase"
-                  color={EDITORIAL_TOKENS.colors.sage}
-                  mb={2}
-                >
-                  Ready Now
-                </Text>
-                <Stack spacing={1.5}>
-                  {READY_NOW.map((item) => (
-                    <Text
-                      key={item}
-                      fontSize="xs"
-                      color={EDITORIAL_TOKENS.colors.inkMuted}
-                      lineHeight="1.55"
-                    >
-                      · {item}
-                    </Text>
-                  ))}
-                </Stack>
-              </Box>
-
-              <Box>
-                <Text
-                  fontSize="11px"
-                  fontWeight={700}
-                  letterSpacing="0.06em"
-                  textTransform="uppercase"
-                  color={EDITORIAL_TOKENS.colors.apricot}
-                  mb={2}
-                >
-                  Coming Soon
-                </Text>
-                <Stack spacing={1.5}>
-                  {COMING_SOON.map((item) => (
-                    <Text
-                      key={item}
-                      fontSize="xs"
-                      color={EDITORIAL_TOKENS.colors.inkMuted}
-                      lineHeight="1.55"
-                    >
-                      · {item}
-                    </Text>
-                  ))}
-                </Stack>
-              </Box>
-            </SimpleGrid>
+            <Box py={1}>
+              <Text
+                fontSize="11px"
+                fontWeight={700}
+                letterSpacing="0.06em"
+                textTransform="uppercase"
+                color={EDITORIAL_TOKENS.colors.sage}
+                mb={2}
+              >
+                Live Today
+              </Text>
+              <Stack spacing={1.5}>
+                {READY_NOW.map((item) => (
+                  <Text
+                    key={item}
+                    fontSize="xs"
+                    color={EDITORIAL_TOKENS.colors.inkMuted}
+                    lineHeight="1.55"
+                  >
+                    · {item}
+                  </Text>
+                ))}
+              </Stack>
+            </Box>
           </>
         )}
 

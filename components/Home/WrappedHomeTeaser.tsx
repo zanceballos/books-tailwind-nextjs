@@ -29,7 +29,7 @@ import { MiniWrappedFan } from "../Wrapped/MiniWrappedFan";
  * Zero LLM calls; dismissible per week (`sessionStorage` keyed to `weekKey`).
  */
 export function WrappedHomeTeaser() {
-  const { currentUser } = useAuth();
+  const { currentUser, authLoading } = useAuth();
   const { data } = useReaderStore();
 
   const [mounted, setMounted] = useState(false);
@@ -70,7 +70,7 @@ export function WrappedHomeTeaser() {
     };
   }, [mounted, currentUser?.uid, deck.window.startKey, deck.window.endKey]);
 
-  if (!mounted || dismissed) return null;
+  if (!mounted || authLoading || !currentUser || dismissed) return null;
 
   const hasActivity =
     deck.totals.totalEvents > 0 ||

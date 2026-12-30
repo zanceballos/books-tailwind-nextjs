@@ -19,6 +19,7 @@ import {
 } from "@chakra-ui/react";
 import { FiUsers, FiZap } from "react-icons/fi";
 import { auth } from "../../config/firebase";
+import { useAuth } from "../../service/AuthService";
 import type { Book } from "../../lib/googleBooks";
 import type { CharacterCardItem } from "../../lib/aiCache";
 import { useReaderStore } from "../../hooks/useReaderStore";
@@ -26,6 +27,7 @@ import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
 import { floorProgressBucket } from "../JawaRecapControl";
 import { JawaMascot, type JawaMood } from "../mascots/JawaMascot";
 import { SourceTransparencyPill } from "../ui/SourceTransparencyPill";
+import { useEditorialToast } from "../ui/ToastProvider";
 
 export interface JawaCharactersCardProps {
   book: Book;
@@ -38,7 +40,9 @@ export interface JawaCharactersCardProps {
  * all AI text strictly as plain React text nodes.
  */
 export function JawaCharactersCard({ book }: JawaCharactersCardProps) {
+  const { currentUser } = useAuth();
   const { getShelfEntry } = useReaderStore();
+  const toast = useEditorialToast();
   const entry = getShelfEntry(book.id);
 
   const initialTotal = entry?.progress.totalPages ?? book.pageCount ?? 300;
@@ -71,6 +75,17 @@ export function JawaCharactersCard({ book }: JawaCharactersCardProps) {
 
   const handleReveal = async () => {
     if (status === "searching") return;
+    if (!currentUser || !auth?.currentUser) {
+      toast({
+        title: "Sign in to unlock Jawa AI",
+        description: "Sign in to view bookmark-gated character guides.",
+        status: "info",
+        icon: "jawa",
+        duration: 4200,
+        action: { label: "Sign in", href: "/account/login" },
+      });
+      return;
+    }
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;

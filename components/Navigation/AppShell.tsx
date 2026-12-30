@@ -32,7 +32,6 @@ import {
 import {
   FiCalendar,
   FiCompass,
-  FiHeadphones,
   FiHeart,
   FiHome,
   FiInfo,
@@ -47,14 +46,12 @@ import {
   FiSun,
   FiTrendingUp,
   FiUserPlus,
-  FiUsers,
   FiZap,
 } from "react-icons/fi";
 import { db } from "../../config/firebase";
 import { useAuth } from "../../service/AuthService";
 import { useReaderStore } from "../../hooks/useReaderStore";
 import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
-import { UnderDevelopmentModal } from "../UnderDevelopmentModal";
 import { BookifyOwl } from "../mascots/BookifyOwl";
 import { useEditorialTheme } from "../ui/ThemeProvider";
 import { trackSearchQuery } from "../../lib/activityTracker";
@@ -106,7 +103,6 @@ interface SidebarRailProps {
   userPhotoUrl: string | null;
   isSignedIn: boolean;
   onLogout: () => void;
-  onOpenWipFeature: (name: string, description: string) => void;
   showThemeSwitch?: boolean;
 }
 
@@ -117,7 +113,6 @@ function SidebarRail({
   userPhotoUrl,
   isSignedIn,
   onLogout,
-  onOpenWipFeature,
   showThemeSwitch = false,
 }: SidebarRailProps) {
   const router = useRouter();
@@ -175,12 +170,16 @@ function SidebarRail({
       icon: FiCalendar,
       match: (p) => p === "/schedule" || p === "/reading-schedule",
     },
-    {
-      name: "Wrapped Review",
-      href: "/wrapped",
-      icon: FiZap,
-      match: (p) => p === "/wrapped",
-    },
+    ...(isSignedIn
+      ? [
+          {
+            name: "Wrapped Review",
+            href: "/wrapped",
+            icon: FiZap,
+            match: (p: string) => p === "/wrapped",
+          },
+        ]
+      : []),
   ];
 
   const generalLinks: NavLinkItem[] = [
@@ -299,73 +298,6 @@ function SidebarRail({
         {renderSection("Discover", discoverLinks)}
         {renderSection("My Library", libraryLinks)}
         {renderSection("General", generalLinks)}
-
-        {/* Upcoming WIP Feature Triggers */}
-        <Box mb={5}>
-          <Text
-            px={3.5}
-            mb={2}
-            fontSize="11px"
-            fontWeight={600}
-            letterSpacing="0.09em"
-            textTransform="uppercase"
-            color={EDITORIAL_TOKENS.colors.inkSubtle}
-          >
-            Coming Soon
-          </Text>
-          <VStack spacing={1} align="stretch">
-            {[
-              {
-                name: "Reading Friends",
-                icon: FiUsers,
-                desc: "Follow friends' reading progress, exchange chapter notes, and build cozy reading circles together.",
-              },
-              {
-                name: "Audio Previews",
-                icon: FiHeadphones,
-                desc: "Listen to curated reading soundtracks and short chapter previews right alongside each book.",
-              },
-            ].map((wip) => (
-              <Flex
-                key={wip.name}
-                as="button"
-                type="button"
-                onClick={() => {
-                  onOpenWipFeature(wip.name, wip.desc);
-                  if (onClose) onClose();
-                }}
-                align="center"
-                justify="space-between"
-                px={3.5}
-                py={2}
-                borderRadius="999px"
-                fontSize="13px"
-                fontWeight={500}
-                color={EDITORIAL_TOKENS.colors.inkMuted}
-                transition="all 0.16s ease"
-                _hover={{
-                  bg: EDITORIAL_TOKENS.colors.surfaceHover,
-                  color: EDITORIAL_TOKENS.colors.ink,
-                }}
-              >
-                <HStack spacing={3}>
-                  <Icon as={wip.icon} boxSize={4} />
-                  <Text>{wip.name}</Text>
-                </HStack>
-                <Text
-                  as="span"
-                  fontSize="10px"
-                  fontWeight={600}
-                  letterSpacing="0.04em"
-                  textTransform="uppercase"
-                  color={EDITORIAL_TOKENS.colors.accent}
-                >
-                  Soon
-                </Text>
-              </Flex>
-            ))}
-          </VStack>
-        </Box>
       </Box>
 
       {/* Account Footer & Mobile Theme Toggle */}
@@ -478,16 +410,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   } | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [isAiSearch, setIsAiSearch] = useState(false);
-  const [wipModal, setWipModal] = useState<{
-    open: boolean;
-    name?: string;
-    description?: string;
-  }>({ open: false });
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-
-  const openWipFeature = (name: string, description: string) => {
-    setWipModal({ open: true, name, description });
-  };
 
   useEffect(() => {
     let active = true;
@@ -577,7 +500,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           userPhotoUrl={userPhotoUrl}
           isSignedIn={Boolean(currentUser)}
           onLogout={handleLogout}
-          onOpenWipFeature={openWipFeature}
         />
       </Box>
 
@@ -592,7 +514,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             userPhotoUrl={userPhotoUrl}
             isSignedIn={Boolean(currentUser)}
             onLogout={handleLogout}
-            onOpenWipFeature={openWipFeature}
             showThemeSwitch
           />
         </DrawerContent>
@@ -901,14 +822,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </Box>
       </Box>
-
-      {/* Feature-specific WIP Modal triggered by Coming Soon sidebar items */}
-      <UnderDevelopmentModal
-        isOpen={wipModal.open}
-        onClose={() => setWipModal((prev) => ({ ...prev, open: false }))}
-        featureName={wipModal.name}
-        description={wipModal.description}
-      />
     </Box>
   );
 }

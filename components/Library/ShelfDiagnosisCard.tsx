@@ -27,7 +27,7 @@ import { MiniWrappedFan } from "../Wrapped/MiniWrappedFan";
  * (`MyLibraryView` & `/favourites`), mirroring the 3-card fanned mini-deck preview.
  */
 export function ShelfDiagnosisCard() {
-  const { currentUser } = useAuth();
+  const { currentUser, authLoading } = useAuth();
   const { data } = useReaderStore();
   const [mounted, setMounted] = useState(false);
   const [activityDays, setActivityDays] = useState<ActivityDayDoc[]>([]);
@@ -55,7 +55,7 @@ export function ShelfDiagnosisCard() {
     };
   }, [mounted, currentUser?.uid, deck.window.startKey, deck.window.endKey]);
 
-  if (!mounted) return null;
+  if (!mounted || authLoading || !currentUser) return null;
 
   const activeCount = deck.totals.readingCount + deck.totals.finishedCount;
   const peakLabel =
