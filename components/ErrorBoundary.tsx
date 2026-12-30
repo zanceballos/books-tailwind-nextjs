@@ -148,7 +148,7 @@ export class ErrorBoundary extends Component<
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error("Bookify ErrorBoundary caught an error:", error, info);
+    console.error("JawaShelf ErrorBoundary caught an error:", error, info);
   }
 
   componentDidUpdate(prevProps: ErrorBoundaryProps): void {

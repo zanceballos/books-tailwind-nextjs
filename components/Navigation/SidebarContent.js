@@ -72,7 +72,7 @@ const SidebarContent = ({ onClose, currentUser, ...rest }) => {
         <HStack spacing={3} alignItems="center">
           <Icon as={FaBook} color={"#805ad5"} boxSize={8} />
           <Text color={"#805ad5"} fontSize="4xl" fontWeight="bold">
-            Bookify
+            JawaShelf
           </Text>
         </HStack>
 

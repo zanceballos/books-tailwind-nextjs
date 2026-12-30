@@ -47,6 +47,7 @@ import { BookCover } from "../BookUI/BookCover";
 import BookCarousel from "../Home/BookCarousel";
 import JawaInsightsCard from "./JawaInsightsCard";
 import JawaMatchCard from "./JawaMatchCard";
+import JawaCharactersCard from "./JawaCharactersCard";
 import ReadingTrackerNotes from "./ReadingTrackerNotes";
 import AddToShelveModal from "./AddToShelveModal";
 import { useEditorialToast } from "../ui/ToastProvider";
@@ -730,6 +731,9 @@ export function EditorialBookDetail({
 
             {/* Jawa AI Literary Insights */}
             <JawaInsightsCard book={book} />
+
+            {/* Bookmark-Gated Character & Relationship Cards (mode: "characters") */}
+            <JawaCharactersCard book={book} />
 
             {/* Personal Reading Tracker & Notes */}
             <ReadingTrackerNotes book={book} />

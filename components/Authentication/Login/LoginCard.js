@@ -69,7 +69,7 @@ const LoginCard = () => {
   return (
     <>
       <Head>
-        <title>Sign In · Bookify</title>
+        <title>Sign In · JawaShelf</title>
       </Head>
 
       <EditorialAuthLayout
@@ -172,7 +172,7 @@ const LoginCard = () => {
               textAlign="center"
               pt={2}
             >
-              New to Bookify?{" "}
+              New to JawaShelf?{" "}
               <Text
                 as={NextLink}
                 href="/account/register"

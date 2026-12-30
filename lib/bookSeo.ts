@@ -36,12 +36,12 @@ export function buildBookSeo(book: Book) {
 
   const title = `${book.title}${
     primaryAuthor ? ` by ${primaryAuthor}` : ""
-  } — Summary, Vibe & Similar Books | Bookify`;
+  } — Summary, Vibe & Similar Books | JawaShelf`;
 
   const rawDesc = cleanPlainText(book.description || book.textSnippet);
   const fallbackDesc = `Discover ${book.title}${
     primaryAuthor ? ` by ${primaryAuthor}` : ""
-  }${primaryGenre ? ` (${primaryGenre})` : ""} — spoiler-free summary, vibe notes, similar books, and reading tracker tools on Bookify.`;
+  }${primaryGenre ? ` (${primaryGenre})` : ""} — spoiler-free summary, vibe notes, similar books, and reading tracker tools on JawaShelf.`;
 
   const description = truncateMetaDescription(rawDesc || fallbackDesc, 158);
   const image = book.coverUrl || book.openLibraryCoverUrl || undefined;

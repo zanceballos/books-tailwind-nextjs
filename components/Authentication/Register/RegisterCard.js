@@ -58,12 +58,12 @@ const RegisterCard = () => {
   return (
     <>
       <Head>
-        <title>Create Account · Bookify</title>
+        <title>Create Account · JawaShelf</title>
       </Head>
 
       <EditorialAuthLayout
         title="Begin Your Reading Library"
-        subtitle="Create a free Bookify account to build custom cloud shelves and save favourites."
+        subtitle="Create a free JawaShelf account to build custom cloud shelves and save favourites."
         quote="Reading is essential for those who seek to rise above the ordinary."
         quoteAuthor="Jim Rohn"
       >

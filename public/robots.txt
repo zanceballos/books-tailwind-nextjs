@@ -5,4 +5,4 @@ Disallow: /account/
 Disallow: /bookshelves/
 Disallow: /favourites
 
-Sitemap: https://bookify-owl.netlify.app/sitemap.xml
+Sitemap: https://jawashelf.netlify.app/sitemap.xml

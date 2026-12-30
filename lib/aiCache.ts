@@ -2,9 +2,10 @@
  * Shared Server-Side AI Companion Cache Layer
  *
  * Deterministic cache paths:
- *  - Recap: `aiCache/recap_${volumeId}_${progressBucket}` (progress rounded DOWN to 0/25/50/75/100)
- *  - Match: `aiCache/match_${volumeId}_${userTasteHash}` (short hash of top 3 favourite/finished IDs)
- *  - Vibe:  `users/${uid}/insights/shelfVibe` (per-user shelf vibe; in-memory only for guests)
+ *  - Recap:   `aiCache/recap_${volumeId}_${progressBucket}` (progress rounded DOWN to 0/25/50/75/100)
+ *  - Match:   `aiCache/match_${volumeId}_${userTasteHash}` (short hash of top 3 favourite/finished IDs)
+ *  - Vibe:    `users/${uid}/insights/shelfVibe` (per-user shelf vibe; in-memory only for guests)
+ *  - Wrapped: `aiCache/wrapped_${period}_${hash}` (immutable for closed past periods; delta-gated for active weeks)
  *
  * Uses Firestore REST when `NEXT_PUBLIC_FIREBASE_PROJECT_ID` is configured (no Admin SDK
  * dependency required) and always keeps a bounded in-memory LRU Map fallback so local,
@@ -15,7 +16,7 @@ import crypto from "crypto";
 import type { AiProvider } from "./ai";
 import { isValidBookId } from "./rateLimit";
 
-export type CompanionCacheMode = "recap" | "match" | "vibe";
+export type CompanionCacheMode = "recap" | "match" | "vibe" | "wrapped" | "characters";
 export type ProgressBucket = 0 | 25 | 50 | 75 | 100;
 
 export interface SuggestedShelf {
@@ -23,14 +24,31 @@ export interface SuggestedShelf {
   description: string;
 }
 
+export interface CharacterCardItem {
+  name: string;
+  role: string;
+  relation: string;
+}
+
 export interface CachedInsight {
   mode: CompanionCacheMode;
   text: string;
+  bullets?: string[];
+  characters?: CharacterCardItem[];
   tags: string[];
   badge?: string;
   suggestedShelves?: SuggestedShelf[];
   shelfHash?: string;
   progressBucket?: ProgressBucket;
+  /** Wrapped-specific cached captions & delta gate metadata */
+  wrappedPeriod?: "week" | "month" | "year";
+  wrappedHash?: string;
+  wrappedTone?: "nice" | "roast";
+  activityScore?: number;
+  isClosedPeriod?: boolean;
+  receiptTitle?: string;
+  receiptDiagnosis?: string;
+  captions?: Record<string, string>;
   provider?: AiProvider;
   model?: string;
   updatedAt: string;
@@ -193,14 +211,60 @@ export function resolveAiCacheTarget(params: {
   tasteIds?: string[];
   uid?: string | null;
   mood?: string;
+  wrappedPeriod?: "week" | "month" | "year";
+  wrappedHash?: string;
 }): AiCacheTarget {
-  const { mode, volumeId, title, authors, progressBucket, tasteIds, uid, mood } =
-    params;
+  const {
+    mode,
+    volumeId,
+    title,
+    authors,
+    progressBucket,
+    tasteIds,
+    uid,
+    mood,
+    wrappedPeriod,
+    wrappedHash,
+  } = params;
+
+  if (mode === "wrapped") {
+    const safePeriod =
+      wrappedPeriod === "month" || wrappedPeriod === "year"
+        ? wrappedPeriod
+        : "week";
+    const cleanedHash = (wrappedHash || "")
+      .replace(/[^A-Za-z0-9_-]/g, "")
+      .slice(0, 32);
+    const safeHash =
+      cleanedHash || shortHash(`${safePeriod}|${title}|${mood || ""}`, 12);
+    const docId = `wrapped_${safePeriod}_${safeHash}`.slice(0, 106);
+    const path = `aiCache/${docId}`;
+    return {
+      key: path,
+      firestorePath: path,
+      firestoreCollection: "aiCache",
+      docId,
+      userScoped: false,
+    };
+  }
 
   const safeVolumeSegment =
     volumeId && isValidBookId(volumeId)
       ? volumeId.trim()
       : `h_${shortHash(`${title.toLowerCase()}|${(authors[0] || "").toLowerCase()}`, 12)}`;
+
+  if (mode === "characters") {
+    const bucket = progressBucket ?? 0;
+    const docId = `chars_${safeVolumeSegment}_${bucket}`.slice(0, 106);
+    const path = `aiCache/${docId}`;
+    return {
+      key: path,
+      firestorePath: path,
+      firestoreCollection: "aiCache",
+      docId,
+      userScoped: false,
+    };
+  }
 
   if (mode === "recap") {
     const bucket = progressBucket ?? 0;
@@ -332,6 +396,18 @@ export async function readAiCache(
           };
         };
         progressBucket?: { integerValue?: string };
+        wrappedPeriod?: { stringValue?: string };
+        wrappedHash?: { stringValue?: string };
+        wrappedTone?: { stringValue?: string };
+        activityScore?: { integerValue?: string; doubleValue?: number };
+        isClosedPeriod?: { booleanValue?: boolean };
+        receiptTitle?: { stringValue?: string };
+        receiptDiagnosis?: { stringValue?: string };
+        captions?: {
+          mapValue?: {
+            fields?: Record<string, { stringValue?: string }>;
+          };
+        };
         updatedAt?: { timestampValue?: string };
       };
     };
@@ -341,9 +417,36 @@ export async function readAiCache(
 
     const rawMode = json.fields?.mode?.stringValue;
     const mode: CompanionCacheMode =
-      rawMode === "recap" || rawMode === "match" || rawMode === "vibe"
+      rawMode === "recap" ||
+      rawMode === "match" ||
+      rawMode === "vibe" ||
+      rawMode === "wrapped"
         ? rawMode
         : "recap";
+
+    const rawPeriod = json.fields?.wrappedPeriod?.stringValue;
+    const wrappedPeriod =
+      rawPeriod === "week" || rawPeriod === "month" || rawPeriod === "year"
+        ? rawPeriod
+        : undefined;
+    const rawTone = json.fields?.wrappedTone?.stringValue;
+    const wrappedTone =
+      rawTone === "nice" || rawTone === "roast" ? rawTone : undefined;
+    const rawScore = json.fields?.activityScore?.doubleValue ??
+      (typeof json.fields?.activityScore?.integerValue === "string"
+        ? Number.parseFloat(json.fields.activityScore.integerValue)
+        : undefined);
+    const activityScore =
+      typeof rawScore === "number" && Number.isFinite(rawScore)
+        ? rawScore
+        : undefined;
+    const captions: Record<string, string> = {};
+    if (json.fields?.captions?.mapValue?.fields) {
+      for (const [k, v] of Object.entries(json.fields.captions.mapValue.fields)) {
+        const val = v?.stringValue?.trim();
+        if (val) captions[k] = val.slice(0, 220);
+      }
+    }
 
     const tags = Array.isArray(json.fields?.tags?.arrayValue?.values)
       ? json.fields!.tags!.arrayValue!.values!
@@ -379,6 +482,22 @@ export async function readAiCache(
       progressBucket: parseProgressBucketField(
         json.fields?.progressBucket?.integerValue
       ),
+      ...(wrappedPeriod ? { wrappedPeriod } : {}),
+      ...(json.fields?.wrappedHash?.stringValue
+        ? { wrappedHash: json.fields.wrappedHash.stringValue }
+        : {}),
+      ...(wrappedTone ? { wrappedTone } : {}),
+      ...(typeof activityScore === "number" ? { activityScore } : {}),
+      ...(typeof json.fields?.isClosedPeriod?.booleanValue === "boolean"
+        ? { isClosedPeriod: json.fields.isClosedPeriod.booleanValue }
+        : {}),
+      ...(json.fields?.receiptTitle?.stringValue
+        ? { receiptTitle: json.fields.receiptTitle.stringValue }
+        : {}),
+      ...(json.fields?.receiptDiagnosis?.stringValue
+        ? { receiptDiagnosis: json.fields.receiptDiagnosis.stringValue }
+        : {}),
+      ...(Object.keys(captions).length > 0 ? { captions } : {}),
       model: "firestore-cache",
       updatedAt:
         json.fields?.updatedAt?.timestampValue || new Date().toISOString(),
@@ -464,6 +583,40 @@ export async function writeAiCache(
 
     if (typeof entry.progressBucket === "number") {
       fields.progressBucket = { integerValue: String(entry.progressBucket) };
+    }
+
+    if (entry.wrappedPeriod) {
+      fields.wrappedPeriod = { stringValue: entry.wrappedPeriod };
+    }
+    if (entry.wrappedHash) {
+      fields.wrappedHash = { stringValue: entry.wrappedHash.slice(0, 32) };
+    }
+    if (entry.wrappedTone) {
+      fields.wrappedTone = { stringValue: entry.wrappedTone };
+    }
+    if (typeof entry.activityScore === "number" && Number.isFinite(entry.activityScore)) {
+      fields.activityScore = { integerValue: String(Math.round(entry.activityScore)) };
+    }
+    if (typeof entry.isClosedPeriod === "boolean") {
+      fields.isClosedPeriod = { booleanValue: entry.isClosedPeriod };
+    }
+    if (entry.receiptTitle) {
+      fields.receiptTitle = { stringValue: entry.receiptTitle.slice(0, 80) };
+    }
+    if (entry.receiptDiagnosis) {
+      fields.receiptDiagnosis = { stringValue: entry.receiptDiagnosis.slice(0, 220) };
+    }
+    if (entry.captions && Object.keys(entry.captions).length > 0) {
+      const mapFields: Record<string, { stringValue: string }> = {};
+      for (const [k, v] of Object.entries(entry.captions).slice(0, 10)) {
+        const cleanKey = k.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24);
+        if (cleanKey && v.trim()) {
+          mapFields[cleanKey] = { stringValue: v.trim().slice(0, 220) };
+        }
+      }
+      if (Object.keys(mapFields).length > 0) {
+        fields.captions = { mapValue: { fields: mapFields } };
+      }
     }
 
     // `aiCache/*` is write-once create (POST ?documentId=...);

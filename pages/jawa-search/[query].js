@@ -36,6 +36,7 @@ import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
 import { BookCard } from "../../components/BookUI/BookCard";
 import { JawaScavengingLoader } from "../../components/JawaScavengingLoader";
 import { JawaMascot } from "../../components/mascots/JawaMascot";
+import { trackSearchQuery } from "../../lib/activityTracker";
 import { SeoHead } from "../../components/Global/SeoHead";
 import { useEditorialToast } from "../../components/ui/ToastProvider";
 import {
@@ -57,6 +58,12 @@ export default function JawaSearchPage({
   const reduced = useHydratedReducedMotion();
   const toast = useEditorialToast();
   const [moodInput, setMoodInput] = useState(prompt);
+
+  useEffect(() => {
+    if (prompt) {
+      trackSearchQuery(prompt, { source: "jawa_search_page" });
+    }
+  }, [prompt]);
   const [searching, setSearching] = useState(false);
   const [cooldownSeconds, setCooldownSeconds] = useState(
     rateLimited ? Math.min(Math.max(retryAfter, 15), 120) : 0
@@ -112,8 +119,8 @@ export default function JawaSearchPage({
   return (
     <>
       <SeoHead
-        title={`Jawa AI: ${prompt} · Bookify`}
-        description={`Curated book recommendations for "${prompt}" on Bookify.`}
+        title={`Jawa AI: ${prompt} · JawaShelf`}
+        description={`Curated book recommendations for "${prompt}" on JawaShelf.`}
         canonicalPath={
           prompt ? `/jawa-search/${encodeURIComponent(prompt)}` : "/explore"
         }
@@ -319,8 +326,14 @@ export default function JawaSearchPage({
 }
 
 export async function getServerSideProps(context) {
-  const rawQuery =
-    typeof context.params?.query === "string" ? context.params.query : "";
+  const paramQuery = context.params?.query;
+  const rawQuery = Array.isArray(paramQuery)
+    ? typeof paramQuery[0] === "string"
+      ? paramQuery[0]
+      : ""
+    : typeof paramQuery === "string"
+    ? paramQuery
+    : "";
   const cleaned = stripControlChars(rawQuery.replace(/-/g, " ")).slice(
     0,
     MAX_AI_PROMPT_CHARS
@@ -342,8 +355,11 @@ export async function getServerSideProps(context) {
         return {
           props: {
             prompt,
-            curatorNote: result.curatorNote,
-            books: result.books,
+            curatorNote:
+              typeof result?.curatorNote === "string"
+                ? result.curatorNote
+                : `Curated editions matching "${prompt}".`,
+            books: Array.isArray(result?.books) ? result.books : [],
             rateLimited: false,
             retryAfter: 0,
           },
@@ -351,16 +367,31 @@ export async function getServerSideProps(context) {
       }
 
       rateLimited = true;
-      retryAfter = limitCheck.retryAfterSeconds;
-      if (context.res) {
-        context.res.setHeader("Retry-After", String(retryAfter));
-      }
+      retryAfter = Number.isFinite(limitCheck.retryAfterSeconds)
+        ? limitCheck.retryAfterSeconds
+        : 60;
+      context.res?.setHeader?.("Retry-After", String(retryAfter));
+      context.res?.setHeader?.("Cache-Control", "no-store");
     }
   } catch (error) {
     console.error("[AI] Jawa SSR fallback to direct Google Books search:", error);
+    context.res?.setHeader?.("Cache-Control", "no-store");
   }
 
-  const fallbackBooks = await searchCuratedBooks(prompt, { limit: 16 });
+  let fallbackBooks = [];
+  try {
+    const books = await searchCuratedBooks(prompt, { limit: 16 });
+    fallbackBooks = Array.isArray(books) ? books : [];
+  } catch (error) {
+    console.error("[GoogleBooks] Jawa SSR fallback search failed:", error);
+    context.res?.setHeader?.("Cache-Control", "no-store");
+    fallbackBooks = [];
+  }
+
+  if (rateLimited || fallbackBooks.length === 0) {
+    context.res?.setHeader?.("Cache-Control", "no-store");
+  }
+
   return {
     props: {
       prompt,

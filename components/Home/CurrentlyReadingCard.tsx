@@ -33,6 +33,7 @@ import {
 } from "../ui/FirestoreHydrationLoader";
 import { FloatingIllustration } from "../motion/MotionPrimitives";
 import { useEditorialToast } from "../ui/ToastProvider";
+import { SnapSyncTrigger } from "../BookUI/SnapSyncModal";
 
 /**
  * Compact Currently Reading companion card displaying active book progress,
@@ -47,8 +48,35 @@ export function CurrentlyReadingCard() {
     getBookProgress,
     updateProgress,
     markTodayRead,
+    streaks,
   } = useReaderStore();
   const toast = useEditorialToast();
+  const celebratedStreakRef = React.useRef<boolean>(false);
+
+  React.useEffect(() => {
+    if (
+      !celebratedStreakRef.current &&
+      streaks.currentDayStreak >= 7 &&
+      typeof window !== "undefined"
+    ) {
+      const key = `jawashelf:streak7:${streaks.currentDayStreak}`;
+      try {
+        if (window.sessionStorage.getItem(key) !== "1") {
+          window.sessionStorage.setItem(key, "1");
+          celebratedStreakRef.current = true;
+          toast({
+            title: `Uttini! ${streaks.currentDayStreak}-day reading streak!`,
+            description: "Jawa is doing a happy cloak hop for your consistency.",
+            status: "success",
+            icon: "jawa",
+            duration: 4500,
+          });
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }, [streaks.currentDayStreak, toast]);
 
   const readingEntries = getBooksByShelf("reading");
   const activeEntry = readingEntries[0] ?? null;
@@ -322,11 +350,30 @@ export function CurrentlyReadingCard() {
           Open Notes &amp; Details
         </Button>
 
-        <HStack spacing={2}>
+        <HStack spacing={2} flexWrap="wrap">
           <JawaRecapButton
             isLoading={recap.status === "searching"}
             cooldownSeconds={cooldownSeconds}
             onClick={handleCatchMeUp}
+          />
+          <SnapSyncTrigger
+            bookTitle={book.title}
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onSyncPage={(nextPage) => {
+              if (updateProgress(book.id, nextPage, totalPages, book)) {
+                markTodayRead(Math.max(0, nextPage - currentPage));
+                if (totalPages && nextPage >= totalPages) {
+                  toast({
+                    title: "Uttini! Book finished!",
+                    description: `Celebration unlocked for finishing "${book.title}".`,
+                    status: "success",
+                    icon: "jawa",
+                    duration: 4200,
+                  });
+                }
+              }
+            }}
           />
 
           <Popover
@@ -418,11 +465,12 @@ export function CurrentlyReadingCard() {
                             toast({
                               title:
                                 tot && next >= tot
-                                  ? "Book finished!"
+                                  ? "Uttini! Book finished!"
                                   : "Progress updated",
                               description: `Page ${next}${tot ? ` of ${tot}` : ""} logged.`,
                               status: "success",
-                              duration: 2200,
+                              icon: "jawa",
+                              duration: tot && next >= tot ? 4200 : 2200,
                             });
                           }
                           onClose();
@@ -444,11 +492,12 @@ export function CurrentlyReadingCard() {
                             toast({
                               title:
                                 tot && next >= tot
-                                  ? "Book finished!"
+                                  ? "Uttini! Book finished!"
                                   : "Progress updated",
                               description: `Page ${next}${tot ? ` of ${tot}` : ""} logged.`,
                               status: "success",
-                              duration: 2200,
+                              icon: "jawa",
+                              duration: tot && next >= tot ? 4200 : 2200,
                             });
                           }
                           onClose();

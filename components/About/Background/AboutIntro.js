@@ -27,7 +27,7 @@ const AboutIntro = () => {
                   About this Web Application!
                 </Text>
                 <Text fontWeight={"bold"} fontSize="1rem" color="white">
-                  Bookify is a simple Book Web Application made with NextJS,
+                  JawaShelf is a simple Book Web Application made with NextJS,
                   ChakraUI, Firebase and Google Books Api
                 </Text>
                 <Box my="2%">

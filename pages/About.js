@@ -27,7 +27,7 @@ const STORY_CHAPTERS = [
   {
     chapter: "Chapter I",
     title: "A calm sanctuary built for unhurried readers",
-    body: "Modern book sites often feel like crowded marketplaces full of popups, broken thumbnails, and noisy rankings. Guided by the Bookify Owl, our library is imagined as a quiet reading room, pairing Fraunces display titles and Literata reading typography so every edition feels worth picking up.",
+    body: "Modern book sites often feel like crowded marketplaces full of popups, broken thumbnails, and noisy rankings. Guided by the JawaShelf Owl, our library is imagined as a quiet reading room, pairing Fraunces display titles and Literata reading typography so every edition feels worth picking up.",
     ctaLabel: "Explore the Library",
     ctaHref: "/explore",
     mascot: "owl",
@@ -62,8 +62,8 @@ export default function AboutPage() {
   return (
     <>
       <SeoHead
-        title="About Bookify"
-        description="Learn how Bookify combines Google Books, Cloud Firestore shelves, and AI reading companions."
+        title="About — JawaShelf"
+        description="Learn how JawaShelf combines Google Books, Cloud Firestore shelves, and AI reading companions."
         canonicalPath="/About"
       />
 
@@ -89,7 +89,7 @@ export default function AboutPage() {
               mt={5}
               maxW="680px"
             >
-              Bookify brings together the breadth of the Google Books catalog,
+              JawaShelf brings together the breadth of the Google Books catalog,
               Jawa AI literary curation, and calm personal reading tools. Every
               detail is shaped to help you spend less time scrolling and more
               time lost in a great book.
@@ -249,7 +249,7 @@ export default function AboutPage() {
                 fontWeight={600}
                 color={EDITORIAL_TOKENS.colors.ink}
               >
-                Bookify Editorial Edition
+                JawaShelf Editorial Edition
               </Text>
 
               <HStack spacing={3} flexWrap="wrap">

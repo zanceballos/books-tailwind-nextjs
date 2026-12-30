@@ -58,7 +58,7 @@ export function EditorialAuthLayout({
 
   const prefersReduced = mounted && Boolean(osReduced);
   const quotes = quote
-    ? [{ text: quote, author: quoteAuthor || "Bookify" }, ...LITERARY_QUOTES]
+    ? [{ text: quote, author: quoteAuthor || "JawaShelf" }, ...LITERARY_QUOTES]
     : LITERARY_QUOTES;
 
   const [quoteIdx, setQuoteIdx] = useState(0);
@@ -105,14 +105,14 @@ export function EditorialAuthLayout({
           bgSize="8px 8px"
         >
           <HStack spacing={2.5}>
-            <BookifyOwl variant="emblem" size={34} ariaLabel="Bookify Owl logo" />
+            <BookifyOwl variant="emblem" size={34} ariaLabel="JawaShelf logo" />
             <Text
               fontFamily={EDITORIAL_TOKENS.fonts.display}
               fontWeight={700}
               fontSize="xl"
               color={EDITORIAL_TOKENS.colors.ink}
             >
-              Bookify
+              JawaShelf
             </Text>
           </HStack>
 

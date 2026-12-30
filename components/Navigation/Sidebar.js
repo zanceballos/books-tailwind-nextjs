@@ -85,7 +85,7 @@ const Sidebar = ({ children }) => {
         <>
           <Box textAlign={"center"} my={{ lg: "10%", md: "20%", sm: "25%" }}>
             <Text fontSize={"2rem"} fontWeight="bold" color={"#805ad5"}>
-              Loading Bookify...
+              Loading JawaShelf...
             </Text>
             <Spinner size="xl" my="1%" color="#805ad5"></Spinner>
           </Box>

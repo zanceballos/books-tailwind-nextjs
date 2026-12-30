@@ -5,7 +5,9 @@ import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
 export type TransparencySourceLabel =
   | "Live catalog"
   | "Your Firestore shelf"
+  | "Your shelf"
   | "AI summary / cached"
+  | "AI summary · Cached"
   | "AI summary";
 
 export interface SourceTransparencyPillProps {
@@ -17,7 +19,7 @@ export interface SourceTransparencyPillProps {
  */
 export function SourceTransparencyPill({ source }: SourceTransparencyPillProps) {
   const isAi = source.startsWith("AI summary");
-  const isShelf = source === "Your Firestore shelf";
+  const isShelf = source === "Your Firestore shelf" || source === "Your shelf";
 
   return (
     <Badge

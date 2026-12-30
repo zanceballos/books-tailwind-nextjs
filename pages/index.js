@@ -15,6 +15,7 @@ import EditorialHero from "../components/Home/EditorialHero";
 import CurrentlyReadingCard from "../components/Home/CurrentlyReadingCard";
 import BookCarousel from "../components/Home/BookCarousel";
 import { ScheduleReadingWidget } from "../components/BookUI/ScheduleReadingWidget";
+import { WrappedHomeTeaser } from "../components/Home/WrappedHomeTeaser";
 import { SeoHead } from "../components/Global/SeoHead";
 import { CANONICAL_SITE_URL } from "../config";
 import { FadeInSection } from "../components/motion/MotionPrimitives";
@@ -50,14 +51,13 @@ export default function Home({
   return (
     <>
       <SeoHead
-        title="Bookify — AI Book Discovery, Spoiler-Free Recaps & Reading Tracker"
+        title="JawaShelf — AI Book Discovery, Spoiler-Free Recaps & Reading Tracker"
         description="Discover your next favorite book with Jawa AI search, spoiler-free recaps, personalized match explanations, and custom cloud bookshelves synced in real time."
         canonicalPath="/"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "Bookify",
-          alternateName: "Bookify Owl",
+          name: "JawaShelf",
           url: `${CANONICAL_SITE_URL}/`,
           description:
             "Discover your next favorite book with Jawa AI search, spoiler-free recaps, personalized match explanations, and custom cloud bookshelves synced in real time.",
@@ -82,6 +82,9 @@ export default function Home({
             <ScheduleReadingWidget compact />
           </SimpleGrid>
         </FadeInSection>
+
+        {/* Compact Ex-Libris Weekly Teaser Strip */}
+        <WrappedHomeTeaser />
 
         {/* 3. Editorial Genre & Author Index (Flat, Hairline-Ruled, Zero Pill/Box Clutter) */}
         <FadeInSection as="section">
@@ -247,7 +250,7 @@ export default function Home({
           color={EDITORIAL_TOKENS.colors.inkMuted}
         >
           <Text>
-            Bookify · Powered by Google Books API &amp; Jawa AI
+            JawaShelf · Powered by Google Books API &amp; Jawa AI
           </Text>
           <HStack spacing={4}>
             <Text

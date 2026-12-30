@@ -2,8 +2,8 @@ import React from "react";
 import Head from "next/head";
 
 const Meta = ({
-  title = "Bookify — AI Book Discovery, Spoiler-Free Recaps & Reading Tracker",
-  keywords = "Bookify, Books, AI Book Discovery, Spoiler-Free Recaps, Reading Tracker, Google Books, Jawa AI, Bookshelves",
+  title = "JawaShelf — AI Book Discovery, Spoiler-Free Recaps & Reading Tracker",
+  keywords = "JawaShelf, Books, AI Book Discovery, Spoiler-Free Recaps, Reading Tracker, Google Books, Jawa AI, Bookshelves",
   description = "Discover your next favorite book with Jawa AI search, spoiler-free recaps, personalized match explanations, and custom cloud bookshelves synced in real time.",
 }) => {
   return (

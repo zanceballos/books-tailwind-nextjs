@@ -72,7 +72,7 @@ const DevelopmentNotice = () => {
 
           <ModalBody textAlign="center">
             <Text fontSize="md" color="gray.600" mb={4}>
-              Welcome to <strong>Bookify</strong>!
+              Welcome to <strong>JawaShelf</strong>!
             </Text>
             <Text fontSize="sm" color="gray.500">
               This website is currently under active development. Some features

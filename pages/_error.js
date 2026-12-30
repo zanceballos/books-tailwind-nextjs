@@ -6,7 +6,7 @@ function Error({ statusCode }) {
   return (
     <>
       <Head>
-        <title>Sandcrawler Snag | Bookify</title>
+        <title>Sandcrawler Snag | JawaShelf</title>
       </Head>
       <JawaErrorView statusCode={statusCode} />
     </>

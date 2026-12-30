@@ -66,8 +66,8 @@ export default function GenrePage({
             genre
               ? genre.title
               : isRateLimited
-              ? "Quota Breather | Bookify"
-              : "Genre Unavailable | Bookify"
+              ? "Quota Breather | JawaShelf"
+              : "Genre Unavailable | JawaShelf"
           }
           description={genre?.metaDescription}
           canonicalPath={genre ? `/genres/${genre.slug}` : undefined}

@@ -57,6 +57,7 @@ import { EDITORIAL_TOKENS } from "../../theme/editorialTheme";
 import { UnderDevelopmentModal } from "../UnderDevelopmentModal";
 import { BookifyOwl } from "../mascots/BookifyOwl";
 import { useEditorialTheme } from "../ui/ThemeProvider";
+import { trackSearchQuery } from "../../lib/activityTracker";
 
 interface NavLinkItem {
   name: string;
@@ -81,7 +82,7 @@ function BrandWordmark({ onClick }: { onClick?: () => void }) {
         boxShadow="0 4px 12px rgba(109, 59, 99, 0.28)"
         lineHeight={0}
       >
-        <BookifyOwl variant="emblem" size={36} ariaLabel="Bookify Owl logo" />
+        <BookifyOwl variant="emblem" size={36} ariaLabel="JawaShelf logo" />
       </Box>
       <Box lineHeight="1">
         <Text
@@ -91,7 +92,7 @@ function BrandWordmark({ onClick }: { onClick?: () => void }) {
           letterSpacing="-0.03em"
           color={EDITORIAL_TOKENS.colors.ink}
         >
-          Bookify
+          JawaShelf
         </Text>
       </Box>
     </HStack>
@@ -173,6 +174,12 @@ function SidebarRail({
       href: "/schedule",
       icon: FiCalendar,
       match: (p) => p === "/schedule" || p === "/reading-schedule",
+    },
+    {
+      name: "Wrapped Review",
+      href: "/wrapped",
+      icon: FiZap,
+      match: (p) => p === "/wrapped",
     },
   ];
 
@@ -405,7 +412,7 @@ function SidebarRail({
                   color={EDITORIAL_TOKENS.colors.ink}
                   noOfLines={1}
                 >
-                  {userDisplayName || "Bookify Reader"}
+                  {userDisplayName || "JawaShelf Reader"}
                 </Text>
                 <Text
                   fontSize="11px"
@@ -530,6 +537,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     e.preventDefault();
     const cleaned = searchQuery.trim();
     if (!cleaned) return;
+    trackSearchQuery(cleaned, { source: isAiSearch ? "jawa" : "search" });
     if (isAiSearch) {
       router.push(`/jawa-search/${encodeURIComponent(cleaned)}`);
     } else {
@@ -632,9 +640,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 href="/"
                 display={{ base: "inline-flex", lg: "none" }}
                 flexShrink={0}
-                aria-label="Bookify Home"
+                aria-label="JawaShelf Home"
               >
-                <BookifyOwl variant="emblem" size={32} ariaLabel="Bookify Owl" />
+                <BookifyOwl variant="emblem" size={32} ariaLabel="JawaShelf" />
               </Box>
 
               <Box as="form" onSubmit={handleSearchSubmit} flex={1}>
@@ -814,7 +822,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   >
                     <Box px={3} py={2}>
                       <Text fontWeight={600} color={EDITORIAL_TOKENS.colors.ink}>
-                        {userDisplayName || "Bookify Reader"}
+                        {userDisplayName || "JawaShelf Reader"}
                       </Text>
                       <Text
                         fontSize="xs"
@@ -824,6 +832,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                       </Text>
                     </Box>
                     <MenuDivider borderColor={EDITORIAL_TOKENS.colors.border} />
+                    <MenuItem
+                      as={NextLink}
+                      href="/account"
+                      icon={<Icon as={FiZap} />}
+                    >
+                      Account &amp; Wrapped Vault
+                    </MenuItem>
                     <MenuItem
                       as={NextLink}
                       href="/bookshelves/all"

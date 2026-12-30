@@ -32,6 +32,7 @@ import {
 } from "../JawaRecapControl";
 import { ReadingRhythmIllustration } from "../illustrations/EditorialIllustrations";
 import { useEditorialToast } from "../ui/ToastProvider";
+import { SnapSyncTrigger } from "../BookUI/SnapSyncModal";
 import { useConfirm } from "../ui/ConfirmModal";
 
 export interface ReadingTrackerNotesProps {
@@ -346,6 +347,12 @@ export function ReadingTrackerNotes({ book }: ReadingTrackerNotesProps) {
               }}
             />
           </NumberInput>
+          <SnapSyncTrigger
+            bookTitle={book.title}
+            currentPage={storedPage}
+            totalPages={totalPages}
+            onSyncPage={(nextPage) => commitPageChange(nextPage)}
+          />
           {editingTotal ? (
             <HStack spacing={1}>
               <Text fontSize="xs" color={EDITORIAL_TOKENS.colors.inkMuted}>
@@ -549,7 +556,7 @@ export function ReadingTrackerNotes({ book }: ReadingTrackerNotesProps) {
                 mt={0.5}
               >
                 {isAuthenticated
-                  ? "Save memorable passages or chapter reflections above. Everything syncs privately to your Bookify account."
+                  ? "Save memorable passages or chapter reflections above. Everything syncs privately to your JawaShelf account."
                   : "Sign in to save memorable passages and chapter reflections synced across all your devices."}
               </Text>
             </Box>

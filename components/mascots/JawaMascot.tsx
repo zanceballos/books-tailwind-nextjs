@@ -54,7 +54,7 @@ function useHydratedReducedMotion(): boolean {
 }
 
 /**
- * The Jawa — Bookify's playful, clever AI helper mascot in Deep Aubergine & Fig cloak,
+ * The Jawa — JawaShelf's playful, clever AI helper mascot in Deep Aubergine & Fig cloak,
  * diagonal leather bandolier, glowing Warm Apricot Gold eyes, and a glowing mini-book.
  */
 export function JawaMascot({

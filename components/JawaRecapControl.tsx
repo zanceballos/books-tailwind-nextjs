@@ -26,6 +26,7 @@ export type JawaRecapStatus = "idle" | "searching" | "success" | "rate_limited";
 export interface JawaRecapState {
   status: JawaRecapStatus;
   text: string;
+  bullets?: string[];
   message?: string;
   progressBucket?: number;
   progressPercent?: number;
@@ -145,6 +146,7 @@ export function useJawaRecap(input: UseJawaRecapInput) {
 
       const data = (await res.json().catch(() => ({}))) as {
         text?: string;
+        bullets?: string[];
         message?: string;
         progressBucket?: number;
         progressPercent?: number;
@@ -181,9 +183,13 @@ export function useJawaRecap(input: UseJawaRecapInput) {
       }
 
       if (data.text && data.text.trim()) {
+        const bullets = Array.isArray(data.bullets)
+          ? data.bullets.filter((b): b is string => typeof b === "string" && b.trim().length > 0).slice(0, 3)
+          : undefined;
         setRecap({
           status: "success",
           text: data.text.trim(),
+          bullets,
           message: data.fallback ? data.message : undefined,
           progressBucket: data.progressBucket ?? progressBucket,
           progressPercent:
@@ -418,9 +424,33 @@ export function JawaRecapPanel({
                       fontSize="xs"
                       lineHeight="1.55"
                       color={EDITORIAL_TOKENS.colors.ink}
+                      fontWeight={recap.bullets && recap.bullets.length > 0 ? 600 : 400}
                     >
                       {recap.text}
                     </Text>
+                  )}
+                  {recap.bullets && recap.bullets.length > 0 && (
+                    <Box as="ul" mt={1.5} pl={0} listStyleType="none" display="flex" flexDirection="column" gap={1}>
+                      {recap.bullets.map((beat, idx) => (
+                        <Flex as="li" key={idx} align="flex-start" gap={2}>
+                          <Box
+                            mt="6px"
+                            w="5px"
+                            h="5px"
+                            borderRadius="full"
+                            bg={EDITORIAL_TOKENS.colors.accent}
+                            flexShrink={0}
+                          />
+                          <Text
+                            fontSize="xs"
+                            lineHeight="1.45"
+                            color={EDITORIAL_TOKENS.colors.inkMuted}
+                          >
+                            {beat}
+                          </Text>
+                        </Flex>
+                      ))}
+                    </Box>
                   )}
                 </>
               )}

@@ -718,7 +718,7 @@ export function LibraryWorkshopIllustration({
   width = 220,
   height = 165,
   className,
-  "aria-label": ariaLabel = "Bookbinder workbench crafting new Bookify chapters",
+  "aria-label": ariaLabel = "Bookbinder workbench crafting new JawaShelf chapters",
 }: IllustrationProps) {
   return (
     <svg

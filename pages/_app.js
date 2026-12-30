@@ -13,6 +13,7 @@ import { ErrorBoundary } from "../components/ErrorBoundary";
 import { ThemeProvider } from "../components/ui/ThemeProvider";
 import { ToastProvider } from "../components/ui/ToastProvider";
 import { ConfirmProvider } from "../components/ui/ConfirmModal";
+import { JawaCompanionDock } from "../components/Global/JawaCompanionDock";
 
 function MyApp({ Component, pageProps }) {
   const router = useRouter();
@@ -68,6 +69,7 @@ function MyApp({ Component, pageProps }) {
                       <Component {...pageProps} />
                     </ErrorBoundary>
                   </Layout>
+                  <JawaCompanionDock activeBook={pageProps?.book ?? null} />
                 </QuickPreviewProvider>
               </ReaderStoreProvider>
             </AuthProvider>

@@ -23,7 +23,7 @@ export default function BookDetailPage({
       <>
         <SeoHead
           title={
-            isRateLimited ? "Quota Breather | Bookify" : "Sandcrawler Snag | Bookify"
+            isRateLimited ? "Quota Breather | JawaShelf" : "Sandcrawler Snag | JawaShelf"
           }
           noindex
         />

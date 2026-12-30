@@ -46,12 +46,12 @@ const ChangePasswordCard = () => {
   return (
     <>
       <Head>
-        <title>Reset Password · Bookify</title>
+        <title>Reset Password · JawaShelf</title>
       </Head>
 
       <EditorialAuthLayout
         title="Reset Your Password"
-        subtitle="Enter the email associated with your Bookify account and we will send reset instructions."
+        subtitle="Enter the email associated with your JawaShelf account and we will send reset instructions."
         quote="Books are a uniquely portable magic."
         quoteAuthor="Stephen King"
       >

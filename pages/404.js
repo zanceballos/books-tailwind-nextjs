@@ -79,7 +79,7 @@ export default function Custom404() {
   return (
     <>
       <Head>
-        <title>Uttini?! Page Scavenged | Bookify</title>
+        <title>Uttini?! Page Scavenged | JawaShelf</title>
       </Head>
       <FadeInSection>
         <Flex

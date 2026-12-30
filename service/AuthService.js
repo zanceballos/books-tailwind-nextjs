@@ -55,7 +55,7 @@ function AuthProvider({ children }) {
     }
 
     toast({
-      title: "Welcome to Bookify",
+      title: "Welcome to JawaShelf",
       description: "Your cloud library is ready across all your devices.",
       status: "success",
       icon: "owl",

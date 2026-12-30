@@ -2,11 +2,11 @@ import crypto from "crypto";
 import type { IncomingMessage } from "http";
 import type { NextApiRequest, NextApiResponse } from "next";
 
-export type RateLimitBucket = "vibe-search" | "book-insights" | "companion";
+export type RateLimitBucket = "vibe-search" | "book-insights" | "companion" | "chat";
 
 export const MAX_AI_PROMPT_CHARS = 240;
 export const JAWA_RATE_LIMIT_MESSAGE =
-  "Uttini! The Sandcrawler needs a breather. Try again in a minute.";
+  "Uttini! Jawa needs a quick breather\u2014try again shortly.";
 
 interface BucketPolicy {
   burstLimit: number;
@@ -27,18 +27,35 @@ const BUCKET_POLICIES: Record<RateLimitBucket, BucketPolicy> = {
   "book-insights": {
     burstLimit: 5,
     burstWindowMs: 60 * 1000, // 1 minute
-    dailyLimitGuest: 30,
-    dailyLimitAuth: 50,
+    dailyLimitGuest: 25,
+    dailyLimitAuth: 40,
     dailyWindowMs: 24 * 60 * 60 * 1000, // 24 hours
   },
+  /** Summary workloads: recap | match | vibe | characters | versus | wrapped */
   companion: {
-    burstLimit: 5,
+    burstLimit: 6,
     burstWindowMs: 60 * 1000, // 1 minute
-    dailyLimitGuest: 30,
-    dailyLimitAuth: 50,
+    dailyLimitGuest: 25,
+    dailyLimitAuth: 25,
+    dailyWindowMs: 24 * 60 * 60 * 1000, // 24 hours
+  },
+  /** Separate bucket so chatting never starves cached summaries */
+  chat: {
+    burstLimit: 12,
+    burstWindowMs: 60 * 1000, // 1 minute
+    dailyLimitGuest: 60,
+    dailyLimitAuth: 60,
     dailyWindowMs: 24 * 60 * 60 * 1000, // 24 hours
   },
 };
+
+function getGlobalDailyCap(): number {
+  const raw = process.env.AI_DAILY_GLOBAL_CAP?.trim();
+  if (!raw) return 500;
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed) || parsed < 0) return 500;
+  return parsed;
+}
 
 interface SlidingWindowEntry {
   timestamps: number[];
@@ -219,8 +236,9 @@ function cacheTokenResult(
 
 export interface RateLimitCheckResult {
   allowed: boolean;
-  reason?: "burst" | "daily";
+  reason?: "burst" | "daily" | "global";
   retryAfterSeconds: number;
+  retryAfterSec: number;
   limit: number;
   remaining: number;
   resetAtUnix: number;
@@ -277,6 +295,7 @@ export async function checkRateLimit(
       allowed: false,
       reason: "burst",
       retryAfterSeconds,
+      retryAfterSec: retryAfterSeconds,
       limit: policy.burstLimit,
       remaining: 0,
       resetAtUnix: Math.ceil((now + retryMs) / 1000),
@@ -297,11 +316,48 @@ export async function checkRateLimit(
       allowed: false,
       reason: "daily",
       retryAfterSeconds,
+      retryAfterSec: retryAfterSeconds,
       limit: dailyLimit,
       remaining: 0,
       resetAtUnix: Math.ceil((now + retryMs) / 1000),
       isAuthenticated,
     };
+  }
+
+  // Check optional global daily safety circuit breaker (AI_DAILY_GLOBAL_CAP)
+  const globalCap = getGlobalDailyCap();
+  if (globalCap > 0) {
+    const globalKey = "global:daily";
+    const globalEntry = state.windows.get(globalKey) ?? {
+      timestamps: [],
+      lastSeen: now,
+    };
+    const freshGlobal = globalEntry.timestamps.filter(
+      (ts) => now - ts < 24 * 60 * 60 * 1000
+    );
+    if (freshGlobal.length >= globalCap) {
+      const oldestGlobal = freshGlobal[0];
+      const retryMs = Math.max(60_000, 24 * 60 * 60 * 1000 - (now - oldestGlobal));
+      const retryAfterSeconds = Math.ceil(retryMs / 1000);
+      globalEntry.timestamps = freshGlobal;
+      globalEntry.lastSeen = now;
+      state.windows.set(globalKey, globalEntry);
+
+      return {
+        allowed: false,
+        reason: "global",
+        retryAfterSeconds,
+        retryAfterSec: retryAfterSeconds,
+        limit: globalCap,
+        remaining: 0,
+        resetAtUnix: Math.ceil((now + retryMs) / 1000),
+        isAuthenticated,
+      };
+    }
+    freshGlobal.push(now);
+    globalEntry.timestamps = freshGlobal;
+    globalEntry.lastSeen = now;
+    state.windows.set(globalKey, globalEntry);
   }
 
   // Record this request
@@ -319,6 +375,7 @@ export async function checkRateLimit(
   return {
     allowed: true,
     retryAfterSeconds: 0,
+    retryAfterSec: 0,
     limit: dailyLimit,
     remaining: Math.min(burstRemaining, dailyRemaining),
     resetAtUnix: Math.ceil((now + policy.burstWindowMs) / 1000),
@@ -350,8 +407,10 @@ export async function enforceApiRateLimit(
         : JAWA_RATE_LIMIT_MESSAGE;
 
     res.status(429).json({
+      error: "rate_limited",
       code: "RATE_LIMITED",
       reason: result.reason,
+      retryAfterSec: result.retryAfterSeconds,
       retryAfter: result.retryAfterSeconds,
       message,
       books: [],

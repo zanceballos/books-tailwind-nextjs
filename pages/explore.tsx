@@ -31,6 +31,7 @@ import {
 } from "../lib/aiClient";
 import { EDITORIAL_TOKENS } from "../theme/editorialTheme";
 import { BookCard, BookCardSkeleton } from "../components/BookUI/BookCard";
+import { BlindDateCard } from "../components/Explore/BlindDateCard";
 import { JawaScavengingLoader } from "../components/JawaScavengingLoader";
 import { JawaMascot, type JawaMood } from "../components/mascots/JawaMascot";
 import { SeoHead } from "../components/Global/SeoHead";
@@ -337,8 +338,8 @@ export default function ExplorePage() {
       <SeoHead
         title={
           mode === "vibe"
-            ? "Jawa AI Book Search — Bookify"
-            : "Explore Library — Bookify"
+            ? "Jawa AI Book Search — JawaShelf"
+            : "Explore Library — JawaShelf"
         }
         description={
           mode === "vibe"
@@ -927,27 +928,30 @@ export default function ExplorePage() {
                     );
                   })()
                 ) : (
-                  <StaggerGrid
-                    immediate
-                    enableLayout
-                    staggerDelay={mode === "vibe" ? 0.07 : 0.045}
-                  >
-                    <SimpleGrid
-                      columns={{ base: 2, sm: 3, md: 4, xl: 5 }}
-                      spacing={{ base: 4, md: 6 }}
+                  <Stack spacing={6}>
+                    <BlindDateCard books={books} />
+                    <StaggerGrid
+                      immediate
+                      enableLayout
+                      staggerDelay={mode === "vibe" ? 0.07 : 0.045}
                     >
-                      {books.map((book, idx) => (
-                        <StaggerItem
-                          key={book.id}
-                          springReveal={mode === "vibe"}
-                          hoverLift
-                          enableLayout
-                        >
+                      <SimpleGrid
+                        columns={{ base: 2, sm: 3, md: 4, xl: 5 }}
+                        spacing={{ base: 4, md: 6 }}
+                      >
+                        {books.map((book, idx) => (
+                          <StaggerItem
+                            key={book.id}
+                            springReveal={mode === "vibe"}
+                            hoverLift
+                            enableLayout
+                          >
                           <BookCard book={book} matIndex={idx} />
                         </StaggerItem>
                       ))}
                     </SimpleGrid>
                   </StaggerGrid>
+                  </Stack>
                 )}
               </Stack>
             </MotionBox>

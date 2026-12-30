@@ -5,6 +5,7 @@ import {
 } from "./googleBooks";
 
 export type AiProvider = "groq" | "openrouter" | "cloudflare";
+export type AiWorkload = "chat" | "summary";
 
 export const GROQ_ENDPOINT =
   "https://api.groq.com/openai/v1/chat/completions";
@@ -12,18 +13,28 @@ export const OPENROUTER_ENDPOINT =
   "https://openrouter.ai/api/v1/chat/completions";
 
 /**
- * Tier 1 — Groq (Fastest Primary) model cascade.
+ * Tier 1 — Groq (Fastest Primary) is strictly pinned to `openai/gpt-oss-20b`
+ * (`openai/gpt-oss-120b` is reserved for MarketMatch SG).
+ * On 429 or timeout, Groq exits immediately to OpenRouter -> Cloudflare -> local
+ * without retrying another Groq model.
  */
-export const GROQ_MODEL_CHAIN = [
-  "openai/gpt-oss-120b",
-  "qwen/qwen3.8-27b",
-  "openai/gpt-oss-20b",
-] as const;
+export const GROQ_PINNED_MODEL = "openai/gpt-oss-20b" as const;
+
+export function getGroqModelChain(_workload: AiWorkload = "summary"): string[] {
+  return [GROQ_PINNED_MODEL];
+}
+
+export const GROQ_MODEL_CHAIN = [GROQ_PINNED_MODEL] as const;
 
 /**
- * Tier 2 — OpenRouter (Fallback 1) free auto-router model.
+ * Tier 2 — OpenRouter (Fallback 1) ordered free-tier cascade.
+ * Triggered only on 429, 5xx, or timeout (never on 400 validation errors).
  */
-export const OPENROUTER_MODEL_CHAIN = ["openrouter/free"] as const;
+export const OPENROUTER_MODEL_CHAIN = [
+  "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "openrouter/free",
+] as const;
 
 /**
  * Tier 3 — Cloudflare Workers AI (Fallback 2) model cascade.
@@ -42,6 +53,12 @@ export interface GenerateAIJsonOptions {
   userPrompt: string;
   temperature?: number;
   maxTokens?: number;
+  /** Optional workload selector to split Groq chat vs summary quota buckets. */
+  workload?: AiWorkload;
+  /** Optional per-request timeout in ms (defaults to 5.5s for chat, 12s for summary). */
+  timeoutMs?: number;
+  /** Optional explicit Groq model list override. */
+  groqModels?: string[];
   cacheKey?: string;
   cacheTtlSeconds?: number;
   /** Optional structural check; returning false triggers fallback to the next model/provider. */
@@ -101,6 +118,7 @@ interface GlobalAiState {
 }
 
 const REQUEST_TIMEOUT_MS = 12_000;
+const CHAT_REQUEST_TIMEOUT_MS = 5_500;
 const MAX_SYNOPSIS_CHARS = 300;
 const MAX_PROMPT_CHARS = 240;
 const MIN_ALLOWED_MAX_TOKENS = 150;
@@ -315,6 +333,18 @@ function isRateLimitError(error: unknown): boolean {
   return msg.includes("rate limit") || msg.includes("too many requests");
 }
 
+function isRetryableFallbackError(error: unknown): boolean {
+  if (error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError")) {
+    return true;
+  }
+  const status = extractStatusCode(error);
+  if (status === 400 || status === 404 || status === 422) return false;
+  if (status === 429) return true;
+  if (typeof status === "number" && status >= 500) return true;
+  const msg = (error instanceof Error ? error.message : String(error)).toLowerCase();
+  return msg.includes("timeout") || msg.includes("timed out") || msg.includes("rate limit");
+}
+
 function formatErrorSummary(error: unknown): string {
   if (error instanceof ProviderHttpError) {
     return `HTTP ${error.status}: ${error.message}`;
@@ -421,19 +451,35 @@ async function callOpenAICompatibleEndpoint<T>(params: {
   headers: Record<string, string>;
   body: Record<string, unknown>;
   model: string;
+  timeoutMs?: number;
   validate?: (value: unknown) => boolean;
 }): Promise<{ data: T; model: string }> {
-  const { provider, endpoint, headers, body, model, validate } = params;
+  const {
+    provider,
+    endpoint,
+    headers,
+    body,
+    model,
+    timeoutMs = REQUEST_TIMEOUT_MS,
+    validate,
+  } = params;
 
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...headers,
-    },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  let response: Response;
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...headers,
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
 
   if (!response.ok) {
     let detail = response.statusText || "Request failed";
@@ -487,65 +533,55 @@ async function runGroqTier<T>(
     userPrompt,
     temperature = 0.4,
     maxTokens = 450,
+    workload = "summary",
+    timeoutMs,
     validate,
   } = options;
   const cappedTokens = clampMaxTokens(maxTokens);
+  const effectiveTimeoutMs =
+    timeoutMs ?? (workload === "chat" ? CHAT_REQUEST_TIMEOUT_MS : REQUEST_TIMEOUT_MS);
 
-  let lastError: unknown = null;
-  let sawOnlyRateLimits = true;
+  try {
+    const result = await callOpenAICompatibleEndpoint<T>({
+      provider: "groq",
+      endpoint: GROQ_ENDPOINT,
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+      },
+      model: GROQ_PINNED_MODEL,
+      timeoutMs: effectiveTimeoutMs,
+      validate,
+      body: {
+        model: GROQ_PINNED_MODEL,
+        temperature,
+        max_tokens: cappedTokens,
+        max_completion_tokens: cappedTokens,
+        response_format: { type: "json_object" },
+        reasoning_effort: "low",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ],
+      },
+    });
 
-  for (const model of GROQ_MODEL_CHAIN) {
-    try {
-      const isGptOss = model.startsWith("openai/gpt-oss");
-      const result = await callOpenAICompatibleEndpoint<T>({
-        provider: "groq",
-        endpoint: GROQ_ENDPOINT,
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-        },
-        model,
-        validate,
-        body: {
-          model,
-          temperature,
-          max_tokens: cappedTokens,
-          max_completion_tokens: cappedTokens,
-          response_format: { type: "json_object" },
-          ...(isGptOss ? { reasoning_effort: "low" } : {}),
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: userPrompt },
-          ],
-        },
-      });
+    providerCooldownUntil.groq = 0;
+    return result;
+  } catch (error) {
+    console.warn(
+      `[AI] groq (${GROQ_PINNED_MODEL}) failed: ${formatErrorSummary(error)}`
+    );
 
-      providerCooldownUntil.groq = 0;
-      return result;
-    } catch (error) {
-      lastError = error;
-      console.warn(
-        `[AI] groq (${model}) failed: ${formatErrorSummary(error)}`
-      );
-
-      if (isAuthOrBillingError(error)) {
-        providerCooldownUntil.groq = Date.now() + AUTH_OR_BILLING_COOLDOWN_MS;
-        sawOnlyRateLimits = false;
-        break;
-      }
-
-      if (!isRateLimitError(error)) {
-        sawOnlyRateLimits = false;
-      }
+    if (isAuthOrBillingError(error)) {
+      providerCooldownUntil.groq = Date.now() + AUTH_OR_BILLING_COOLDOWN_MS;
+    } else if (isRateLimitError(error)) {
+      providerCooldownUntil.groq = Date.now() + RATE_LIMIT_COOLDOWN_MS;
     }
-  }
 
-  if (sawOnlyRateLimits && lastError) {
-    providerCooldownUntil.groq = Date.now() + RATE_LIMIT_COOLDOWN_MS;
+    throw error instanceof Error
+      ? error
+      : new Error(`Groq (${GROQ_PINNED_MODEL}) failed`);
   }
-
-  throw lastError instanceof Error
-    ? lastError
-    : new Error("All Groq models failed");
 }
 
 async function runOpenRouterTier<T>(
@@ -561,9 +597,13 @@ async function runOpenRouterTier<T>(
     userPrompt,
     temperature = 0.4,
     maxTokens = 450,
+    workload = "summary",
+    timeoutMs,
     validate,
   } = options;
   const cappedTokens = clampMaxTokens(maxTokens);
+  const effectiveTimeoutMs =
+    timeoutMs ?? (workload === "chat" ? CHAT_REQUEST_TIMEOUT_MS + 1_500 : REQUEST_TIMEOUT_MS);
 
   const referer =
     process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
@@ -579,9 +619,10 @@ async function runOpenRouterTier<T>(
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "HTTP-Referer": referer,
-          "X-Title": "Bookify",
+          "X-Title": "JawaShelf",
         },
         model,
+        timeoutMs: effectiveTimeoutMs,
         validate,
         body: {
           model,
@@ -708,12 +749,12 @@ async function runCloudflareTier<T>(
 
 /**
  * Resilient multi-provider JSON completion cascading across:
- *   1. Groq (Primary) -> openai/gpt-oss-120b, qwen/qwen3.8-27b, openai/gpt-oss-20b
- *   2. OpenRouter (Fallback 1) -> openrouter/free
+ *   1. Groq (Primary, strictly pinned) -> openai/gpt-oss-20b (no intra-Groq retries)
+ *   2. OpenRouter (Fallback 1) -> google/gemma-4-26b-a4b-it:free, nvidia/nemotron-3.5-lightning:free, openrouter/free
  *   3. Cloudflare Workers AI (Fallback 2) -> @cf/openai/gpt-oss-120b, @cf/openai/gpt-oss-20b
  *
- * Automatically falls back on missing API keys, 429, 402, 401/403, 5xx,
- * 12s timeout, empty replies, or invalid JSON.
+ * Automatically exits Groq straight to OpenRouter -> Cloudflare -> local on 429,
+ * timeout, 5xx, empty replies, or invalid JSON (aborts chain on HTTP 400).
  */
 export async function generateAIJson<T>(
   options: GenerateAIJsonOptions
@@ -780,6 +821,10 @@ export async function generateAIJson<T>(
       };
     } catch (error) {
       lastError = error;
+      if (extractStatusCode(error) === 400) {
+        console.warn(`[AI] Provider "${provider}" returned HTTP 400; aborting fallback chain.`);
+        break;
+      }
       if (nextProvider) {
         console.warn(
           `[AI] Provider "${provider}" exhausted; falling back to "${nextProvider}".`

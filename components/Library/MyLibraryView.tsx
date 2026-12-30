@@ -59,6 +59,9 @@ import { useQuickPreview } from "../BookUI/QuickPreviewDrawer";
 import { BookQuickActions } from "../BookUI/BookQuickActions";
 import { ScheduleReadingWidget } from "../BookUI/ScheduleReadingWidget";
 import ShelfVibeCheckCard from "./ShelfVibeCheckCard";
+import ShelfMatchmakerCard from "./ShelfMatchmakerCard";
+import { ShelfDiagnosisCard as LibraryShelfDiagnosis } from "./ShelfDiagnosisCard";
+import { ShelfDiagnosisCard } from "../Wrapped/WrappedEntryCards";
 import AddBookshelfModal from "../Bookshelves/AddBookshelfModal";
 import EditBookshelfModal from "../Bookshelves/EditBookshelfModal";
 import { BookifyOwl } from "../mascots/BookifyOwl";
@@ -205,8 +208,8 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
         <Head>
           <title>
             {initialTab === "favourites"
-              ? "Favourites · Bookify"
-              : "My Library · Bookify"}
+              ? "Favourites · JawaShelf"
+              : "My Library · JawaShelf"}
           </title>
         </Head>
         <Stack spacing={6}>
@@ -230,7 +233,7 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
       <>
         <Head>
           <title>
-            {isFavView ? "Favourites · Bookify" : "My Library · Bookify"}
+            {isFavView ? "Favourites · JawaShelf" : "My Library · JawaShelf"}
           </title>
         </Head>
         <GuestSignInState
@@ -750,7 +753,7 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
   return (
     <>
       <Head>
-        <title>My Library · Bookify</title>
+        <title>My Library · JawaShelf</title>
       </Head>
 
       <Stack spacing={8}>
@@ -846,6 +849,34 @@ export function MyLibraryView({ initialTab = "reading" }: MyLibraryViewProps) {
 
         {/* Shelf Vibe Check & Gap Analysis (mode: "vibe") */}
         <ShelfVibeCheckCard />
+
+        {/* Deterministic Shelf Diagnosis Banner -> /wrapped */}
+        <LibraryShelfDiagnosis />
+
+        {/* Shelf-scoped Wrapped Diagnosis Card */}
+        {tabIndex < 3 && (
+          <ShelfDiagnosisCard
+            shelfName={
+              tabIndex === 0
+                ? "Currently Reading"
+                : tabIndex === 1
+                ? "Want to Read"
+                : "Finished"
+            }
+            entries={
+              tabIndex === 0
+                ? readingBooks
+                : tabIndex === 1
+                ? wantBooks
+                : finishedBooks
+            }
+          />
+        )}
+
+        {/* Shelf Matchmaker ("Pick My Next Read") on Want to Read tab */}
+        {tabIndex === 1 && wantBooks.length >= 2 && (
+          <ShelfMatchmakerCard wantBooks={wantBooks} />
+        )}
 
         {/* Clean Underline Tabbed Shelf View */}
         <Tabs index={tabIndex} onChange={setTabIndex} variant="unstyled">

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import NextLink from "next/link";
 import { useRouter } from "next/router";
 import {
@@ -27,6 +27,7 @@ import { BookCard } from "../../../components/BookUI/BookCard";
 import { JawaMascot } from "../../../components/mascots/JawaMascot";
 import { SeoHead } from "../../../components/Global/SeoHead";
 import { CANONICAL_SITE_URL } from "../../../config";
+import { trackSearchQuery } from "../../../lib/activityTracker";
 
 export default function SearchBookPage({
   query = "",
@@ -39,6 +40,12 @@ export default function SearchBookPage({
 }) {
   const router = useRouter();
   const [inputValue, setInputValue] = useState(query);
+
+  useEffect(() => {
+    if (query) {
+      trackSearchQuery(query, { source: "search_page" });
+    }
+  }, [query]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -58,8 +65,8 @@ export default function SearchBookPage({
   return (
     <>
       <SeoHead
-        title={`Search: ${query} · Bookify`}
-        description={`Browse verified book editions matching "${query}" on Bookify.`}
+        title={`Search: ${query} · JawaShelf`}
+        description={`Browse verified book editions matching "${query}" on JawaShelf.`}
         canonicalPath={
           query ? `/search/books/${encodeURIComponent(query)}` : "/search"
         }
@@ -67,7 +74,7 @@ export default function SearchBookPage({
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "Bookify",
+          name: "JawaShelf",
           url: CANONICAL_SITE_URL,
           potentialAction: {
             "@type": "SearchAction",
@@ -313,8 +320,14 @@ export default function SearchBookPage({
 }
 
 export async function getServerSideProps(context) {
-  const rawQuery =
-    typeof context.params?.query === "string" ? context.params.query : "";
+  const paramQuery = context.params?.query;
+  const rawQuery = Array.isArray(paramQuery)
+    ? typeof paramQuery[0] === "string"
+      ? paramQuery[0]
+      : ""
+    : typeof paramQuery === "string"
+    ? paramQuery
+    : "";
   const query = stripControlChars(rawQuery).slice(0, 200);
   const orderBy = context.query?.orderBy === "relevance" ? "relevance" : "newest";
   const freeOnly = context.query?.filter === "free-ebooks";
@@ -328,6 +341,7 @@ export async function getServerSideProps(context) {
         orderBy,
         freeOnly,
         errorStatus: null,
+        errorState: null,
         isRateLimited: false,
       },
     };
@@ -351,20 +365,26 @@ export async function getServerSideProps(context) {
     return {
       props: {
         query,
-        books: result.books,
-        totalItems: result.totalItems,
+        books: Array.isArray(result?.books) ? result.books : [],
+        totalItems:
+          typeof result?.totalItems === "number" &&
+          Number.isFinite(result.totalItems)
+            ? result.totalItems
+            : 0,
         orderBy,
         freeOnly,
         errorStatus: null,
+        errorState: null,
         isRateLimited: false,
       },
     };
   } catch (error) {
     const upstream = error instanceof GoogleBooksUpstreamError;
     const status = upstream ? error.status : 500;
+    const isRateLimited = status === 429;
     console.error("Error in SearchBook getServerSideProps:", error);
     if (context.res) {
-      context.res.statusCode = status;
+      context.res.statusCode = isRateLimited ? 429 : status >= 500 ? 502 : status;
       context.res.setHeader("Cache-Control", "no-store");
     }
     return {
@@ -375,7 +395,8 @@ export async function getServerSideProps(context) {
         orderBy,
         freeOnly,
         errorStatus: status,
-        isRateLimited: status === 429,
+        errorState: isRateLimited ? "rate_limited" : "unavailable",
+        isRateLimited,
       },
     };
   }

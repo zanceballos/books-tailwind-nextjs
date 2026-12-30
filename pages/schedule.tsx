@@ -38,7 +38,7 @@ export default function ReadingSchedulePage() {
     return (
       <>
         <Head>
-          <title>Reading Schedule · Bookify</title>
+          <title>Reading Schedule · JawaShelf</title>
         </Head>
         <Stack spacing={6}>
           <Skeleton h="42px" w="280px" borderRadius="10px" />
@@ -56,7 +56,7 @@ export default function ReadingSchedulePage() {
     return (
       <>
         <Head>
-          <title>Reading Schedule · Bookify</title>
+          <title>Reading Schedule · JawaShelf</title>
         </Head>
         <GuestSignInState
           eyebrow="Reading Schedule & Streaks"
@@ -70,7 +70,7 @@ export default function ReadingSchedulePage() {
   return (
     <>
       <Head>
-        <title>Reading Schedule · Bookify</title>
+        <title>Reading Schedule · JawaShelf</title>
       </Head>
 
       <Stack spacing={8}>

@@ -3,6 +3,7 @@ import {
     ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalOverlay, SimpleGrid, Text
 } from "@chakra-ui/react";
 import React from "react";
+import { AccountWrappedVault } from "../Wrapped/WrappedEntryCards";
 
 const AccountModal = ({
     isOpen,
@@ -77,6 +78,9 @@ const AccountModal = ({
                       </Text>
                     </Box>
                   </SimpleGrid>
+                </Box>
+                <Box mt={2}>
+                  <AccountWrappedVault compact />
                 </Box>
               </ModalBody>
   

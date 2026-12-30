@@ -2,7 +2,7 @@ export function normalizeSiteUrl(raw) {
   const value = typeof raw === "string" ? raw.trim() : "";
   if (!value) {
     return process.env.NODE_ENV === "production"
-      ? "https://bookify-owl.netlify.app"
+      ? "https://jawashelf.netlify.app"
       : "http://localhost:3000";
   }
   const withScheme = /^https?:\/\//i.test(value)
@@ -14,7 +14,9 @@ export function normalizeSiteUrl(raw) {
 }
 
 export const server = normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
-export const CANONICAL_SITE_URL = "https://bookify-owl.netlify.app";
+export const CANONICAL_SITE_URL = normalizeSiteUrl(
+  process.env.NEXT_PUBLIC_SITE_URL || "https://jawashelf.netlify.app"
+);
 
 export const getServerBaseUrl = (req) => {
   const host = req?.headers?.host;

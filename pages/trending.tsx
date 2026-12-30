@@ -32,7 +32,7 @@ export default function TrendingPage({ collections }: TrendingPageProps) {
   return (
     <>
       <SeoHead
-        title="Trending Books — Bookify"
+        title="Trending Books — JawaShelf"
         description="See what readers are picking up right now with recency-first discovery and quick shelf actions."
         canonicalPath="/trending"
       />

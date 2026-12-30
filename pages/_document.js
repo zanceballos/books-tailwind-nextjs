@@ -52,8 +52,8 @@ export default class MyDocument extends Document {
     return (
       <Html lang="en" suppressHydrationWarning>
         <Head>
-          <meta name="application-name" content="Bookify" />
-          <meta name="apple-mobile-web-app-title" content="Bookify" />
+          <meta name="application-name" content="JawaShelf" />
+          <meta name="apple-mobile-web-app-title" content="JawaShelf" />
           <meta name="theme-color" content="#6D3B63" />
           <link rel="icon" href="/favicon.ico" sizes="48x48" />
           <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

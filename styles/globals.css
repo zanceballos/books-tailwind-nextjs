@@ -158,6 +158,7 @@ html,
 body {
   padding: 0;
   margin: 0;
+  overflow-x: clip;
   background-color: var(--editorial-canvas);
   color: var(--editorial-ink);
   font-family: var(--font-sans);
@@ -206,4 +207,63 @@ a {
 
 .editorial-scroll::-webkit-scrollbar-thumb:hover {
   background: var(--editorial-scroll-thumb-hover);
+}
+
+/* Optional highlight pulse ring for guided Jawa companion navigation */
+@keyframes jawaTargetPulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--editorial-focus-ring);
+  }
+  50% {
+    box-shadow: 0 0 0 6px var(--editorial-focus-ring);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.jawa-target-pulse {
+  border-radius: 12px;
+  animation: jawaTargetPulse 1.8s ease-out 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jawa-target-pulse {
+    animation: none;
+    outline: 2px solid var(--editorial-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Hide visual scrollbar clutter inside compact chat bubbles */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Clean print isolation for JawaShelf Wrapped thermal receipt */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #211a23 !important;
+  }
+  header,
+  nav,
+  aside,
+  .wrapped-no-print {
+    display: none !important;
+  }
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .wrapped-print-target {
+    margin: 24px auto !important;
+    page-break-inside: avoid;
+    filter: none !important;
+  }
 }

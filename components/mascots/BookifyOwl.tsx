@@ -41,7 +41,7 @@ function useHydratedReducedMotion(): boolean {
 }
 
 /**
- * The Bookify Owl — calm, wise literary mascot in Warm Fig & Plum editorial line-art.
+ * The JawaShelf Owl — calm, wise literary mascot in Warm Fig & Plum editorial line-art.
  * Supports:
  * - `variant="emblem"`: Compact mark for Sidebar logo & headers.
  * - `variant="reading"`: Full illustration perched on an open book for About, Auth, & empty shelves.
@@ -51,7 +51,7 @@ export function BookifyOwl({
   mood = "idle",
   size,
   className,
-  ariaLabel = "Bookify Owl mascot",
+  ariaLabel = "JawaShelf Owl mascot",
 }: BookifyOwlProps) {
   const reduced = useHydratedReducedMotion();
   const hoverAnim = reduced

@@ -121,14 +121,48 @@ service cloud.firestore {
     }
 
     function isValidAiCacheDoc(data) {
-      return data.keys().hasOnly(['mode', 'text', 'tags', 'badge', 'suggestedShelves', 'shelfHash', 'progressBucket', 'updatedAt'])
-        && data.mode in ['recap', 'match', 'vibe']
+      return data.keys().hasOnly([
+          'mode', 'text', 'tags', 'badge', 'suggestedShelves', 'shelfHash',
+          'progressBucket', 'wrappedPeriod', 'wrappedHash', 'wrappedTone',
+          'activityScore', 'isClosedPeriod', 'receiptTitle', 'receiptDiagnosis',
+          'captions', 'updatedAt'
+        ])
+        && data.mode in ['recap', 'match', 'vibe', 'wrapped', 'characters']
         && data.text is string && data.text.size() >= 1 && data.text.size() <= 600
         && (!('tags' in data) || (data.tags is list && data.tags.size() <= 6))
         && (!('badge' in data) || (data.badge is string && data.badge.size() <= 32))
         && (!('shelfHash' in data) || (data.shelfHash is string && data.shelfHash.size() <= 32))
         && (!('suggestedShelves' in data) || (data.suggestedShelves is list && data.suggestedShelves.size() <= 2))
         && (!('progressBucket' in data) || (data.progressBucket is int && data.progressBucket >= 0 && data.progressBucket <= 100))
+        && (!('wrappedPeriod' in data) || data.wrappedPeriod in ['week', 'month', 'year'])
+        && isOptionalString(data, 'wrappedHash', 32)
+        && (!('wrappedTone' in data) || data.wrappedTone in ['nice', 'roast'])
+        && isOptionalIntRange(data, 'activityScore', 0, 1000000)
+        && (!('isClosedPeriod' in data) || data.isClosedPeriod is bool)
+        && isOptionalString(data, 'receiptTitle', 80)
+        && isOptionalString(data, 'receiptDiagnosis', 240)
+        && (!('captions' in data) || (data.captions is map && data.captions.keys().size() <= 10))
+        && isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidActivityDay(data, dateKey) {
+      return dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.keys().hasOnly([
+          'dateKey', 'searchCount', 'previewCount', 'progressLogCount',
+          'shelfChangeCount', 'pagesDelta', 'dwellSec',
+          'hourlyCounts', 'topQueries', 'topGenres', 'shelfActions', 'updatedAt'
+        ])
+        && isOptionalString(data, 'dateKey', 10)
+        && isOptionalIntRange(data, 'searchCount', 0, 100000)
+        && isOptionalIntRange(data, 'previewCount', 0, 100000)
+        && isOptionalIntRange(data, 'progressLogCount', 0, 100000)
+        && isOptionalIntRange(data, 'shelfChangeCount', 0, 100000)
+        && isOptionalIntRange(data, 'pagesDelta', 0, 100000)
+        && isOptionalIntRange(data, 'dwellSec', 0, 14400)
+        && (!('hourlyCounts' in data) || (data.hourlyCounts is map && data.hourlyCounts.keys().size() <= 24))
+        && (!('topQueries' in data) || (data.topQueries is map && data.topQueries.keys().size() <= 12))
+        && (!('topGenres' in data) || (data.topGenres is map && data.topGenres.keys().size() <= 12))
+        && (!('shelfActions' in data) || (data.shelfActions is map && data.shelfActions.keys().size() <= 6))
         && isOptionalTimestamp(data, 'updatedAt');
     }
 
@@ -142,11 +176,11 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Shared AI companion cache: recap_${volumeId}_${progressBucket} & match_${volumeId}_${userTasteHash}
+    // Shared AI companion cache: recap_*, match_*, chars_*, and wrapped_*
     match /aiCache/{cacheId} {
       allow read: if true;
       allow create: if request.auth != null
-        && cacheId.matches('^(recap|match)_[A-Za-z0-9_-]{1,100}$')
+        && cacheId.matches('^(recap|match|wrapped|chars)_[A-Za-z0-9_-]{1,100}$')
         && isValidAiCacheDoc(request.resource.data);
       allow update, delete: if false;
     }
@@ -168,6 +202,13 @@ service cloud.firestore {
       match /readingLog/{dateKey} {
         allow read: if isOwner(userId);
         allow create, update: if isOwner(userId) && isValidReadingLog(request.resource.data, dateKey);
+        allow delete: if isOwner(userId);
+      }
+
+      // Batched aggregate Wrapped activity telemetry (flushed on visibilitychange/pagehide/60s dirty)
+      match /activityDays/{dateKey} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidActivityDay(request.resource.data, dateKey);
         allow delete: if isOwner(userId);
       }
 

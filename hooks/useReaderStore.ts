@@ -36,6 +36,11 @@ import {
   type BookSnapshot,
   type RawGoogleVolume,
 } from "../lib/googleBooks";
+import {
+  startActivityTrackerLifecycle,
+  trackProgressLog,
+  trackShelfChange,
+} from "../lib/activityTracker";
 
 export type ShelfType = "reading" | "want-to-read" | "finished";
 export type ReadingGoalType = "pages" | "minutes";
@@ -713,6 +718,11 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   const [mounted, setMounted] = useState(false);
+
+  // Single batched telemetry flush lifecycle (visibilitychange / pagehide / 60s dirty)
+  useEffect(() => {
+    return startActivityTrackerLifecycle(currentUser?.uid ?? null);
+  }, [currentUser?.uid]);
   const [libraryMap, setLibraryMap] = useState<Record<string, LibraryRecord>>(
     {}
   );
@@ -1297,6 +1307,7 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
         { merge: true }
       ).catch((error) => handleSyncError("save book to shelf", error));
 
+      trackShelfChange(shelf, snapshot.categories);
       return true;
     },
     [ensureSignedIn, handleSyncError]
@@ -1341,6 +1352,7 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
         updatedAt: serverTimestamp(),
       }).catch((error) => handleSyncError("move book between shelves", error));
 
+      trackShelfChange(shelf, existing.book.categories);
       return true;
     },
     [ensureSignedIn, handleSyncError]
@@ -1628,6 +1640,11 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
       };
 
       const previousRecord = libraryMapRef.current[bookId];
+      const deltaPages = Math.max(
+        0,
+        clampedPage - (previousRecord?.progress.currentPage ?? 0)
+      );
+      trackProgressLog(deltaPages, snapshot.categories);
       setLibraryMap((prev) => ({
         ...prev,
         [bookId]: nextRecord,
@@ -1828,6 +1845,7 @@ export function ReaderStoreProvider({ children }: { children: ReactNode }) {
         { merge: true }
       ).catch((error) => handleSyncError("log today's reading", error));
 
+      trackProgressLog(pagesLogged);
       return true;
     },
     [ensureSignedIn, handleSyncError]

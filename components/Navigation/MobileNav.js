@@ -77,7 +77,7 @@ const MobileNav = ({
           fontFamily="monospace"
           fontWeight="bold"
         >
-          Bookify
+          JawaShelf
         </Text>
 
         <HStack spacing={{ base: "0", md: "6" }}>

@@ -407,6 +407,15 @@ export function sanitizeBookHtml(input?: string | null): string {
       return Number.isFinite(code) && code >= 32 ? String.fromCharCode(code) : "";
     });
 
+  // Second pass cleans stray HTML tags that arrived double-encoded (e.g. &lt;i&gt;, &lt;/p&gt;)
+  text = text
+    .replace(/<\s*br\s*\/?>/gi, "\n")
+    .replace(/<\/\s*(p|div|li|h[1-6]|blockquote)\s*>/gi, "\n\n")
+    .replace(
+      /<\/?\s*(i|em|b|strong|p|br|div|span|ul|ol|li|u|s|sub|sup|h[1-6]|blockquote|a|font|center)\b[^>]*>/gi,
+      ""
+    );
+
   return text
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
     .replace(/\r\n/g, "\n")
@@ -414,6 +423,107 @@ export function sanitizeBookHtml(input?: string | null): string {
     .replace(/\n{3,}/g, "\n\n")
     .replace(/[ \t]{2,}/g, " ")
     .trim();
+}
+
+export interface DescriptionSegment {
+  text: string;
+  italic?: boolean;
+  bold?: boolean;
+}
+
+/**
+ * Cleans stray HTML artifacts and raw markdown emphasis markers (`*...*`, `**...**`)
+ * into plain readable text for AI prompts, meta descriptions, or single-line previews.
+ */
+export function stripDescriptionMarkdown(input?: string | null): string {
+  const clean = sanitizeBookHtml(input);
+  if (!clean) return "";
+
+  return clean
+    .replace(/\*\*\*([\s\S]+?)\*\*\*/g, "$1")
+    .replace(/\*\*([\s\S]+?)\*\*/g, "$1")
+    .replace(/\*([^\s*](?:[^*\n]*[^\s*])?)\*/g, "$1")
+    .replace(/(^|[\s([{"“‘])\*+(?=\S)/gm, "$1")
+    .replace(/(?<=\S)\*+(?=$|[\s.,;:!?)\]}"”’])/gm, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+/**
+ * Parses Google Books descriptions into clean plain/italic/bold segments so
+ * publisher markdown emphasis (e.g. `*This special paperback edition...*`)
+ * renders cleanly without literal asterisks, even when truncated mid-sentence.
+ */
+export function parseFormattedDescription(
+  input?: string | null,
+  maxLength?: number
+): { segments: DescriptionSegment[]; truncated: boolean } {
+  const clean = sanitizeBookHtml(input);
+  if (!clean) return { segments: [], truncated: false };
+
+  const pattern =
+    /\*\*\*([^\s*](?:[^*\n]*[^\s*])?)\*\*\*|\*\*([^\s*](?:[^*\n]*[^\s*])?)\*\*|\*([^\s*](?:[^*\n]*[^\s*])?)\*/g;
+
+  const rawSegments: DescriptionSegment[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  const pushCleanedPlain = (chunk: string) => {
+    if (!chunk) return;
+    const stripped = chunk
+      .replace(/(^|[\s([{"“‘])\*+(?=\S)/gm, "$1")
+      .replace(/(?<=\S)\*+(?=$|[\s.,;:!?)\]}"”’])/gm, "");
+    if (stripped) rawSegments.push({ text: stripped });
+  };
+
+  while ((match = pattern.exec(clean)) !== null) {
+    if (match.index > lastIndex) {
+      pushCleanedPlain(clean.slice(lastIndex, match.index));
+    }
+
+    if (match[1]) {
+      rawSegments.push({ text: match[1], bold: true, italic: true });
+    } else if (match[2]) {
+      rawSegments.push({ text: match[2], bold: true });
+    } else if (match[3]) {
+      rawSegments.push({ text: match[3], italic: true });
+    }
+
+    lastIndex = pattern.lastIndex;
+  }
+
+  if (lastIndex < clean.length) {
+    pushCleanedPlain(clean.slice(lastIndex));
+  }
+
+  const totalLength = rawSegments.reduce((sum, seg) => sum + seg.text.length, 0);
+  if (!maxLength || totalLength <= maxLength) {
+    return { segments: rawSegments, truncated: false };
+  }
+
+  const clipped: DescriptionSegment[] = [];
+  let remaining = maxLength;
+  for (const seg of rawSegments) {
+    if (remaining <= 0) break;
+    if (seg.text.length <= remaining) {
+      clipped.push(seg);
+      remaining -= seg.text.length;
+    } else {
+      const sliced = seg.text.slice(0, remaining).trimEnd();
+      if (sliced) {
+        clipped.push({ ...seg, text: `${sliced}…` });
+      } else if (clipped.length > 0) {
+        const prev = clipped[clipped.length - 1];
+        clipped[clipped.length - 1] = {
+          ...prev,
+          text: `${prev.text.trimEnd()}…`,
+        };
+      }
+      remaining = 0;
+    }
+  }
+
+  return { segments: clipped, truncated: true };
 }
 
 /**

@@ -57,7 +57,7 @@ export function SeoHead({
       )}
 
       {/* Open Graph */}
-      <meta key="og:site_name" property="og:site_name" content="Bookify" />
+      <meta key="og:site_name" property="og:site_name" content="JawaShelf" />
       <meta key="og:title" property="og:title" content={title} />
       <meta
         key="og:description"

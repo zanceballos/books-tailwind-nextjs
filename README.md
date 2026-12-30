@@ -1,8 +1,8 @@
-# Bookify (v2.0.3)
+# JawaShelf (v2.0.3)
 
 A calm, editorial book discovery and cloud-synced reading tracker powered by Next.js, Firebase, Google Books, and a 3-tier resilient AI cascade.
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-bookify--owl.netlify.app-6D3B63?style=for-the-badge&logo=netlify&logoColor=white)](https://bookify-owl.netlify.app/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-jawashelf.netlify.app-6D3B63?style=for-the-badge&logo=netlify&logoColor=white)](https://jawashelf.netlify.app/)
 [![Next.js](https://img.shields.io/badge/Next.js-14.2-141016?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Chakra UI](https://img.shields.io/badge/Chakra%20UI-2.8-319795?style=for-the-badge&logo=chakraui&logoColor=white)](https://chakra-ui.com/)
@@ -29,11 +29,11 @@ A calm, editorial book discovery and cloud-synced reading tracker powered by Nex
 
 ## Overview and Mascots
 
-Bookify reimagines online book discovery as a quiet reading room instead of a cluttered storefront. Built with Next.js (Pages Router), TypeScript, Chakra UI, and Framer Motion, it pairs literary typography (`Fraunces`, `Literata`, and `Plus Jakarta Sans`) with a custom **Warm Fig and Plum** light palette and a flash-free **Deep Aubergine** dark mode.
+JawaShelf reimagines online book discovery as a quiet reading room instead of a cluttered storefront. Built with Next.js (Pages Router), TypeScript, Chakra UI, and Framer Motion, it pairs literary typography (`Fraunces`, `Literata`, and `Plus Jakarta Sans`) with a custom **Warm Fig and Plum** light palette and a flash-free **Deep Aubergine** dark mode.
 
 Two original animated SVG mascots guide the experience (both honoring `prefers-reduced-motion` via hydration-safe hooks):
 
-- **Bookify Owl (`components/mascots/BookifyOwl.tsx`):** The calm library custodian appearing in the sidebar emblem, authentication views, reading schedule, and empty shelf states (`idle`, `searching`, `success`, `empty`, `error`).
+- **JawaShelf Owl (`components/mascots/BookifyOwl.tsx`):** The calm library custodian appearing in the sidebar emblem, authentication views, reading schedule, and empty shelf states (`idle`, `searching`, `success`, `empty`, `error`).
 - **Jawa (`components/mascots/JawaMascot.tsx`):** The playful AI archivist powering mood search, cross-media discovery, spoiler-free recaps, match badges, shelf vibe checks, and friendly `"Uttini!"` rate-limit states (`idle`, `searching`, `excited`, `success`, `confused`, `empty`, `error`, `rate_limited`).
 
 ---
@@ -99,7 +99,7 @@ Standalone editable Mermaid sources and rendered snapshots live in `docs/diagram
 
 ### System Architecture
 
-![Bookify v2.0.3 System Architecture](./assets/system-architecture.svg)
+![JawaShelf v2.0.3 System Architecture](./assets/system-architecture.svg)
 
 <details>
 <summary>View editable Mermaid diagram (System Architecture)</summary>
@@ -165,7 +165,7 @@ flowchart TB
 
 ### Use Case Diagram
 
-![Bookify v2.0.3 Use Case Diagram](./assets/use-case-diagram.svg)
+![JawaShelf v2.0.3 Use Case Diagram](./assets/use-case-diagram.svg)
 
 <details>
 <summary>View editable Mermaid diagram (Use Case Diagram)</summary>
@@ -175,7 +175,7 @@ flowchart LR
     Guest(["Guest Reader"])
     SignedIn(["Signed-In Reader"])
 
-    subgraph SystemBoundary["System Boundary: Bookify Platform"]
+    subgraph SystemBoundary["System Boundary: JawaShelf Platform"]
         subgraph GuestScope["Public Discovery (No Sign-In Required)"]
             UC1(["Browse Editorial Home & Trending"])
             UC2(["Search Catalog & Quick Preview"])
@@ -211,7 +211,7 @@ flowchart LR
 
 ### AI Reading Companion & Fallback Sequence
 
-![Bookify v2.0.3 Jawa AI Companion and Fallback Pipeline](./assets/jawa-ai-pipeline.svg)
+![JawaShelf v2.0.3 Jawa AI Companion and Fallback Pipeline](./assets/jawa-ai-pipeline.svg)
 
 <details>
 <summary>View editable Mermaid diagram (AI Companion & Fallback Sequence)</summary>
@@ -309,7 +309,7 @@ Create `.env.local` with the required values (never commit real secrets):
 
 ```env
 # Public Site URL (canonical URLs, sitemap.xml, OpenRouter HTTP-Referer)
-NEXT_PUBLIC_SITE_URL=https://bookify-owl.netlify.app
+NEXT_PUBLIC_SITE_URL=https://jawashelf.netlify.app
 
 # Google Books API (server-only)
 GOOGLE_BOOKS_API_KEY=your_google_books_api_key
@@ -352,10 +352,10 @@ npm run dev
 
 ## Deployment Checklist
 
-1. **Set Environment Variables (Netlify or Vercel):** Configure all server-only secrets (`GOOGLE_BOOKS_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`) and public Firebase/site variables (`NEXT_PUBLIC_SITE_URL=https://bookify-owl.netlify.app`).
+1. **Set Environment Variables (Netlify or Vercel):** Configure all server-only secrets (`GOOGLE_BOOKS_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`) and public Firebase/site variables (`NEXT_PUBLIC_SITE_URL=https://jawashelf.netlify.app`).
 2. **Deploy Firestore Security Rules:** Publish `firestore.rules` so `users/{uid}`, `bookInsights`, `aiCache`, and `users/{uid}/insights/shelfVibe` rules are live:
    ```bash
    firebase deploy --only firestore:rules
    ```
-3. **Authorize Production Domain in Firebase Auth:** Add `bookify-owl.netlify.app` (and any preview domains) under **Authentication → Settings → Authorized domains**.
+3. **Authorize Production Domain in Firebase Auth:** Add `jawashelf.netlify.app` (and any preview domains) under **Authentication → Settings → Authorized domains**.
 4. **Verify Smoke Tests:** Test `/explore?mode=vibe` with a cross-media seed, **"Jawa, catch me up"** on home & book details, **"Why You'll Like This"** on details & Quick Preview Drawer, **Shelf Vibe Check** + **Create Shelf** on `/bookshelves`, sign-out/switch hygiene, and Light/Dark theme switching.
